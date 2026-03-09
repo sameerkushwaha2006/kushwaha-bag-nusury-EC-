@@ -1,0 +1,147 @@
+const Order = require('../models/Order');
+const Product = require('../models/Product');
+const Customer = require('../models/Customer');
+const { Coupon, Notification } = require('../models/Others');
+const { checkStockAlerts } = require('../utils/stockChecker');
+
+// CUSTOMER: Place order
+exports.placeOrder = async (req, res) => {
+  try {
+    const { items, phone, deliveryAddress, couponCode, notes } = req.body;
+    if (!items?.length) return res.status(400).json({ success: false, message: 'Cart khali hai' });
+
+    // Validate items + calculate subtotal
+    let subtotal = 0;
+    const orderItems = [];
+    for (const item of items) {
+      const product = await Product.findById(item.product);
+      if (!product || !product.isActive)
+        return res.status(404).json({ success: false, message: `Product nahi mila` });
+      if (product.stock < item.quantity)
+        return res.status(400).json({ success: false, message: `${product.name}: sirf ${product.stock} available hai` });
+      const price = product.discountPrice > 0 ? product.discountPrice : product.price;
+      subtotal += price * item.quantity;
+      orderItems.push({ product: product._id, name: product.name, image: product.images[0] || '', price, quantity: item.quantity, category: product.category });
+    }
+
+    // Apply coupon
+    let discount = 0;
+    let appliedCoupon = null;
+    if (couponCode) {
+      const coupon = await Coupon.findOne({ code: couponCode.toUpperCase(), isActive: true });
+      if (coupon && coupon.usedCount < coupon.usageLimit && subtotal >= coupon.minOrderAmount) {
+        if (!coupon.validUntil || coupon.validUntil > Date.now()) {
+          discount = coupon.discountType === 'percentage'
+            ? Math.min((subtotal * coupon.discountValue) / 100, coupon.maxDiscount || Infinity)
+            : coupon.discountValue;
+          coupon.usedCount += 1;
+          await coupon.save();
+          appliedCoupon = couponCode.toUpperCase();
+        }
+      }
+    }
+
+    const deliveryCharge = subtotal >= 500 ? 0 : 50;
+    const totalAmount = subtotal - discount + deliveryCharge;
+
+    const order = await Order.create({
+      customer: req.customer._id, items: orderItems, phone, deliveryAddress,
+      subtotal, deliveryCharge, discount, couponCode: appliedCoupon,
+      totalAmount, paymentMethod: 'cod', notes,
+      statusHistory: [{ status: 'placed', note: 'Order placed by customer', updatedBy: req.customer.name }]
+    });
+
+    // Reduce stock
+    for (const item of orderItems) {
+      await Product.findByIdAndUpdate(item.product, { $inc: { stock: -item.quantity, sold: item.quantity } });
+    }
+
+    // Update customer stats
+    await Customer.findByIdAndUpdate(req.customer._id, {
+      $inc: { totalOrders: 1, totalSpent: totalAmount, loyaltyPoints: Math.floor(totalAmount / 10) }
+    });
+
+    // Notification
+    await Notification.create({
+      type: 'new_order', title: '🛒 Naya Order!',
+      message: `${req.customer.name} ne order diya - ₹${totalAmount}`,
+      data: { orderId: order._id, orderNumber: order.orderNumber }, priority: 'medium'
+    });
+
+    checkStockAlerts();
+    res.status(201).json({ success: true, order });
+  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+};
+
+// CUSTOMER: My orders
+exports.getMyOrders = async (req, res) => {
+  try {
+    const { page = 1, limit = 10 } = req.query;
+    const total = await Order.countDocuments({ customer: req.customer._id });
+    const orders = await Order.find({ customer: req.customer._id })
+      .sort({ createdAt: -1 }).skip((page - 1) * limit).limit(Number(limit));
+    res.json({ success: true, orders, total });
+  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+};
+
+// CUSTOMER: Single order
+exports.getOrderById = async (req, res) => {
+  try {
+    const order = await Order.findById(req.params.id).populate('customer', 'name phone');
+    if (!order) return res.status(404).json({ success: false, message: 'Order nahi mila' });
+    if (order.customer._id.toString() !== req.customer._id.toString())
+      return res.status(403).json({ success: false, message: 'Access nahi hai' });
+    res.json({ success: true, order });
+  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+};
+
+// CUSTOMER: Cancel order
+exports.cancelOrder = async (req, res) => {
+  try {
+    const order = await Order.findById(req.params.id);
+    if (!order || order.customer.toString() !== req.customer._id.toString())
+      return res.status(404).json({ success: false, message: 'Order nahi mila' });
+    if (!['placed', 'confirmed'].includes(order.orderStatus))
+      return res.status(400).json({ success: false, message: 'Ab cancel nahi ho sakta' });
+    order.orderStatus = 'cancelled';
+    order.cancelledAt = Date.now();
+    order.cancelReason = req.body.reason || 'Customer ne cancel kiya';
+    order.statusHistory.push({ status: 'cancelled', note: order.cancelReason, updatedBy: req.customer.name });
+    await order.save();
+    // Restore stock
+    for (const item of order.items) {
+      await Product.findByIdAndUpdate(item.product, { $inc: { stock: item.quantity, sold: -item.quantity } });
+    }
+    res.json({ success: true, message: 'Order cancel ho gaya', order });
+  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+};
+
+// STAFF/MANAGER: All orders
+exports.getAllOrders = async (req, res) => {
+  try {
+    const { status, search, page = 1, limit = 20 } = req.query;
+    let query = {};
+    if (status) query.orderStatus = status;
+    if (search) query.orderNumber = new RegExp(search, 'i');
+    const total = await Order.countDocuments(query);
+    const orders = await Order.find(query).sort({ createdAt: -1 })
+      .skip((page - 1) * limit).limit(Number(limit))
+      .populate('customer', 'name phone email isBlocked');
+    res.json({ success: true, orders, total, pages: Math.ceil(total / limit) });
+  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+};
+
+// STAFF: Update order status
+exports.updateOrderStatus = async (req, res) => {
+  try {
+    const { status, note } = req.body;
+    const order = await Order.findById(req.params.id);
+    if (!order) return res.status(404).json({ success: false, message: 'Order nahi mila' });
+    order.orderStatus = status;
+    order.statusHistory.push({ status, note: note || '', updatedBy: req.staff.name });
+    if (status === 'delivered') { order.deliveredAt = Date.now(); order.paymentStatus = 'paid'; }
+    if (status === 'cancelled') { order.cancelledAt = Date.now(); order.cancelReason = note; }
+    await order.save();
+    res.json({ success: true, order });
+  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+};
