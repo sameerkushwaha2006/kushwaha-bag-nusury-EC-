@@ -1,52 +1,190 @@
-import { useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
-const PLACEHOLDER = 'https://via.placeholder.com/300x300?text=🌿+Plant';
-const Stars = ({ r }) => '★'.repeat(Math.round(r)) + '☆'.repeat(5 - Math.round(r));
+import { useCustomerAuth } from '../../context/AuthContexts';
+import { customerAPI } from '../../services/api';
 
-export default function ProductCard({ product }) {
+export default function ProductCard({ product: p }) {
   const { addToCart, isInCart } = useCart();
-  const navigate = useNavigate();
-  const price = product.discountPrice > 0 ? product.discountPrice : product.price;
-  const discount = product.discountPrice > 0 ? Math.round((1 - product.discountPrice / product.price) * 100) : 0;
-  const outOfStock = product.stock === 0;
-  const lowStock = !outOfStock && product.stock <= product.stockThreshold;
+  const { user } = useCustomerAuth();
+  const [wishlisted, setWishlisted] = useState(false);
+  const [adding, setAdding] = useState(false);
+
+  const price = p.discountPrice > 0 ? p.discountPrice : p.price;
+  const discount = p.discountPrice > 0 ? Math.round(((p.price - p.discountPrice) / p.price) * 100) : 0;
+  const inCart = isInCart(p._id);
+
+  const handleAdd = async (e) => {
+    e.preventDefault();
+    if (p.stock === 0) return;
+    setAdding(true);
+    addToCart(p, 1);
+    setTimeout(() => setAdding(false), 800);
+  };
+
+  const handleWishlist = async (e) => {
+    e.preventDefault();
+    if (!user) return;
+    setWishlisted(!wishlisted);
+    await customerAPI.post(`/customer/wishlist/${p._id}`);
+  };
 
   return (
-    <div style={{background:'#fff',borderRadius:14,overflow:'hidden',boxShadow:'0 2px 12px rgba(30,80,30,.08)',cursor:'pointer',transition:'transform .2s,box-shadow .2s',position:'relative'}}
-      onMouseEnter={e=>{e.currentTarget.style.transform='translateY(-4px)';e.currentTarget.style.boxShadow='0 8px 24px rgba(30,80,30,.15)'}}
-      onMouseLeave={e=>{e.currentTarget.style.transform='none';e.currentTarget.style.boxShadow='0 2px 12px rgba(30,80,30,.08)'}}>
-      {/* Badges */}
-      <div style={{position:'absolute',top:8,left:8,zIndex:2,display:'flex',flexDirection:'column',gap:4}}>
-        {product.badge && <span className={`badge badge-${product.badge}`}>{product.badge}</span>}
-        {discount > 0 && <span className="badge" style={{background:'#e53935',color:'#fff'}}>{discount}% OFF</span>}
-      </div>
-      {outOfStock && (
-        <div style={{position:'absolute',inset:0,background:'rgba(0,0,0,.45)',zIndex:3,display:'flex',alignItems:'center',justifyContent:'center',borderRadius:14}}>
-          <span style={{color:'#fff',fontWeight:700,fontSize:15,background:'rgba(0,0,0,.6)',padding:'6px 16px',borderRadius:50}}>Out of Stock</span>
-        </div>
-      )}
-      {/* Image */}
-      <div onClick={() => navigate(`/product/${product._id}`)} style={{height:200,overflow:'hidden',background:'#f0f7f0'}}>
-        <img src={product.images?.[0] || PLACEHOLDER} alt={product.name} style={{width:'100%',height:'100%',objectFit:'cover'}} onError={e=>e.target.src=PLACEHOLDER} />
-      </div>
-      {/* Info */}
-      <div style={{padding:'12px 14px'}}>
-        {lowStock && <p style={{fontSize:11,color:'#e65100',fontWeight:600,marginBottom:4}}>⚠️ Sirf {product.stock} bacha!</p>}
-        <div onClick={() => navigate(`/product/${product._id}`)}>
-          <p style={{fontSize:13,fontWeight:700,color:'#1a2e1c',marginBottom:2,lineHeight:1.3}}>{product.name}</p>
-          {product.nameHindi && <p style={{fontSize:11,color:'#6a8a6c',marginBottom:6}}>{product.nameHindi}</p>}
-          <div className="stars" style={{fontSize:12,marginBottom:6}}><Stars r={product.ratings||0}/> <span style={{color:'#999',fontSize:11}}>({product.numReviews||0})</span></div>
-          <div style={{display:'flex',alignItems:'center',gap:8}}>
-            <span style={{fontSize:16,fontWeight:800,color:'#2d6a35'}}>₹{price}</span>
-            {discount > 0 && <span style={{fontSize:12,color:'#999',textDecoration:'line-through'}}>₹{product.price}</span>}
+    <Link to={`/product/${p._id}`} style={{ textDecoration: 'none' }}>
+      <div className="product-card">
+        {/* Image */}
+        <div className="pc-image-wrap">
+          {p.images?.[0] ? (
+            <img src={p.images[0]} alt={p.name} className="pc-image" />
+          ) : (
+            <div className="pc-placeholder">🌿</div>
+          )}
+
+          {/* Overlay */}
+          <div className="pc-overlay">
+            {user && (
+              <button className={`pc-wish-btn ${wishlisted ? 'active' : ''}`} onClick={handleWishlist}>
+                {wishlisted ? '❤️' : '🤍'}
+              </button>
+            )}
+          </div>
+
+          {/* Badges */}
+          <div className="pc-badges">
+            {discount > 0 && <span className="pc-disc-badge">-{discount}%</span>}
+            {p.badge && <span className={`badge badge-${p.badge}`}>{p.badge}</span>}
+            {p.stock === 0 && <span className="pc-out-badge">Out of Stock</span>}
+            {p.stock > 0 && p.stock <= p.stockThreshold && (
+              <span className="pc-low-badge">Low Stock</span>
+            )}
           </div>
         </div>
-        {!outOfStock && (
-          <button onClick={() => addToCart(product)} style={{marginTop:10,width:'100%',padding:'8px',background: isInCart(product._id) ?'#e8f5e9':'#2d6a35',color:isInCart(product._id)?'#2d6a35':'#fff',border:`2px solid ${isInCart(product._id)?'#2d6a35':'transparent'}`,borderRadius:8,fontWeight:700,fontSize:12,cursor:'pointer'}}>
-            {isInCart(product._id) ? '✓ Added' : '+ Cart mein dalo'}
-          </button>
-        )}
+
+        {/* Info */}
+        <div className="pc-info">
+          {/* Stars */}
+          {p.numReviews > 0 && (
+            <div className="pc-stars">
+              <span className="stars">{'★'.repeat(Math.round(p.ratings))}{'☆'.repeat(5 - Math.round(p.ratings))}</span>
+              <span className="pc-reviews">({p.numReviews})</span>
+            </div>
+          )}
+
+          <div className="pc-name">{p.name}</div>
+          {p.nameHindi && <div className="pc-hindi">{p.nameHindi}</div>}
+          <div className="pc-category">{p.category}</div>
+
+          <div className="pc-bottom">
+            <div className="pc-price">
+              <span className="pc-current">₹{price}</span>
+              {discount > 0 && <span className="pc-original">₹{p.price}</span>}
+            </div>
+
+            <button
+              className={`pc-add-btn ${inCart ? 'in-cart' : ''} ${p.stock === 0 ? 'out' : ''}`}
+              onClick={handleAdd}
+              disabled={p.stock === 0 || adding}
+            >
+              {p.stock === 0 ? '✗' : inCart ? '✓' : adding ? '...' : '+'}
+            </button>
+          </div>
+        </div>
+
+        <style>{`
+          .product-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            transition: all 0.3s;
+            cursor: pointer;
+          }
+          .product-card:hover {
+            border-color: var(--border-bright);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.4), var(--glow);
+          }
+          .pc-image-wrap {
+            position: relative;
+            aspect-ratio: 1;
+            overflow: hidden;
+            background: var(--bg3);
+          }
+          .pc-image {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s;
+          }
+          .product-card:hover .pc-image { transform: scale(1.06); }
+          .pc-placeholder {
+            width: 100%; height: 100%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 48px; opacity: 0.3;
+          }
+          .pc-overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.5) 0%, transparent 50%);
+            opacity: 0; transition: opacity 0.3s;
+            display: flex; align-items: flex-start; justify-content: flex-end;
+            padding: 10px;
+          }
+          .product-card:hover .pc-overlay { opacity: 1; }
+          .pc-wish-btn {
+            background: rgba(10,26,12,0.8);
+            border: 1px solid rgba(201,168,76,0.3);
+            border-radius: 50%;
+            width: 34px; height: 34px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px; cursor: pointer; transition: all 0.2s;
+          }
+          .pc-wish-btn:hover { background: rgba(201,168,76,0.2); transform: scale(1.1); }
+          .pc-badges {
+            position: absolute; top: 10px; left: 10px;
+            display: flex; flex-direction: column; gap: 4px;
+          }
+          .pc-disc-badge {
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            color: var(--bg); padding: 3px 8px;
+            border-radius: 50px; font-size: 10px; font-weight: 800;
+          }
+          .pc-out-badge {
+            background: rgba(229,57,53,0.85); color: #fff;
+            padding: 3px 8px; border-radius: 50px; font-size: 10px; font-weight: 700;
+          }
+          .pc-low-badge {
+            background: rgba(255,152,0,0.85); color: #fff;
+            padding: 3px 8px; border-radius: 50px; font-size: 10px; font-weight: 700;
+          }
+          .pc-info { padding: 14px 16px; }
+          .pc-stars { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; }
+          .pc-reviews { font-size: 11px; color: var(--text-dim); }
+          .pc-name {
+            font-weight: 600; font-size: 14px; color: var(--text);
+            margin-bottom: 2px; white-space: nowrap;
+            overflow: hidden; text-overflow: ellipsis;
+          }
+          .pc-hindi { font-size: 12px; color: var(--text-muted); margin-bottom: 2px; }
+          .pc-category {
+            font-size: 11px; color: var(--gold); text-transform: capitalize;
+            letter-spacing: 0.5px; font-weight: 600; margin-bottom: 10px;
+          }
+          .pc-bottom { display: flex; align-items: center; justify-content: space-between; }
+          .pc-price { display: flex; align-items: baseline; gap: 6px; }
+          .pc-current { font-weight: 800; font-size: 16px; color: var(--gold-light); font-family: 'Cormorant Garamond', serif; }
+          .pc-original { font-size: 12px; text-decoration: line-through; color: var(--text-dim); }
+          .pc-add-btn {
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            color: var(--bg); border: none;
+            font-size: 18px; font-weight: 700; cursor: pointer;
+            transition: all 0.2s; display: flex; align-items: center; justify-content: center;
+          }
+          .pc-add-btn:hover { transform: scale(1.1); box-shadow: 0 4px 12px rgba(201,168,76,0.4); }
+          .pc-add-btn.in-cart { background: linear-gradient(135deg, #4caf50, #388e3c); }
+          .pc-add-btn.out { background: rgba(255,255,255,0.1); color: var(--text-dim); cursor: not-allowed; }
+        `}</style>
       </div>
-    </div>
+    </Link>
   );
 }

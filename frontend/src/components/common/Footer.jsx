@@ -1,32 +1,85 @@
 import { Link } from 'react-router-dom';
+
 export default function Footer() {
   return (
-    <footer style={{background:'#1a3a1f',color:'rgba(255,255,255,.8)',padding:'40px 20px 20px',marginTop:'60px'}}>
-      <div className="container" style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:'30px',marginBottom:'30px'}}>
-        <div>
-          <h3 style={{color:'#e8b84b',marginBottom:'10px'}}>🌿 Kushwaha Baag Nursury</h3>
-          <p style={{fontSize:'13px',lineHeight:'1.8'}}>Aalampatti, Ghazipur, Uttar Pradesh<br/>Fresh plants, healthy greenery 🌱</p>
+    <footer style={{
+      background: 'linear-gradient(180deg, var(--bg2) 0%, #060e07 100%)',
+      borderTop: '1px solid rgba(201,168,76,0.15)',
+      marginTop: 60,
+    }}>
+      {/* Main Footer */}
+      <div className="container" style={{ padding: '56px 24px 40px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 40, marginBottom: 40 }}>
+
+          {/* Brand */}
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
+              <span style={{ fontSize: 32 }}>🌿</span>
+              <div>
+                <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, fontWeight: 700, color: '#f0ede6' }}>Kushwaha Baag</div>
+                <div style={{ fontSize: 10, color: '#c9a84c', letterSpacing: 2, textTransform: 'uppercase' }}>Premium Nursury</div>
+              </div>
+            </div>
+            <p style={{ fontSize: 13, color: '#5a7060', lineHeight: 1.8, marginBottom: 20 }}>
+              Ghazipur, Uttar Pradesh ki sabse badi aur trusted nursury. Fresh plants, expert care, aur best prices — seedha aapke ghar tak.
+            </p>
+            <div style={{ display: 'flex', gap: 10 }}>
+              {['📍 Aalampatti, Ghazipur', '🌱 Since 2020'].map(t => (
+                <span key={t} className="gold-tag" style={{ fontSize: 10 }}>{t}</span>
+              ))}
+            </div>
+          </div>
+
+          {/* Quick Links */}
+          <div>
+            <h4 style={{ fontSize: 11, fontWeight: 700, color: '#c9a84c', letterSpacing: 2, textTransform: 'uppercase', marginBottom: 20 }}>Quick Links</h4>
+            {[['/', 'Home'], ['/shop', 'Shop'], ['/orders', 'My Orders'], ['/wishlist', 'Wishlist'], ['/profile', 'Profile']].map(([to, label]) => (
+              <Link key={to} to={to} style={{ display: 'block', color: '#8a9e8c', fontSize: 13, marginBottom: 10, textDecoration: 'none', transition: 'color 0.2s' }}
+                onMouseEnter={e => e.target.style.color = '#c9a84c'}
+                onMouseLeave={e => e.target.style.color = '#8a9e8c'}>
+                {label}
+              </Link>
+            ))}
+          </div>
+
+          {/* Categories */}
+          <div>
+            <h4 style={{ fontSize: 11, fontWeight: 700, color: '#c9a84c', letterSpacing: 2, textTransform: 'uppercase', marginBottom: 20 }}>Categories</h4>
+            {['Indoor', 'Outdoor', 'Medicinal', 'Flowering', 'Fruit', 'Succulents'].map(c => (
+              <Link key={c} to={`/shop?category=${c.toLowerCase()}`} style={{ display: 'block', color: '#8a9e8c', fontSize: 13, marginBottom: 10, textDecoration: 'none', transition: 'color 0.2s' }}
+                onMouseEnter={e => e.target.style.color = '#c9a84c'}
+                onMouseLeave={e => e.target.style.color = '#8a9e8c'}>
+                {c}
+              </Link>
+            ))}
+          </div>
+
+          {/* Portal */}
+          <div>
+            <h4 style={{ fontSize: 11, fontWeight: 700, color: '#c9a84c', letterSpacing: 2, textTransform: 'uppercase', marginBottom: 20 }}>Portal Login</h4>
+            {[['/staff/login', '👷 Staff Login'], ['/manager/login', '👨‍💼 Manager Login']].map(([to, label]) => (
+              <Link key={to} to={to} style={{ display: 'block', color: '#8a9e8c', fontSize: 13, marginBottom: 10, textDecoration: 'none', transition: 'color 0.2s' }}
+                onMouseEnter={e => e.target.style.color = '#c9a84c'}
+                onMouseLeave={e => e.target.style.color = '#8a9e8c'}>
+                {label}
+              </Link>
+            ))}
+            <div style={{ marginTop: 20, padding: '14px', background: 'rgba(201,168,76,0.06)', border: '1px solid var(--border)', borderRadius: 10 }}>
+              <div style={{ fontSize: 11, color: '#5a7060', marginBottom: 4 }}>🚚 Free Delivery</div>
+              <div style={{ fontSize: 13, fontWeight: 700, color: '#c9a84c' }}>₹500 se upar</div>
+            </div>
+          </div>
+
         </div>
-        <div>
-          <h4 style={{color:'#fff',marginBottom:'10px',fontSize:'14px'}}>Quick Links</h4>
-          {[['/',  'Home'], ['/shop','Shop'], ['/orders','My Orders'], ['/wishlist','Wishlist']].map(([to,label]) => (
-            <div key={to}><Link to={to} style={{color:'rgba(255,255,255,.7)',fontSize:'13px',display:'block',padding:'3px 0'}}>{label}</Link></div>
-          ))}
+
+        {/* Gold Line */}
+        <div style={{ height: 1, background: 'linear-gradient(90deg, transparent, rgba(201,168,76,0.3), transparent)', marginBottom: 24 }} />
+
+        {/* Bottom */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+          <p style={{ fontSize: 12, color: '#3a5040' }}>© 2025 Kushwaha Baag Nursury. All rights reserved.</p>
+          <p style={{ fontSize: 12, color: '#3a5040' }}>Made with 🌿 in Ghazipur, UP</p>
         </div>
-        <div>
-          <h4 style={{color:'#fff',marginBottom:'10px',fontSize:'14px'}}>Categories</h4>
-          {['Indoor','Outdoor','Medicinal','Flowering','Fruit'].map(c => (
-            <div key={c}><Link to={`/shop?category=${c.toLowerCase()}`} style={{color:'rgba(255,255,255,.7)',fontSize:'13px',display:'block',padding:'3px 0'}}>{c}</Link></div>
-          ))}
-        </div>
-        <div>
-          <h4 style={{color:'#fff',marginBottom:'10px',fontSize:'14px'}}>Portal Login</h4>
-          <Link to="/staff/login" style={{color:'rgba(255,255,255,.7)',fontSize:'13px',display:'block',padding:'3px 0'}}>Staff Login</Link>
-          <Link to="/manager/login" style={{color:'rgba(255,255,255,.7)',fontSize:'13px',display:'block',padding:'3px 0'}}>Manager Login</Link>
-        </div>
-      </div>
-      <div style={{borderTop:'1px solid rgba(255,255,255,.1)',paddingTop:'16px',textAlign:'center',fontSize:'12px',color:'rgba(255,255,255,.5)'}}>
-        © 2025 Kushwaha Baag Nursury. All rights reserved.
       </div>
     </footer>
   );
