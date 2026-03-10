@@ -3,6 +3,7 @@ const Product = require('../models/Product');
 const Customer = require('../models/Customer');
 const { Coupon, Notification } = require('../models/Others');
 const { checkStockAlerts } = require('../utils/stockChecker');
+const { sendOrderPlacedEmail, sendOrderDeliveredEmail } = require('../utils/emailService');
 
 // CUSTOMER: Place order
 exports.placeOrder = async (req, res) => {
@@ -69,6 +70,7 @@ exports.placeOrder = async (req, res) => {
     });
 
     checkStockAlerts();
+    sendOrderPlacedEmail(order, req.customer.email, req.customer.name);
     res.status(201).json({ success: true, order });
   } catch (err) { res.status(500).json({ success: false, message: err.message }); }
 };
@@ -142,6 +144,10 @@ exports.updateOrderStatus = async (req, res) => {
     if (status === 'delivered') { order.deliveredAt = Date.now(); order.paymentStatus = 'paid'; }
     if (status === 'cancelled') { order.cancelledAt = Date.now(); order.cancelReason = note; }
     await order.save();
+    if (status === 'delivered') {
+      const customer = await require('../models/Customer').findById(order.customer).select('email name');
+      if (customer) sendOrderDeliveredEmail(order, customer.email, customer.name);
+    }
     res.json({ success: true, order });
   } catch (err) { res.status(500).json({ success: false, message: err.message }); }
 };
