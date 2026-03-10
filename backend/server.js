@@ -14,8 +14,8 @@ app.use(cors({
   origin: [
     'http://localhost:5173',
     'https://kushwaha-bag-nusury-ec.vercel.app',
-    process.env.FRONTEND_URL
-  ].filter(Boolean),
+    'https://kushwaha-bag-nusury-ec.onrender.com'
+  ],
   credentials: true
 }));
 app.use(express.json({ limit: '10mb' }));
