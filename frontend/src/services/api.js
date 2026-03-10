@@ -1,7 +1,9 @@
 import axios from 'axios';
 
+const BASE = import.meta.env.VITE_API_URL || '/api';
+
 // --- CUSTOMER API ---
-export const customerAPI = axios.create({ baseURL: '/api' });
+export const customerAPI = axios.create({ baseURL: BASE });
 customerAPI.interceptors.request.use(cfg => {
   const token = localStorage.getItem('customerToken');
   if (token) cfg.headers.Authorization = `Bearer ${token}`;
@@ -13,7 +15,7 @@ customerAPI.interceptors.response.use(r => r, err => {
 });
 
 // --- STAFF API ---
-export const staffAPI = axios.create({ baseURL: '/api' });
+export const staffAPI = axios.create({ baseURL: BASE });
 staffAPI.interceptors.request.use(cfg => {
   const token = localStorage.getItem('staffToken');
   if (token) cfg.headers.Authorization = `Bearer ${token}`;
@@ -25,7 +27,7 @@ staffAPI.interceptors.response.use(r => r, err => {
 });
 
 // --- MANAGER API ---
-export const managerAPI = axios.create({ baseURL: '/api' });
+export const managerAPI = axios.create({ baseURL: BASE });
 managerAPI.interceptors.request.use(cfg => {
   const token = localStorage.getItem('managerToken');
   if (token) cfg.headers.Authorization = `Bearer ${token}`;
