@@ -13,12 +13,12 @@ import ShopPage from './pages/customer/ShopPage';
 import ProductDetailPage from './pages/customer/ProductDetailPage';
 import { CartPage, CheckoutPage } from './pages/customer/CartCheckoutPages';
 import { OrderSuccessPage, OrdersPage, ProfilePage, WishlistPage } from './pages/customer/CustomerPages';
-import { LoginPage, RegisterPage } from './pages/customer/AuthPages';
+import { LoginPage, RegisterPage, ForgotPasswordPage } from './pages/customer/AuthPages';
 
 // Staff
-import { StaffLoginPage, StaffLayout } from './pages/staff/StaffLayout';
-import { StaffDashboard, StaffProducts, AddEditProductPage } from './pages/staff/StaffProducts';
-import { StaffOrders, StaffStock, StaffCoupons } from './pages/staff/StaffPages';
+import { StaffLoginPage, StaffLayout, StaffForgotPasswordPage } from './pages/staff/StaffLayout';
+import { StaffDashboard, StaffOrders, StaffStock, StaffCoupons } from './pages/staff/StaffPages';
+import { StaffProducts, AddEditProductPage } from './pages/staff/StaffProducts';
 
 // Manager
 import { ManagerLoginPage, ManagerLayout } from './pages/manager/ManagerLayout';
@@ -62,6 +62,7 @@ export default function App() {
                 <Route path="/cart" element={<CustomerLayout><CartPage /></CustomerLayout>} />
                 <Route path="/login" element={<CustomerLayout><LoginPage /></CustomerLayout>} />
                 <Route path="/register" element={<CustomerLayout><RegisterPage /></CustomerLayout>} />
+                <Route path="/forgot-password" element={<CustomerLayout><ForgotPasswordPage /></CustomerLayout>} />
                 <Route path="/checkout" element={<CustomerLayout><CustomerGuard><CheckoutPage /></CustomerGuard></CustomerLayout>} />
                 <Route path="/order-success/:id" element={<CustomerLayout><CustomerGuard><OrderSuccessPage /></CustomerGuard></CustomerLayout>} />
                 <Route path="/orders" element={<CustomerLayout><CustomerGuard><OrdersPage /></CustomerGuard></CustomerLayout>} />
@@ -70,6 +71,7 @@ export default function App() {
 
                 {/* Staff Routes */}
                 <Route path="/staff/login" element={<StaffLoginPage />} />
+                <Route path="/staff/forgot-password" element={<StaffForgotPasswordPage />} />
                 <Route path="/staff" element={<StaffGuard><StaffLayout /></StaffGuard>}>
                   <Route path="dashboard" element={<StaffDashboard />} />
                   <Route path="products" element={<StaffProducts />} />

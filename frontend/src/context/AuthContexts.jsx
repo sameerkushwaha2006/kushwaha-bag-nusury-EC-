@@ -16,14 +16,13 @@ export const CustomerAuthProvider = ({ children }) => {
     localStorage.setItem('customerToken', data.token);
     setUser(data.customer); return data;
   };
-  const register = async (form) => {
-    const { data } = await customerAPI.post('/customer/auth/register', form);
-    localStorage.setItem('customerToken', data.token);
-    setUser(data.customer); return data;
+  const saveAuth = (token, customer) => {
+    localStorage.setItem('customerToken', token);
+    setUser(customer);
   };
   const logout = () => { localStorage.removeItem('customerToken'); setUser(null); };
   const refreshUser = async () => { const { data } = await customerAPI.get('/customer/auth/me'); setUser(data.customer); };
-  return <CustomerAuthContext.Provider value={{ user, loading, login, register, logout, refreshUser }}>{children}</CustomerAuthContext.Provider>;
+  return <CustomerAuthContext.Provider value={{ user, loading, login, saveAuth, logout, refreshUser }}>{children}</CustomerAuthContext.Provider>;
 };
 export const useCustomerAuth = () => useContext(CustomerAuthContext);
 

@@ -1,5 +1,6 @@
 const Manager = require('../models/Manager');
 const Staff = require('../models/Staff');
+const { sendOtpEmail } = require('../utils/emailService');
 const jwt = require('jsonwebtoken');
 
 const genToken = (id, role) =>
@@ -115,4 +116,48 @@ exports.staffLogin = async (req, res) => {
 
 exports.getStaffProfile = async (req, res) => {
   res.json({ success: true, staff: req.staff });
+};
+
+// ── STAFF FORGOT PASSWORD ──
+
+exports.staffForgotPassword = async (req, res) => {
+  try {
+    const { email } = req.body;
+    const staff = await Staff.findOne({ email: email.toLowerCase() });
+    if (!staff) return res.status(404).json({ success: false, message: 'Is email se koi staff account nahi hai' });
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    staff.resetOtp = otp;
+    staff.resetOtpExpiry = new Date(Date.now() + 10 * 60 * 1000);
+    await staff.save();
+    await sendOtpEmail(staff.email, otp, staff.name);
+    res.json({ success: true, message: `OTP bhej diya ${email} pe` });
+  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+};
+
+exports.staffVerifyOtp = async (req, res) => {
+  try {
+    const { email, otp } = req.body;
+    const staff = await Staff.findOne({ email: email.toLowerCase() });
+    if (!staff || staff.resetOtp !== otp)
+      return res.status(400).json({ success: false, message: 'OTP galat hai' });
+    if (staff.resetOtpExpiry < Date.now())
+      return res.status(400).json({ success: false, message: 'OTP expire ho gaya' });
+    res.json({ success: true, message: 'OTP sahi hai!' });
+  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+};
+
+exports.staffResetPassword = async (req, res) => {
+  try {
+    const { email, otp, newPassword } = req.body;
+    const staff = await Staff.findOne({ email: email.toLowerCase() });
+    if (!staff || staff.resetOtp !== otp)
+      return res.status(400).json({ success: false, message: 'OTP galat hai' });
+    if (staff.resetOtpExpiry < Date.now())
+      return res.status(400).json({ success: false, message: 'OTP expire ho gaya' });
+    staff.password = newPassword;
+    staff.resetOtp = undefined;
+    staff.resetOtpExpiry = undefined;
+    await staff.save();
+    res.json({ success: true, message: 'Password reset ho gaya! Ab login karo.' });
+  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
 };

@@ -215,3 +215,115 @@ exports.sendOrderDeliveredEmail = async (order, customerEmail, customerName) => 
     console.error('Email error (delivered):', err.message);
   }
 };
+
+// ---- OTP EMAIL ----
+exports.sendOtpEmail = async (email, otp, name) => {
+  if (!email) return;
+  try {
+    const transporter = createTransporter();
+    await transporter.sendMail({
+      from: `"Kushwaha Baag 🌿" <${process.env.EMAIL_USER}>`,
+      to: email,
+      subject: 'Password Reset OTP - Kushwaha Baag',
+      html: `
+        <div style="font-family:Arial,sans-serif;max-width:500px;margin:0 auto;background:#0a1a0c;color:#f0ede6;padding:32px;border-radius:16px;">
+          <h2 style="color:#c9a84c;font-family:Georgia,serif;">🌿 Kushwaha Baag</h2>
+          <p>Namaste <strong>${name}</strong>!</p>
+          <p>Tumhara password reset OTP hai:</p>
+          <div style="text-align:center;margin:28px 0;">
+            <div style="background:#1a3a1f;border:2px solid #c9a84c;border-radius:12px;padding:20px;display:inline-block;">
+              <span style="font-size:36px;font-weight:900;letter-spacing:10px;color:#c9a84c;">${otp}</span>
+            </div>
+          </div>
+          <p style="color:#aaa;font-size:13px;">⏰ Yeh OTP <strong>10 minutes</strong> mein expire ho jayega.</p>
+          <p style="color:#aaa;font-size:13px;">Agar tumne request nahi ki to is email ko ignore karo.</p>
+          <hr style="border-color:#1a3a1f;margin:24px 0;" />
+          <p style="color:#666;font-size:11px;text-align:center;">Kushwaha Baag Premium Nursury</p>
+        </div>
+      `
+    });
+  } catch (err) { console.error('OTP email error:', err.message); }
+};
+
+// ---- WELCOME EMAIL ----
+exports.sendWelcomeEmail = async (email, name) => {
+  if (!email) return;
+  try {
+    const transporter = createTransporter();
+    await transporter.sendMail({
+      from: `"Kushwaha Baag 🌿" <${process.env.EMAIL_USER}>`,
+      to: email,
+      subject: '🌿 Kushwaha Baag mein Swagat Hai!',
+      html: `
+        <div style="font-family:Arial,sans-serif;max-width:540px;margin:0 auto;background:#0a1a0c;color:#f0ede6;border-radius:16px;overflow:hidden;">
+          <!-- Header -->
+          <div style="background:linear-gradient(135deg,#1a3a1f,#0d2810);padding:36px 32px;text-align:center;border-bottom:2px solid #c9a84c;">
+            <div style="font-size:48px;margin-bottom:8px;">🌿</div>
+            <h1 style="font-family:Georgia,serif;color:#c9a84c;margin:0;font-size:28px;">Kushwaha Baag</h1>
+            <p style="color:#a0936a;font-size:11px;letter-spacing:3px;text-transform:uppercase;margin:6px 0 0;">Premium Nursury</p>
+          </div>
+          <!-- Body -->
+          <div style="padding:32px;">
+            <h2 style="font-family:Georgia,serif;color:#f0ede6;font-size:22px;margin-bottom:8px;">Namaste, ${name}! 🙏</h2>
+            <p style="color:#c5bfb0;font-size:15px;line-height:1.7;margin-bottom:24px;">
+              Aapka <strong style="color:#c9a84c;">Kushwaha Baag</strong> mein swagat hai!<br/>
+              Ab aap hamare behtareen paudhe apne ghar mangwa sakte hain.
+            </p>
+            <!-- Features -->
+            <div style="background:#1a3a1f;border-radius:12px;padding:20px;margin-bottom:24px;">
+              <p style="color:#c9a84c;font-size:12px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;margin:0 0 14px;">Aapko kya milega:</p>
+              ${[['🪴','500+ premium plants'],['🚚','Free delivery ₹500+ par'],['⭐','Loyalty points har order pe'],['🎁','Special offers aur coupons']].map(([icon,text]) =>
+                `<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+                  <span style="font-size:20px;">${icon}</span>
+                  <span style="color:#c5bfb0;font-size:14px;">${text}</span>
+                </div>`
+              ).join('')}
+            </div>
+            <!-- CTA -->
+            <div style="text-align:center;margin:28px 0;">
+              <a href="http://localhost:5173/shop" style="background:linear-gradient(135deg,#c9a84c,#a07830);color:#0a1a0c;text-decoration:none;padding:14px 36px;border-radius:50px;font-weight:800;font-size:15px;display:inline-block;">
+                🛍️ Shopping Shuru Karo
+              </a>
+            </div>
+            <hr style="border:none;border-top:1px solid #1a3a1f;margin:24px 0;" />
+            <p style="color:#6a8a6c;font-size:12px;text-align:center;margin:0;">
+              Koi problem? Humse contact karo<br/>
+              <strong style="color:#c9a84c;">Kushwaha Baag Premium Nursury</strong>
+            </p>
+          </div>
+        </div>
+      `
+    });
+  } catch (err) { console.error('Welcome email error:', err.message); }
+};
+
+// ---- REGISTRATION OTP EMAIL ----
+exports.sendRegistrationOtp = async (email, otp, name) => {
+  if (!email) return;
+  try {
+    const transporter = createTransporter();
+    await transporter.sendMail({
+      from: `"Kushwaha Baag 🌿" <${process.env.EMAIL_USER}>`,
+      to: email,
+      subject: '✅ Email Verify Karo - Kushwaha Baag',
+      html: `
+        <div style="font-family:Arial,sans-serif;max-width:500px;margin:0 auto;background:#0a1a0c;color:#f0ede6;padding:32px;border-radius:16px;">
+          <div style="text-align:center;margin-bottom:24px;">
+            <div style="font-size:40px;">🌿</div>
+            <h2 style="font-family:Georgia,serif;color:#c9a84c;margin:8px 0;">Email Verify Karo</h2>
+          </div>
+          <p>Namaste <strong>${name}</strong>!</p>
+          <p style="color:#c5bfb0;">Apna account verify karne ke liye yeh OTP daalo:</p>
+          <div style="text-align:center;margin:28px 0;">
+            <div style="background:#1a3a1f;border:2px solid #c9a84c;border-radius:12px;padding:24px;display:inline-block;">
+              <span style="font-size:40px;font-weight:900;letter-spacing:12px;color:#c9a84c;">${otp}</span>
+            </div>
+          </div>
+          <p style="color:#aaa;font-size:13px;text-align:center;">⏰ Yeh OTP <strong>10 minutes</strong> mein expire ho jayega.</p>
+          <hr style="border-color:#1a3a1f;margin:24px 0;" />
+          <p style="color:#666;font-size:11px;text-align:center;">Kushwaha Baag Premium Nursury</p>
+        </div>
+      `
+    });
+  } catch (err) { console.error('❌ Registration OTP email error:', err.message, err.code); throw err; }
+};

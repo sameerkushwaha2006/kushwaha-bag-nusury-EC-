@@ -7,7 +7,12 @@ import { customerAPI } from '../../services/api';
 export default function ProductCard({ product: p }) {
   const { addToCart, isInCart } = useCart();
   const { user } = useCustomerAuth();
-  const [wishlisted, setWishlisted] = useState(false);
+  const [wishlisted, setWishlisted] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('kbn_wishlist') || '[]');
+      return saved.includes(p._id);
+    } catch { return false; }
+  });
   const [adding, setAdding] = useState(false);
 
   const price = p.discountPrice > 0 ? p.discountPrice : p.price;
@@ -25,8 +30,14 @@ export default function ProductCard({ product: p }) {
   const handleWishlist = async (e) => {
     e.preventDefault();
     if (!user) return;
-    setWishlisted(!wishlisted);
-    await customerAPI.post(`/customer/wishlist/${p._id}`);
+    const newVal = !wishlisted;
+    setWishlisted(newVal);
+    try {
+      const saved = JSON.parse(localStorage.getItem('kbn_wishlist') || '[]');
+      const updated = newVal ? [...saved, p._id] : saved.filter(id => id !== p._id);
+      localStorage.setItem('kbn_wishlist', JSON.stringify(updated));
+    } catch {}
+    await customerAPI.post(`/customer/auth/wishlist/${p._id}`);
   };
 
   return (

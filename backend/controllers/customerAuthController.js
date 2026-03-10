@@ -5,18 +5,60 @@ const genToken = (id, role) =>
   jwt.sign({ id, role }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRE || '7d' });
 
 // REGISTER
+// STEP 1: Validate + Send OTP (don't create account yet)
 exports.register = async (req, res) => {
   try {
     const { name, phone, email, password } = req.body;
-    if (!name || !phone || !password)
-      return res.status(400).json({ success: false, message: 'Name, phone aur password zaruri hai' });
+    if (!name || !phone || !password || !email)
+      return res.status(400).json({ success: false, message: 'Sab fields fill karo' });
+    if (!/^\d{10}$/.test(phone))
+      return res.status(400).json({ success: false, message: 'Phone number 10 digit ka hona chahiye' });
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+      return res.status(400).json({ success: false, message: 'Valid email format daalo (e.g. name@gmail.com)' });
     if (password.length < 6)
       return res.status(400).json({ success: false, message: 'Password 6+ characters hona chahiye' });
-    const exists = await Customer.findOne({ phone });
-    if (exists)
-      return res.status(400).json({ success: false, message: 'Yeh phone pehle se registered hai' });
-    const customer = await Customer.create({ name, phone, email, password });
-    res.status(201).json({
+    const phoneExists = await Customer.findOne({ phone });
+    if (phoneExists) return res.status(400).json({ success: false, message: 'Yeh phone pehle se registered hai' });
+    const emailExists = await Customer.findOne({ email });
+    if (emailExists) return res.status(400).json({ success: false, message: 'Yeh email pehle se registered hai' });
+
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    const { sendOtpEmail } = require('../utils/emailService');
+    try {
+      await sendOtpEmail(email, otp, name);
+    } catch(emailErr) {
+      return res.status(500).json({ success: false, message: `Email nahi gaya: ${emailErr.message}` });
+    }
+
+    // Store temp data in a pending customer (unverified)
+    await Customer.findOneAndDelete({ email, isEmailVerified: false }); // clean old unverified
+    const customer = await Customer.create({ name, phone, email, password, isEmailVerified: false, regOtp: otp, regOtpExpiry: new Date(Date.now() + 10*60*1000) });
+
+    res.json({ success: true, message: `OTP bhej diya ${email} pe`, customerId: customer._id });
+  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+};
+
+// STEP 2: Verify OTP → activate account
+exports.verifyRegOtp = async (req, res) => {
+  try {
+    const { email, otp } = req.body;
+    const customer = await Customer.findOne({ email: email.toLowerCase(), isEmailVerified: false });
+    if (!customer) return res.status(404).json({ success: false, message: 'Account nahi mila ya pehle se verified hai' });
+    if (String(customer.regOtp).trim() !== String(otp).trim())
+      return res.status(400).json({ success: false, message: 'OTP galat hai' });
+    if (customer.regOtpExpiry < Date.now())
+      return res.status(400).json({ success: false, message: 'OTP expire ho gaya, dobara register karo' });
+
+    customer.isEmailVerified = true;
+    customer.regOtp = undefined;
+    customer.regOtpExpiry = undefined;
+    await customer.save();
+
+    // Send welcome email
+    const { sendWelcomeEmail } = require('../utils/emailService');
+    sendWelcomeEmail(customer.email, customer.name);
+
+    res.json({
       success: true,
       token: genToken(customer._id, 'customer'),
       customer: { _id: customer._id, name: customer.name, phone: customer.phone, email: customer.email, role: 'customer', loyaltyPoints: 0 }
@@ -33,6 +75,8 @@ exports.login = async (req, res) => {
     const customer = await Customer.findOne({ phone });
     if (!customer || !(await customer.matchPassword(password)))
       return res.status(401).json({ success: false, message: 'Phone ya password galat hai' });
+    if (customer.isEmailVerified === false)
+      return res.status(403).json({ success: false, message: 'Email verify nahi hui — pehle OTP verify karo', notVerified: true });
     if (customer.isBlocked)
       return res.status(403).json({ success: false, message: `Account block hai: ${customer.blockReason}` });
     customer.lastLogin = Date.now();
@@ -94,5 +138,62 @@ exports.toggleWishlist = async (req, res) => {
     else { customer.wishlist.push(req.params.productId); added = true; }
     await customer.save();
     res.json({ success: true, added, wishlistCount: customer.wishlist.length });
+  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+};
+
+// FORGOT PASSWORD - Send OTP
+exports.forgotPassword = async (req, res) => {
+  try {
+    const { phone } = req.body;
+    const customer = await Customer.findOne({ phone });
+    if (!customer) return res.status(404).json({ success: false, message: 'Is phone se koi account nahi hai' });
+    if (!customer.email) return res.status(400).json({ success: false, message: 'Is account mein email nahi hai. Staff se contact karo.' });
+
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    customer.resetOtp = otp;
+    customer.resetOtpExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 min
+    await customer.save();
+
+    const { sendOtpEmail } = require('../utils/emailService');
+    await sendOtpEmail(customer.email, otp, customer.name);
+
+    // Mask email for display
+    const masked = customer.email.replace(/(.{2})(.*)(@.*)/, '$1***$3');
+    res.json({ success: true, message: `OTP bhej diya ${masked} pe` });
+  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+};
+
+// VERIFY OTP
+exports.verifyOtp = async (req, res) => {
+  try {
+    const { phone, otp } = req.body;
+    const customer = await Customer.findOne({ phone });
+    if (!customer) return res.status(404).json({ success: false, message: 'Account nahi mila' });
+    if (!customer.resetOtp || customer.resetOtp !== otp)
+      return res.status(400).json({ success: false, message: 'OTP galat hai' });
+    if (customer.resetOtpExpiry < Date.now())
+      return res.status(400).json({ success: false, message: 'OTP expire ho gaya, dobara try karo' });
+
+    res.json({ success: true, message: 'OTP sahi hai!' });
+  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+};
+
+// RESET PASSWORD
+exports.resetPassword = async (req, res) => {
+  try {
+    const { phone, otp, newPassword } = req.body;
+    const customer = await Customer.findOne({ phone });
+    if (!customer) return res.status(404).json({ success: false, message: 'Account nahi mila' });
+    if (!customer.resetOtp || customer.resetOtp !== otp)
+      return res.status(400).json({ success: false, message: 'OTP galat hai' });
+    if (customer.resetOtpExpiry < Date.now())
+      return res.status(400).json({ success: false, message: 'OTP expire ho gaya' });
+
+    customer.password = newPassword;
+    customer.resetOtp = undefined;
+    customer.resetOtpExpiry = undefined;
+    await customer.save();
+
+    res.json({ success: true, message: 'Password reset ho gaya! Ab login karo.' });
   } catch (err) { res.status(500).json({ success: false, message: err.message }); }
 };

@@ -5,6 +5,9 @@ const customerSchema = new mongoose.Schema({
   name: { type: String, required: true, trim: true },
   phone: { type: String, required: true, unique: true, trim: true },
   email: { type: String, sparse: true, lowercase: true, trim: true },
+  isEmailVerified: { type: Boolean, default: false },
+  regOtp: { type: String },
+  regOtpExpiry: { type: Date },
   password: { type: String, required: true, minlength: 6 },
   role: { type: String, default: 'customer' },
   avatar: { type: String, default: '' },
@@ -32,6 +35,9 @@ const customerSchema = new mongoose.Schema({
     issuedAt: { type: Date, default: Date.now },
     paidAt: Date
   }],
+
+  resetOtp: { type: String },
+  resetOtpExpiry: { type: Date },
 
   totalOrders: { type: Number, default: 0 },
   totalSpent: { type: Number, default: 0 },

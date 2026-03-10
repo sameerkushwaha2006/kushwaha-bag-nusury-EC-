@@ -1,11 +1,15 @@
-// routes/customerAuth.js
 const express = require('express');
 const router = express.Router();
 const c = require('../controllers/customerAuthController');
 const { customerProtect } = require('../middleware/auth');
 
 router.post('/register', c.register);
+router.post('/verify-reg-otp', c.verifyRegOtp);
 router.post('/login', c.login);
+router.post('/forgot-password', c.forgotPassword);
+router.post('/verify-otp', c.verifyOtp);
+router.post('/reset-password', c.resetPassword);
+
 router.get('/me', customerProtect, c.getMe);
 router.put('/profile', customerProtect, c.updateProfile);
 router.put('/password', customerProtect, c.changePassword);
