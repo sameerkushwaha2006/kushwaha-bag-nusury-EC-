@@ -1,16 +1,23 @@
 const https = require('https');
 
-const FROM_EMAIL = '"🌿 Kushwaha Baag Nursury" <onboarding@resend.dev>';
+const FROM_EMAIL_NAME = '🌿 Kushwaha Baag Nursury';
+const FROM_EMAIL_ADDR = 'sameerkushwaha563@gmail.com';
 
 const sendEmail = async ({ to, subject, html }) => {
-  const data = JSON.stringify({ from: FROM_EMAIL, to, subject, html });
+  const data = JSON.stringify({
+    sender: { name: FROM_EMAIL_NAME, email: FROM_EMAIL_ADDR },
+    to: [{ email: to }],
+    subject,
+    htmlContent: html
+  });
+
   return new Promise((resolve, reject) => {
     const req = https.request({
-      hostname: 'api.resend.com',
-      path: '/emails',
+      hostname: 'api.brevo.com',
+      path: '/v3/smtp/email',
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${process.env.RESEND_API_KEY}`,
+        'api-key': process.env.BREVO_API_KEY,
         'Content-Type': 'application/json',
         'Content-Length': Buffer.byteLength(data)
       }
@@ -19,7 +26,7 @@ const sendEmail = async ({ to, subject, html }) => {
       res.on('data', chunk => body += chunk);
       res.on('end', () => {
         if (res.statusCode >= 200 && res.statusCode < 300) resolve(JSON.parse(body));
-        else reject(new Error(`Resend API error: ${res.statusCode} ${body}`));
+        else reject(new Error(`Brevo API error: ${res.statusCode} ${body}`));
       });
     });
     req.on('error', reject);
@@ -218,7 +225,7 @@ exports.sendWelcomeEmail = async (email, name) => {
             </p>
             <div style="background:#1a3a1f;border-radius:12px;padding:20px;margin-bottom:24px;">
               <p style="color:#c9a84c;font-size:12px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;margin:0 0 14px;">Aapko kya milega:</p>
-              ${[['🪴','500+ premium plants'],['🚚','Free delivery ₹500+ par'],['⭐','Loyalty points har order pe'],['🎁','Special offers aur coupons']].map(([icon,text]) =>
+              ${[['🪴','500+ premium plants'],['🚚','Free delivery Rs.500+ par'],['⭐','Loyalty points har order pe'],['🎁','Special offers aur coupons']].map(([icon,text]) =>
                 `<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
                   <span style="font-size:20px;">${icon}</span>
                   <span style="color:#c5bfb0;font-size:14px;">${text}</span>
