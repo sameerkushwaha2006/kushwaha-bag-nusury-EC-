@@ -1,0 +1,90 @@
+# Baseline API contracts
+
+Prefixes from backend/server.js are /api/customer/auth, /api/manager, /api/staff/auth, /api/products, /api/orders, /api/reviews and /api/coupons. In reviewsCoupons.js r1 serves reviews and r2 serves coupons. Routes below describe the baseline.
+
+## customerAuth.js
+
+```js
+router.post('/register', c.register);
+router.post('/verify-reg-otp', c.verifyRegOtp);
+router.post('/login', c.login);
+router.post('/forgot-password', c.forgotPassword);
+router.post('/verify-otp', c.verifyOtp);
+router.post('/reset-password', c.resetPassword);
+router.get('/me', customerProtect, c.getMe);
+router.put('/profile', customerProtect, c.updateProfile);
+router.put('/password', customerProtect, c.changePassword);
+router.post('/address', customerProtect, c.addAddress);
+router.post('/wishlist/:productId', customerProtect, c.toggleWishlist);
+```
+
+## manager.js
+
+```js
+router.post('/setup', auth.setupManager);
+router.post('/login', auth.managerLogin);
+router.get('/me', managerProtect, auth.getManagerProfile);
+router.get('/staff', managerProtect, auth.getAllStaff);
+router.post('/staff', managerProtect, auth.addStaff);
+router.put('/staff/:staffId', managerProtect, auth.updateStaff);
+router.delete('/staff/:staffId', managerProtect, auth.deleteStaff);
+router.get('/dashboard', managerProtect, analytics.getDashboard);
+router.get('/revenue', managerProtect, analytics.getRevenueChart);
+router.get('/top-products', managerProtect, analytics.getTopProducts);
+router.get('/category-sales', managerProtect, analytics.getCategorySales);
+router.get('/stock-analysis', managerProtect, analytics.getStockAnalysis);
+router.get('/customers', managerProtect, analytics.getCustomers);
+router.get('/customers/:id', managerProtect, analytics.getCustomerDetail);
+router.put('/customers/:id/block', managerProtect, analytics.blockCustomer);
+router.put('/customers/:id/unblock', managerProtect, analytics.unblockCustomer);
+router.post('/customers/:id/penalty', managerProtect, analytics.issuePenalty);
+router.get('/notifications', managerProtect, analytics.getNotifications);
+router.put('/notifications/:id/read', managerProtect, analytics.markNotifRead);
+```
+
+## orders.js
+
+```js
+router.post('/', customerProtect, c.placeOrder);
+router.get('/my', customerProtect, c.getMyOrders);
+router.get('/all', staffProtect, c.getAllOrders);
+router.get('/manager/all', managerProtect, c.getAllOrders);
+router.get('/:id', customerProtect, c.getOrderById);
+router.put('/:id/cancel', customerProtect, c.cancelOrder);
+router.put('/:id/status', staffProtect, c.updateOrderStatus);
+```
+
+## products.js
+
+```js
+router.get('/', c.getProducts);
+router.get('/categories', c.getCategories);
+router.get('/staff/all', staffProtect, c.staffGetProducts);
+router.get('/:id', c.getProduct);
+router.post('/', staffProtect, checkPermission('manageProducts'), upload.array('images', 5), c.createProduct);
+router.put('/:id', staffProtect, checkPermission('manageProducts'), upload.array('images', 5), c.updateProduct);
+router.delete('/:id', staffProtect, checkPermission('manageProducts'), c.deleteProduct);
+router.patch('/:id/stock', staffProtect, checkPermission('manageStock'), c.updateStock);
+```
+
+## reviewsCoupons.js
+
+```js
+r1.get('/:productId', rc.getReviews);
+r1.post('/:productId', customerProtect, rc.addReview);
+r2.post('/validate', customerProtect, rc.validateCoupon);
+r2.get('/', staffProtect, checkPermission('manageCoupons'), rc.getCoupons);
+r2.post('/', staffProtect, checkPermission('manageCoupons'), rc.createCoupon);
+r2.put('/:id', staffProtect, checkPermission('manageCoupons'), rc.updateCoupon);
+r2.delete('/:id', staffProtect, checkPermission('manageCoupons'), rc.deleteCoupon);
+```
+
+## staffAuth.js
+
+```js
+router.post('/login', staffLogin);
+router.post('/forgot-password', staffForgotPassword);
+router.post('/verify-otp', staffVerifyOtp);
+router.post('/reset-password', staffResetPassword);
+router.get('/me', staffProtect, getStaffProfile);
+```
