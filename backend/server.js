@@ -39,7 +39,7 @@ app.post(authPaths, authLimiter, (req, res, next) => {
   if (!req.body || Array.isArray(req.body) || Object.values(req.body).some(value => typeof value !== 'string'))
     return res.status(400).json({ success: false, message: 'Invalid authentication request' });
   next();
-});
+}, require('./middleware/challengeLimits').challengeLimits);
 
 // Routes
 app.use('/api/customer/auth', require('./routes/customerAuth'));

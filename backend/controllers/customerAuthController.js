@@ -107,6 +107,9 @@ exports.updateProfile = async (req, res) => {
         return res.status(400).json({ success: false, message: 'Check email and current password' });
       if (await Customer.exists({ email: normalized, _id: { $ne: customer._id } }))
         return res.status(409).json({ success: false, message: 'Email unavailable' });
+      const { consume } = require('../middleware/challengeLimits');
+      if (!(await consume(emailOtp ? 'email-change-check' : 'email-change-send', customer.id, emailOtp ? 8 : 3)))
+        return res.status(429).json({ success: false, message: 'Too many attempts. Try again later.' });
       if (!emailOtp) {
         const code = require('node:crypto').randomInt(100000, 1000000).toString();
         customer.pendingEmail = normalized;

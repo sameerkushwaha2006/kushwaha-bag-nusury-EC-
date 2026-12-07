@@ -260,3 +260,5 @@ Preserve ObjectIds and embedded order snapshots. Before adding uniqueness, prefl
 ### Phase 2 additions
 
 Customer, Staff and Manager have numeric sessionVersion (default zero). Old tokens imply zero until revocation. Customer and Staff use Mongoose optimistic concurrency. Existing pending plaintext OTPs require a fresh challenge. Customer pendingEmail, emailChangeDigest and emailChangeExpiry are omitted from queries by default. Products have optional archivedAt and tighter price/stock validators. New order numbers use an ObjectId-derived suffix; old numbers remain intact. Order checkoutKey and checkoutFingerprint support a unique partial compound index on customer and checkoutKey for string keys. Existing orders without keys remain compatible. collectedAt records new explicit cash confirmation. Before rollout verify replica-set topology, index creation and historical counter reconciliation on staging. No historical backfill executed.
+
+ChallengeWindow contains an HMAC-derived account and purpose identifier, count, and expiresAt with a TTL index. Expired windows reset in the atomic update even if TTL cleanup has not yet run.

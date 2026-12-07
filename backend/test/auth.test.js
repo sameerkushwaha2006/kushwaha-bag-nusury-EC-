@@ -33,6 +33,9 @@ test('HTTP registration, verification, login and employee permissions', { skip: 
     method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
     body: body && JSON.stringify(body)
   });
+  const { consume } = require('../middleware/challengeLimits');
+  const concurrent = await Promise.all(Array.from({ length: 12 }, () => consume('test', 'same-account', 3)));
+  assert.equal(concurrent.filter(Boolean).length, 3);
   const data = { email: 'fixture@example.invalid', name: 'Test', phone: '0000000000', password: randomUUID() };
   assert.equal((await call('/manager/setup', {})).status, 404);
   assert.equal((await call('/customer/auth/register', data)).status, 200);
