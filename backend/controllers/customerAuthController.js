@@ -96,9 +96,36 @@ exports.getMe = async (req, res) => {
 // UPDATE PROFILE
 exports.updateProfile = async (req, res) => {
   try {
-    const { name, email } = req.body;
-    const customer = await Customer.findByIdAndUpdate(req.customer._id, { name, email }, { new: true }).select('-password -resetOtp -resetOtpExpiry -regOtp -regOtpExpiry');
-    res.json({ success: true, customer });
+    const { name, email, currentPassword, emailOtp } = req.body;
+    if (typeof name !== 'string' || !name.trim() || typeof email !== 'string')
+      return res.status(400).json({ success: false, message: 'Invalid profile' });
+    const normalized = email.trim().toLowerCase();
+    const customer = await Customer.findById(req.customer._id).select('+pendingEmail +emailChangeDigest +emailChangeExpiry');
+    if (normalized !== customer.email) {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized) || typeof currentPassword !== 'string' ||
+          !(await customer.matchPassword(currentPassword)))
+        return res.status(400).json({ success: false, message: 'Check email and current password' });
+      if (await Customer.exists({ email: normalized, _id: { $ne: customer._id } }))
+        return res.status(409).json({ success: false, message: 'Email unavailable' });
+      if (!emailOtp) {
+        const code = require('node:crypto').randomInt(100000, 1000000).toString();
+        customer.pendingEmail = normalized;
+        customer.emailChangeDigest = hashOtp(code);
+        customer.emailChangeExpiry = new Date(Date.now() + 600000);
+        await customer.save();
+        await require('../utils/emailService').sendOtpEmail(normalized, code, customer.name);
+        return res.status(202).json({ success: true, verificationRequired: true });
+      }
+      if (customer.pendingEmail !== normalized || !otpMatches(customer.emailChangeDigest, customer.emailChangeExpiry, emailOtp))
+        return res.status(400).json({ success: false, message: 'Invalid or expired email code' });
+      customer.email = normalized;
+      customer.isEmailVerified = true;
+      customer.pendingEmail = customer.emailChangeDigest = customer.emailChangeExpiry = undefined;
+      customer.resetOtp = customer.resetOtpExpiry = undefined;
+    }
+    customer.name = name.trim();
+    await customer.save();
+    res.json({ success: true, customer: { _id: customer.id, name: customer.name, email: customer.email } });
   } catch (err) { res.status(500).json({ success: false, message: err.message }); }
 };
 

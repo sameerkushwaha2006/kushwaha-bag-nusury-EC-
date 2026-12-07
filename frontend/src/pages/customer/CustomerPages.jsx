@@ -245,7 +245,10 @@ export function OrdersPage() {
 // PROFILE PAGE
 // ──────────────────────────────
 export function ProfilePage() {
-  const { user, updateProfile } = useCustomerAuth();
+  const { user, refreshUser } = useCustomerAuth();
+  const [profilePassword, setProfilePassword] = useState('');
+  const [emailOtp, setEmailOtp] = useState('');
+  const [awaitingEmail, setAwaitingEmail] = useState(false);
   const [form, setForm] = useState({ name: user?.name || '', email: user?.email || '', phone: user?.phone || '' });
   const [pwForm, setPwForm] = useState({ current: '', newPw: '', confirm: '' });
   const [msg, setMsg] = useState('');
@@ -258,10 +261,19 @@ export function ProfilePage() {
   const saveProfile = async () => {
     setLoading(true); setMsg('');
     try {
-      await customerAPI.put('/customer/auth/profile', { name: form.name, email: form.email });
+      const { data } = await customerAPI.put('/customer/auth/profile', {
+        name: form.name, email: form.email, currentPassword: profilePassword, emailOtp
+      });
+      if (data.verificationRequired) {
+        setAwaitingEmail(true);
+        setMsg('Check your new email for a verification code.');
+        return;
+      }
+      setAwaitingEmail(false); setProfilePassword(''); setEmailOtp('');
+      await refreshUser();
       setMsg('✅ Profile update ho gaya!');
-    } catch { setMsg('❌ Update nahi hua'); }
-    setLoading(false);
+    } catch (error) { setMsg(error.response?.data?.message || 'Update failed'); }
+    finally { setLoading(false); }
   };
 
   const changePw = async () => {
@@ -319,8 +331,14 @@ export function ProfilePage() {
             </div>
             <div className="form-group" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <label style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>Email</label>
-              <input className="form-control" type="email" value={form.email} onChange={set('email')} placeholder="aapka@email.com" style={{ padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg)', width: '100%', boxSizing: 'border-box', color: 'var(--text)' }} />
+              <input className="form-control" type="email" value={form.email} onChange={e => { set('email')(e); setEmailOtp(''); setAwaitingEmail(false); }} placeholder="aapka@email.com" style={{ padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg)', width: '100%', boxSizing: 'border-box', color: 'var(--text)' }} />
             </div>
+            {form.email !== user?.email && <label>Current password
+              <input className="form-control" type="password" autoComplete="current-password" value={profilePassword} onChange={e => setProfilePassword(e.target.value)} />
+            </label>}
+            {awaitingEmail && <label>Verification code from new email
+              <input className="form-control" inputMode="numeric" autoComplete="one-time-code" value={emailOtp} onChange={e => setEmailOtp(e.target.value)} />
+            </label>}
             <button className="btn btn-primary" onClick={saveProfile} disabled={loading} style={{ padding: '14px', borderRadius: 8, border: 'none', background: 'linear-gradient(135deg,var(--gold),var(--gold-dark))', color: '#fff', fontWeight: 700, cursor: 'pointer', marginTop: 8 }}>
               {loading ? '⏳ Saving...' : '💾 Save Karo'}
             </button>

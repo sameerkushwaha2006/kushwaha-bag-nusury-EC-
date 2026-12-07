@@ -29,8 +29,8 @@ test('HTTP registration, verification, login and employee permissions', { skip: 
     await mongoose.connection.dropDatabase();
     await mongoose.disconnect();
   });
-  const call = (path, body, token) => fetch('http://127.0.0.1:' + server.address().port + '/api' + path, {
-    method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+  const call = (path, body, token, method = body ? 'POST' : 'GET') => fetch('http://127.0.0.1:' + server.address().port + '/api' + path, {
+    method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
     body: body && JSON.stringify(body)
   });
   const data = { email: 'fixture@example.invalid', name: 'Test', phone: '0000000000', password: randomUUID() };
@@ -44,9 +44,22 @@ test('HTTP registration, verification, login and employee permissions', { skip: 
   const { token } = await login.json();
   assert.equal((await call('/customer/auth/me', undefined, token)).status, 200);
   assert.equal((await call('/manager/dashboard', undefined, token)).status, 403);
+  const profile = { name: 'Updated', email: 'second@example.invalid', currentPassword: data.password };
+  assert.equal((await call('/customer/auth/profile', profile, token, 'PUT')).status, 202);
+  assert.equal((await (await call('/customer/auth/me', undefined, token)).json()).customer.email, data.email);
+  assert.equal((await call('/customer/auth/profile', { ...profile, emailOtp: otp }, token, 'PUT')).status, 200);
+  assert.equal((await (await call('/customer/auth/me', undefined, token)).json()).customer.email, profile.email);
   assert.equal((await call('/customer/auth/logout', {}, token)).status, 200);
   assert.equal((await call('/customer/auth/me', undefined, token)).status, 401);
   const staff = await require('../models/Staff').create({ name: 'Test', email: data.email, password: data.password, permissions: { manageOrders: false } });
   const staffToken = jwt.sign({ role: 'staff', id: staff.id }, process.env.JWT_SECRET);
   assert.equal((await call('/orders/all', undefined, staffToken)).status, 403);
+  const created = await call('/products', { name: 'Test plant', price: 50, category: 'indoor', stock: 2 }, staffToken);
+  assert.equal(created.status, 201);
+  const { product } = await created.json();
+  assert.equal((await call('/products/staff/' + product._id, undefined, staffToken)).status, 200);
+  assert.equal((await call('/products/' + product._id + '/stock', { stock: -1 }, staffToken, 'PATCH')).status, 400);
+  assert.equal((await call('/products/' + product._id, undefined, staffToken, 'DELETE')).status, 200);
+  assert.equal((await call('/products/' + product._id, undefined)).status, 404);
+  assert.ok(await require('../models/Product').exists({ _id: product._id }));
 });
