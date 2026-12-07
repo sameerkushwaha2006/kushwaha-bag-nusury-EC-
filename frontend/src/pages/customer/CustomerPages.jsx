@@ -318,20 +318,20 @@ export function ProfilePage() {
         {/* Edit Profile */}
         <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: 'clamp(16px, 4vw, 24px)' }}>
           <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 22, marginBottom: 20, color: 'var(--gold)' }}>✏️ Profile Edit Karo</h3>
-          {msg && <div style={{ padding: 12, borderRadius: 8, marginBottom: 16, fontSize: 14, background: msg.startsWith('✅') ? 'rgba(76,175,80,0.1)' : 'rgba(244,67,54,0.1)', color: msg.startsWith('✅') ? 'var(--success)' : 'var(--danger)' }}>{msg}</div>}
+          {msg && <div role="status" style={{ padding: 12, borderRadius: 8, marginBottom: 16, fontSize: 14, background: msg.startsWith('✅') ? 'rgba(76,175,80,0.1)' : 'rgba(244,67,54,0.1)', color: msg.startsWith('✅') ? 'var(--success)' : 'var(--danger)' }}>{msg}</div>}
           
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div className="form-group" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <label style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>Naam</label>
-              <input className="form-control" value={form.name} onChange={set('name')} style={{ padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg)', width: '100%', boxSizing: 'border-box', color: 'var(--text)' }} />
+              <label htmlFor="profile-name" style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>Naam</label>
+              <input id="profile-name" className="form-control" value={form.name} onChange={set('name')} style={{ padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg)', width: '100%', boxSizing: 'border-box', color: 'var(--text)' }} />
             </div>
             <div className="form-group" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <label style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>Phone</label>
-              <input className="form-control" value={form.phone} disabled style={{ padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface2)', opacity: 0.6, width: '100%', boxSizing: 'border-box', color: 'var(--text)' }} />
+              <label htmlFor="profile-phone" style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>Phone</label>
+              <input id="profile-phone" className="form-control" value={form.phone} disabled style={{ padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface2)', opacity: 0.6, width: '100%', boxSizing: 'border-box', color: 'var(--text)' }} />
             </div>
             <div className="form-group" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <label style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>Email</label>
-              <input className="form-control" type="email" value={form.email} onChange={e => { set('email')(e); setEmailOtp(''); setAwaitingEmail(false); }} placeholder="aapka@email.com" style={{ padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg)', width: '100%', boxSizing: 'border-box', color: 'var(--text)' }} />
+              <label htmlFor="profile-email" style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>Email</label>
+              <input id="profile-email" className="form-control" type="email" value={form.email} onChange={e => { set('email')(e); setEmailOtp(''); setAwaitingEmail(false); }} placeholder="aapka@email.com" style={{ padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg)', width: '100%', boxSizing: 'border-box', color: 'var(--text)' }} />
             </div>
             {form.email !== user?.email && <label>Current password
               <input className="form-control" type="password" autoComplete="current-password" value={profilePassword} onChange={e => setProfilePassword(e.target.value)} />
@@ -348,20 +348,20 @@ export function ProfilePage() {
         {/* Change Password */}
         <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: 'clamp(16px, 4vw, 24px)' }}>
           <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 22, marginBottom: 20, color: 'var(--gold)' }}>🔐 Password Change Karo</h3>
-          {pwMsg && <div style={{ padding: 12, borderRadius: 8, marginBottom: 16, fontSize: 14, background: pwMsg.startsWith('✅') ? 'rgba(76,175,80,0.1)' : 'rgba(244,67,54,0.1)', color: pwMsg.startsWith('✅') ? 'var(--success)' : 'var(--danger)' }}>{pwMsg}</div>}
+          {pwMsg && <div role="status" style={{ padding: 12, borderRadius: 8, marginBottom: 16, fontSize: 14, background: pwMsg.startsWith('✅') ? 'rgba(76,175,80,0.1)' : 'rgba(244,67,54,0.1)', color: pwMsg.startsWith('✅') ? 'var(--success)' : 'var(--danger)' }}>{pwMsg}</div>}
           
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div className="form-group" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <label style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>Current Password</label>
-              <input className="form-control" type="password" value={pwForm.current} onChange={setPw('current')} placeholder="••••••••" style={{ padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg)', width: '100%', boxSizing: 'border-box', color: 'var(--text)' }} />
+              <label htmlFor="profile-current" style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>Current Password</label>
+              <input id="profile-current" className="form-control" type="password" autoComplete="current-password" value={pwForm.current} onChange={setPw('current')} placeholder="••••••••" style={{ padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg)', width: '100%', boxSizing: 'border-box', color: 'var(--text)' }} />
             </div>
             <div className="form-group" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <label style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>Naya Password</label>
-              <input className="form-control" type="password" value={pwForm.newPw} onChange={setPw('newPw')} placeholder="Min 6 characters" style={{ padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg)', width: '100%', boxSizing: 'border-box', color: 'var(--text)' }} />
+              <label htmlFor="profile-newPw" style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>Naya Password</label>
+              <input id="profile-newPw" className="form-control" type="password" autoComplete="new-password" value={pwForm.newPw} onChange={setPw('newPw')} placeholder="Min 6 characters" style={{ padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg)', width: '100%', boxSizing: 'border-box', color: 'var(--text)' }} />
             </div>
             <div className="form-group" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <label style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>Confirm Password</label>
-              <input className="form-control" type="password" value={pwForm.confirm} onChange={setPw('confirm')} placeholder="Dobara likho" style={{ padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg)', width: '100%', boxSizing: 'border-box', color: 'var(--text)' }} />
+              <label htmlFor="profile-confirm" style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>Confirm Password</label>
+              <input id="profile-confirm" className="form-control" type="password" autoComplete="new-password" value={pwForm.confirm} onChange={setPw('confirm')} placeholder="Dobara likho" style={{ padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg)', width: '100%', boxSizing: 'border-box', color: 'var(--text)' }} />
             </div>
             <button className="btn btn-outline" onClick={changePw} style={{ padding: '14px', borderRadius: 8, border: '1px solid var(--gold)', background: 'transparent', color: 'var(--gold)', fontWeight: 700, cursor: 'pointer', marginTop: 8 }}>
               🔑 Change Karo

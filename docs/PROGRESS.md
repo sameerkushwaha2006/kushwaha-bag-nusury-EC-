@@ -66,3 +66,7 @@ Home uses the approved palette, live category counts and optional real catalogue
 Production build and diff checks passed. Headless Chromium verified homepage and shop flows at 390px and 1280px, including category loading, product navigation and actions, search and catalogue retry. Seeded mobile checkout passed after both a failed sign-in and a successful return to checkout. Email was mocked and no live provider was used.
 
 Next: apply the storefront design to cart and customer account views, verify keyboard navigation and review small-screen overflow in employee pages. Dashboard features dependent on Owner and employee assignment models remain in their scheduled phases.
+
+### Cart and account accessibility checkpoint
+
+Cart quantity and removal actions now have item-specific accessible names. Profile fields have associated labels and password autocomplete hints. Profile updates announce status. Chromium verified keyboard movement from the home search input to its submit control and verified mobile account field labels after signing in. Build and whitespace checks passed. Next unit is small-screen employee navigation and layout, followed by the Phase 3 regression sweep and Phase 4 role and account provisioning.

@@ -61,17 +61,17 @@ export function CartPage() {
 
               {/* Qty + Remove */}
               <div className="cart-actions" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 12 }}>
-                <button onClick={() => removeFromCart(item._id)} style={{
+                <button aria-label={`Remove ${item.name}`} onClick={() => removeFromCart(item._id)} style={{
                   background: 'rgba(229,57,53,0.08)', border: '1px solid rgba(229,57,53,0.2)',
                   borderRadius: 6, padding: '6px 12px', fontSize: 12, color: 'var(--danger)', cursor: 'pointer', fontWeight: 600, transition: 'all 0.2s'
                 }}>✕ Hatao</button>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'var(--surface2)', padding: '4px', borderRadius: 8, border: '1px solid var(--border)' }}>
-                  <button onClick={() => updateQty(item._id, item.cartQty - 1)} style={{
+                  <button aria-label={`Decrease quantity of ${item.name}`} onClick={() => updateQty(item._id, item.cartQty - 1)} style={{
                     width: 28, height: 28, borderRadius: 6, background: 'var(--surface)', border: '1px solid var(--border)',
                     color: 'var(--text)', fontWeight: 700, cursor: 'pointer', fontSize: 16, display: 'flex', alignItems: 'center', justifyContent: 'center'
                   }}>-</button>
                   <span style={{ fontWeight: 700, minWidth: 20, textAlign: 'center', fontSize: 14 }}>{item.cartQty}</span>
-                  <button onClick={() => updateQty(item._id, item.cartQty + 1)} style={{
+                  <button aria-label={`Increase quantity of ${item.name}`} onClick={() => updateQty(item._id, item.cartQty + 1)} style={{
                     width: 28, height: 28, borderRadius: 6, background: 'var(--surface)', border: '1px solid var(--border)',
                     color: 'var(--text)', fontWeight: 700, cursor: 'pointer', fontSize: 16, display: 'flex', alignItems: 'center', justifyContent: 'center'
                   }}>+</button>
