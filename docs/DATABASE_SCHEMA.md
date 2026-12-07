@@ -256,3 +256,7 @@ const staffSchema = new mongoose.Schema({
 ```
 
 Preserve ObjectIds and embedded order snapshots. Before adding uniqueness, preflight existing email and SKU collisions. Introduce category IDs and variant references additively. Reconcile inventory and balances before any cutover.
+
+### Phase 2 additions
+
+Customer, Staff and Manager have numeric sessionVersion (default zero). Old tokens imply zero until revocation. Customer and Staff use Mongoose optimistic concurrency. Existing pending plaintext OTPs require a fresh challenge. Customer pendingEmail, emailChangeDigest and emailChangeExpiry are omitted from queries by default. Products have optional archivedAt and tighter price/stock validators. New order numbers use an ObjectId-derived suffix; old numbers remain intact. Order checkoutKey and checkoutFingerprint support a unique partial compound index on customer and checkoutKey for string keys. Existing orders without keys remain compatible. collectedAt records new explicit cash confirmation. Before rollout verify replica-set topology, index creation and historical counter reconciliation on staging. No historical backfill executed.

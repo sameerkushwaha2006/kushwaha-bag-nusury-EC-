@@ -88,3 +88,13 @@ router.post('/verify-otp', staffVerifyOtp);
 router.post('/reset-password', staffResetPassword);
 router.get('/me', staffProtect, getStaffProfile);
 ```
+
+### Phase 2 changes to the baseline
+
+* Removed public manager setup. Use the trusted operator script in README for initial legacy Manager provisioning.
+* Customer, manager and staff authentication prefixes each expose protected POST /logout. Successful logout revokes all current tokens for that account.
+* PUT /api/customer/auth/profile requires the current password to change email. A 202 response requests a code from the new address. Submit emailOtp with the same email and password to finish. Pending codes expire after ten minutes.
+* GET /api/products/staff/:id requires manageProducts. DELETE /api/products/:id archives the record. Stock changes also require manageStock.
+* Staff order listing and status writes require manageOrders. Status changes follow the fulfillment sequence. Set collected=true when confirming COD payment on delivery.
+* POST /api/orders accepts Idempotency-Key. Reusing a key and identical request returns the prior order. Reusing the key for another payload returns 409. The storefront supplies keys. Legacy clients omitting keys retain prior retry semantics.
+* A cancellation restores stock transactionally once. Coupon uses count accepted orders even if subsequently cancelled, pending Owner policy on reinstatement.

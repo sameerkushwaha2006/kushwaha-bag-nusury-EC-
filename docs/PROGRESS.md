@@ -1,3 +1,38 @@
-# Implementation checkpoint
+# Resume development
 
-Phase 0 VERIFIED within documented limits. Phase 1 IMPLEMENTED. Phase 2 IN PROGRESS. Phases 3–19 NOT STARTED. Next: close privileged setup, password and employee authorization gaps, then implement atomic checkout and cancellation against an isolated replica set.
+Branch `development/nursery-platform` starts at f48557660f76851f6edfafe0744e75d01e37aff4. Phase 0 is a historical baseline. Use the latest change log and tests for current behavior.
+
+| Phase | Status | Delivered or next work |
+|---|---|---|
+| 0 | VERIFIED | Read-only baseline within the recorded limits. |
+| 1 | IMPLEMENTED | AGENTS.md and project documentation established. See BUSINESS_REQUIREMENTS, ROADMAP, DECISIONS, PHASE_0_AUDIT_REPORT and KNOWN_ISSUES. |
+| 2 | IN PROGRESS | Auth, route, inventory, coupon and checkout changes below. Continue outstanding security work before premium UI. |
+| 3 | NOT STARTED | Premium UI, responsive layouts and accessibility |
+| 4 | NOT STARTED | Four-role identity, Owner, employee activation and Google OIDC |
+| 5 | NOT STARTED | Dynamic catalogue, variants, SKU, imports |
+| 6 | NOT STARTED | Role-specific operations and assigned tasks |
+| 7 | NOT STARTED | Complete customer commerce, delivery, pickup and invoices |
+| 8 | NOT STARTED | Shared stock ledger, POS and closing |
+| 9 | NOT STARTED | Scoped offers and delegated coupon limits |
+| 10 | NOT STARTED | Service booking and conflict-safe scheduling |
+| 11 | NOT STARTED | Plant Doctor and consultations |
+| 12 | NOT STARTED | Garden projects and quotations |
+| 13 | NOT STARTED | Gateway sandbox, reconciliation and refunds |
+| 14 | NOT STARTED | Supplier, accounting and cost snapshots |
+| 15 | NOT STARTED | AI support, retrieval, tickets, escalation |
+| 16 | NOT STARTED | Plant intelligence and review |
+| 17 | NOT STARTED | Forecast evaluation and insufficient-data handling |
+| 18 | NOT STARTED | End-to-end, accessibility and load verification |
+| 19 | NOT STARTED | AWS preparation and recovery rehearsal |
+
+## Latest Phase 2 checkpoint
+
+Completed work spans backend auth middleware, registration/recovery, employee controller, models, server initialization, mail error handling and the operator script. Order, product, coupon and analytics controllers now use the new checkout/lifecycle services and archive/detail paths. Frontend auth context and customer checkout/profile/detail, staff product and order pages changed. Exact file lists are available in the development commits. Compatible package updates are locked.
+
+Real local MongoDB 8 replica-set test suite passed 5/5, zero skipped. Tests exercise invalid OTP challenges, registration, resend, verification, login, wrong role, logout revocation, email change, staff permission denial, internal product lookup/archive, invalid stock, invalid quantities, coupon math, competing sales, idempotent retry, ownership, concurrent cancellation and rollback. Email was mocked. Backend syntax checks and frontend production build passed; 112 modules and JS 458.26 kB (119.72 kB gzip). No browser E2E run. Compatible audit fixes leave backend 6 advisory entries (3 high, 3 moderate) and frontend 4 (2 high, 2 moderate). npm audit remains a failing gate.
+
+See DATABASE_SCHEMA for additive fields, index and deployment preflight. Test databases were isolated and ephemeral. The earlier onboarding container was found stopped. nursery-qa-rs runs independently and passed replica-set primary and transaction checks.
+
+**Exact next task:** Add persistent per-account challenge attempt/resend limits with multi-client regression tests (A04/A08). Current rate limits are in-process per IP. Finish concurrent normalized-email uniqueness migration planning, input and response allowlists, sanitized error handling/CORS, image content validation and asset cleanup. Address remaining dependency advisories with tested major upgrades. Verify session behavior across block/reactivation and failed logout. Complete non-default price, admin coupon bounds, financial reporting, cancellation policy, booking and ledger tests in the respective phases. No production rollout until historical data, security, permissions and end-to-end workflows are verified.
+
+External verification pending for Brevo and Cloudinary. Later phases need development Google OAuth configuration, payment sandbox and optional AI provider; AWS, domain and production credentials are relevant only for explicitly approved production work. No paid resource required to continue the next task.
