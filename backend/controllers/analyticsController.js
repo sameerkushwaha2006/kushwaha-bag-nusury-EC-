@@ -17,9 +17,9 @@ exports.getDashboard = async (req, res) => {
       Order.countDocuments({ createdAt: { $gte: today } }),
       Order.countDocuments({ createdAt: { $gte: weekAgo } }),
       Order.countDocuments(),
-      Order.aggregate([{ $match: { createdAt: { $gte: today } } }, { $group: { _id: null, t: { $sum: '$totalAmount' } } }]),
-      Order.aggregate([{ $match: { createdAt: { $gte: weekAgo } } }, { $group: { _id: null, t: { $sum: '$totalAmount' } } }]),
-      Order.aggregate([{ $group: { _id: null, t: { $sum: '$totalAmount' } } }]),
+      Order.aggregate([{ $match: { paymentStatus: 'paid', orderStatus: 'delivered', deliveredAt: { $gte: today } } }, { $group: { _id: null, t: { $sum: '$totalAmount' } } }]),
+      Order.aggregate([{ $match: { paymentStatus: 'paid', orderStatus: 'delivered', deliveredAt: { $gte: weekAgo } } }, { $group: { _id: null, t: { $sum: '$totalAmount' } } }]),
+      Order.aggregate([{ $match: { paymentStatus: 'paid', orderStatus: 'delivered' } }, { $group: { _id: null, t: { $sum: '$totalAmount' } } }]),
       Product.countDocuments({ isActive: true }),
       Product.countDocuments({ $expr: { $and: [{ $gt: ['$stock', 0] }, { $lte: ['$stock', '$stockThreshold'] }] }, isActive: true }),
       Product.countDocuments({ stock: 0, isActive: true }),
@@ -45,13 +45,13 @@ exports.getDashboard = async (req, res) => {
 // REVENUE CHART
 exports.getRevenueChart = async (req, res) => {
   try {
-    const days = Number(req.query.days) || 7;
+    const days = Math.min(90, Math.max(1, Math.floor(Number(req.query.days) || 7)));
     const result = [];
     for (let i = days - 1; i >= 0; i--) {
       const start = new Date(); start.setDate(start.getDate() - i); start.setHours(0, 0, 0, 0);
       const end = new Date(start); end.setHours(23, 59, 59, 999);
       const data = await Order.aggregate([
-        { $match: { createdAt: { $gte: start, $lte: end } } },
+        { $match: { paymentStatus: 'paid', orderStatus: 'delivered', deliveredAt: { $gte: start, $lte: end } } },
         { $group: { _id: null, revenue: { $sum: '$totalAmount' }, orders: { $sum: 1 } } }
       ]);
       result.push({ date: start.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }), revenue: data[0]?.revenue || 0, orders: data[0]?.orders || 0 });
@@ -73,6 +73,7 @@ exports.getTopProducts = async (req, res) => {
 exports.getCategorySales = async (req, res) => {
   try {
     const data = await Order.aggregate([
+      { $match: { paymentStatus: 'paid', orderStatus: 'delivered' } },
       { $unwind: '$items' },
       { $group: { _id: '$items.category', totalSold: { $sum: '$items.quantity' }, revenue: { $sum: { $multiply: ['$items.price', '$items.quantity'] } } } },
       { $sort: { revenue: -1 } }
@@ -106,7 +107,7 @@ exports.getCustomers = async (req, res) => {
     if (status === 'blocked') query.isBlocked = true;
     if (status === 'active') query.isBlocked = false;
     const total = await Customer.countDocuments(query);
-    const customers = await Customer.find(query).select('-password').sort({ createdAt: -1 })
+    const customers = await Customer.find(query).select('-password -resetOtp -resetOtpExpiry -regOtp -regOtpExpiry').sort({ createdAt: -1 })
       .skip((page - 1) * limit).limit(Number(limit));
     res.json({ success: true, customers, total, pages: Math.ceil(total / limit) });
   } catch (err) { res.status(500).json({ success: false, message: err.message }); }
@@ -115,7 +116,7 @@ exports.getCustomers = async (req, res) => {
 // CUSTOMER DETAIL
 exports.getCustomerDetail = async (req, res) => {
   try {
-    const customer = await Customer.findById(req.params.id).select('-password').populate('wishlist', 'name images price');
+    const customer = await Customer.findById(req.params.id).select('-password -resetOtp -resetOtpExpiry -regOtp -regOtpExpiry').populate('wishlist', 'name images price');
     if (!customer) return res.status(404).json({ success: false, message: 'Customer nahi mila' });
     const orders = await Order.find({ customer: customer._id }).sort({ createdAt: -1 }).limit(20);
     res.json({ success: true, customer, orders });
@@ -129,7 +130,7 @@ exports.blockCustomer = async (req, res) => {
     if (!reason) return res.status(400).json({ success: false, message: 'Block reason batao' });
     const customer = await Customer.findByIdAndUpdate(req.params.id,
       { isBlocked: true, blockReason: reason, blockedAt: Date.now() },
-      { new: true }).select('-password');
+      { new: true }).select('-password -resetOtp -resetOtpExpiry -regOtp -regOtpExpiry');
     res.json({ success: true, message: `${customer.name} block ho gaya`, customer });
   } catch (err) { res.status(500).json({ success: false, message: err.message }); }
 };
@@ -139,7 +140,7 @@ exports.unblockCustomer = async (req, res) => {
   try {
     const customer = await Customer.findByIdAndUpdate(req.params.id,
       { isBlocked: false, blockReason: '', blockedAt: null },
-      { new: true }).select('-password');
+      { new: true }).select('-password -resetOtp -resetOtpExpiry -regOtp -regOtpExpiry');
     res.json({ success: true, message: `${customer.name} unblock ho gaya`, customer });
   } catch (err) { res.status(500).json({ success: false, message: err.message }); }
 };

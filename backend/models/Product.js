@@ -9,11 +9,11 @@ const productSchema = new mongoose.Schema({
   },
   description: { type: String, default: '' },
   price: { type: Number, required: true, min: 0 },
-  discountPrice: { type: Number, default: 0 },
+  discountPrice: { type: Number, min: 0, default: 0 },
   images: [{ type: String }],
 
   stock: { type: Number, required: true, default: 0, min: 0 },
-  stockThreshold: { type: Number, default: 10 },
+  stockThreshold: { type: Number, min: 0, default: 10 },
   sold: { type: Number, default: 0 },
 
   ratings: { type: Number, default: 0 },
@@ -38,6 +38,7 @@ const productSchema = new mongoose.Schema({
   isFeatured: { type: Boolean, default: false },
   isActive: { type: Boolean, default: true },
 
+  archivedAt: Date,
   lowStockNotified: { type: Boolean, default: false },
   outOfStockNotified: { type: Boolean, default: false }
 }, { timestamps: true });

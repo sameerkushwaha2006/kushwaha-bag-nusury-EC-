@@ -268,7 +268,7 @@ export function ProfilePage() {
     if (pwForm.newPw !== pwForm.confirm) return setPwMsg('❌ Passwords match nahi kar rahe!');
     setPwMsg('');
     try {
-      await customerAPI.put('/customer/auth/change-password', { currentPassword: pwForm.current, newPassword: pwForm.newPw });
+      await customerAPI.put('/customer/auth/password', { currentPassword: pwForm.current, newPassword: pwForm.newPw });
       setPwMsg('✅ Password change ho gaya!');
       setPwForm({ current: '', newPw: '', confirm: '' });
     } catch (e) { setPwMsg(`❌ ${e.response?.data?.message || 'Error'}`); }

@@ -27,7 +27,7 @@ exports.getProducts = async (req, res) => {
       .skip((page - 1) * limit).limit(Number(limit));
 
     res.json({ success: true, products, total, page: Number(page), pages: Math.ceil(total / limit) });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(err.status || 400).json({ success: false, message: err.status ? err.message : 'Product request failed' }); }
 };
 
 // PUBLIC: Single product
@@ -36,7 +36,7 @@ exports.getProduct = async (req, res) => {
     const product = await Product.findOne({ _id: req.params.id, isActive: true });
     if (!product) return res.status(404).json({ success: false, message: 'Poudha nahi mila' });
     res.json({ success: true, product });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(err.status || 400).json({ success: false, message: err.status ? err.message : 'Product request failed' }); }
 };
 
 // PUBLIC: Categories with count
@@ -48,14 +48,14 @@ exports.getCategories = async (req, res) => {
       { $sort: { count: -1 } }
     ]);
     res.json({ success: true, categories: cats });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(err.status || 400).json({ success: false, message: err.status ? err.message : 'Product request failed' }); }
 };
 
 // STAFF: Get all products (including inactive)
 exports.staffGetProducts = async (req, res) => {
   try {
     const { search, category, stockAlert, page = 1, limit = 20 } = req.query;
-    let query = {};
+    let query = { archivedAt: null };
     if (category) query.category = category;
     if (search) query.$or = [{ name: new RegExp(search, 'i') }, { nameHindi: new RegExp(search, 'i') }];
     if (stockAlert === 'low') query.$expr = { $and: [{ $gt: ['$stock', 0] }, { $lte: ['$stock', '$stockThreshold'] }] };
@@ -66,8 +66,28 @@ exports.staffGetProducts = async (req, res) => {
       .skip((page - 1) * limit).limit(Number(limit));
 
     res.json({ success: true, products, total, pages: Math.ceil(total / limit) });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(err.status || 400).json({ success: false, message: err.status ? err.message : 'Product request failed' }); }
 };
+
+exports.staffGetProduct = async (req, res, next) => {
+  try {
+    const product = await Product.findOne({ _id: req.params.id, archivedAt: null });
+    if (!product) return res.status(404).json({ success: false, message: 'Product unavailable' });
+    res.json({ success: true, product });
+  } catch (err) { next(err); }
+};
+
+const editableFields = new Set(['name', 'nameHindi', 'category', 'description', 'price', 'discountPrice',
+  'stock', 'stockThreshold', 'tags', 'badge', 'isFeatured', 'isActive', 'careTips', 'specifications']);
+
+function productFields(req) {
+  for (const key of Object.keys(req.body)) {
+    if (!editableFields.has(key)) throw Object.assign(new Error('Unknown product field'), { status: 400 });
+    if (['stock', 'stockThreshold'].includes(key) && !req.staff.permissions.manageStock)
+      throw Object.assign(new Error('Stock permission required'), { status: 403 });
+  }
+  return { ...req.body };
+}
 
 // STAFF: Create product
 exports.createProduct = async (req, res) => {
@@ -77,20 +97,20 @@ exports.createProduct = async (req, res) => {
     if (req.files && req.files.length > 0) {
       images = req.files.map(f => f.path);
     }
-    const productData = { ...req.body, images };
+    const productData = { ...productFields(req), images };
     if (typeof productData.tags === 'string') productData.tags = productData.tags.split(',').map(t => t.trim());
     if (productData.careTips && typeof productData.careTips === 'string') productData.careTips = JSON.parse(productData.careTips);
     if (productData.specifications && typeof productData.specifications === 'string') productData.specifications = JSON.parse(productData.specifications);
 
     const product = await Product.create(productData);
     res.status(201).json({ success: true, product });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(err.status || 400).json({ success: false, message: err.status ? err.message : 'Product request failed' }); }
 };
 
 // STAFF: Update product
 exports.updateProduct = async (req, res) => {
   try {
-    const updateData = { ...req.body };
+    const updateData = productFields(req);
     if (req.files && req.files.length > 0) {
       updateData.images = req.files.map(f => f.path);
     }
@@ -98,33 +118,36 @@ exports.updateProduct = async (req, res) => {
     if (updateData.careTips && typeof updateData.careTips === 'string') updateData.careTips = JSON.parse(updateData.careTips);
     if (updateData.specifications && typeof updateData.specifications === 'string') updateData.specifications = JSON.parse(updateData.specifications);
 
-    const product = await Product.findByIdAndUpdate(req.params.id, updateData, { new: true, runValidators: true });
+    const product = await Product.findOneAndUpdate({ _id: req.params.id, archivedAt: null }, { $set: updateData }, { new: true, runValidators: true });
     if (!product) return res.status(404).json({ success: false, message: 'Product nahi mila' });
     checkStockAlerts();
     res.json({ success: true, product });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(err.status || 400).json({ success: false, message: err.status ? err.message : 'Product request failed' }); }
 };
 
 // STAFF: Delete product
 exports.deleteProduct = async (req, res) => {
   try {
-    await Product.findByIdAndDelete(req.params.id);
+    const product = await Product.findOneAndUpdate({ _id: req.params.id, archivedAt: null }, { isActive: false, archivedAt: new Date() });
+    if (!product) return res.status(404).json({ success: false, message: "Product unavailable" });
     res.json({ success: true, message: 'Product delete ho gaya' });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(err.status || 400).json({ success: false, message: err.status ? err.message : 'Product request failed' }); }
 };
 
 // STAFF: Update stock
 exports.updateStock = async (req, res) => {
   try {
     const { stock, stockThreshold } = req.body;
+    if ([stock, stockThreshold].some(value => value !== undefined && (!Number.isSafeInteger(value) || value < 0)))
+      return res.status(400).json({ success: false, message: 'Invalid stock count' });
     const update = {};
     if (stock !== undefined) { update.stock = Number(stock); update.outOfStockNotified = false; }
     if (stockThreshold !== undefined) update.stockThreshold = Number(stockThreshold);
     if (update.stock > 0) update.lowStockNotified = false;
 
-    const product = await Product.findByIdAndUpdate(req.params.id, update, { new: true });
+    const product = await Product.findOneAndUpdate({ _id: req.params.id, archivedAt: null }, update, { new: true, runValidators: true });
     if (!product) return res.status(404).json({ success: false, message: 'Product nahi mila' });
     checkStockAlerts();
     res.json({ success: true, product });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(err.status || 400).json({ success: false, message: err.status ? err.message : 'Product request failed' }); }
 };

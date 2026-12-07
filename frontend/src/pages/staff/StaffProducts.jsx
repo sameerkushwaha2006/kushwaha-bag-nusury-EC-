@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useStaffAuth } from '../../context/AuthContexts';
 import { staffAPI } from '../../services/api';
 
 const CATS = ['indoor','outdoor','medicinal','seasonal','flowering','fruit','vegetable','succulents','bonsai','herb'];
@@ -140,6 +141,8 @@ const SectionCard = ({ children, title }) => (
 export function AddEditProductPage() {
   const { id } = useParams();
   const isEdit = !!id;
+  const canSetStock = !!useStaffAuth().staff?.permissions?.manageStock;
+  const [original, setOriginal] = useState(null);
   const [form, setForm] = useState(EMPTY);
   const [files, setFiles] = useState([]);
   const [existingImages, setExistingImages] = useState([]);
@@ -149,13 +152,14 @@ export function AddEditProductPage() {
 
   useEffect(() => {
     if (isEdit) {
-      staffAPI.get('/products/staff/all').then(r => {
-        const p = r.data.products?.find(x => x._id === id);
+      staffAPI.get(`/products/staff/${id}`).then(r => {
+        const p = r.data.product;
+        setOriginal(p);
         if (p) {
           setForm({ ...EMPTY, ...p, careTips: { ...EMPTY.careTips, ...(p.careTips||{}) }, specifications: { ...EMPTY.specifications, ...(p.specifications||{}) }, tags: p.tags?.join(', ')||'', discountPrice: p.discountPrice||'' });
           setExistingImages(p.images || []);
         }
-      });
+      }).catch(() => setError('Product details could not be loaded'));
     }
   }, [id]);
 
@@ -170,7 +174,12 @@ export function AddEditProductPage() {
     e.preventDefault(); setError(''); setLoading(true);
     try {
       const fd = new FormData();
-      ['name','nameHindi','category','description','price','discountPrice','stock','stockThreshold','tags','badge','isFeatured','isActive'].forEach(k => fd.append(k, form[k]));
+      ['name','nameHindi','category','description','price','discountPrice','tags','badge','isFeatured','isActive'].forEach(k => fd.append(k, form[k]));
+      if (canSetStock) {
+        for (const key of ['stock', 'stockThreshold']) {
+          if (!isEdit || Number(form[key]) !== original?.[key]) fd.append(key, form[key]);
+        }
+      }
       fd.append('careTips', JSON.stringify(form.careTips));
       fd.append('specifications', JSON.stringify(form.specifications));
       files.forEach(f => fd.append('images', f));
@@ -260,11 +269,11 @@ export function AddEditProductPage() {
               <div className="form-grid-2">
                 <div className="form-group">
                   <label className="form-label">Stock (Qty) <span style={{color: 'var(--danger)'}}>*</span></label>
-                  <input className="custom-input" name="stock" type="number" value={form.stock} onChange={handle} required placeholder="e.g. 50" />
+                  <input className="custom-input" name="stock" disabled={!canSetStock} min="0" type="number" value={form.stock} onChange={handle} required placeholder="e.g. 50" />
                 </div>
                 <div className="form-group">
                   <label className="form-label">Low Stock Alert</label>
-                  <input className="custom-input" name="stockThreshold" type="number" value={form.stockThreshold} onChange={handle} placeholder="e.g. 10" />
+                  <input className="custom-input" name="stockThreshold" disabled={!canSetStock} min="0" type="number" value={form.stockThreshold} onChange={handle} placeholder="e.g. 10" />
                 </div>
               </div>
             </SectionCard>
@@ -320,7 +329,7 @@ export function AddEditProductPage() {
 
         {/* Submit */}
         <div className="bottom-actions">
-          <button type="submit" className="btn btn-primary" disabled={loading} style={{ padding: '16px 32px', fontSize: 16, fontWeight: 700, borderRadius: 8, boxShadow: '0 4px 12px rgba(201,168,76,0.3)', border: 'none' }}>
+          <button type="submit" className="btn btn-primary" disabled={loading || (isEdit && original?._id !== id)} style={{ padding: '16px 32px', fontSize: 16, fontWeight: 700, borderRadius: 8, boxShadow: '0 4px 12px rgba(201,168,76,0.3)', border: 'none' }}>
             {loading ? '⏳ Save ho raha hai...' : isEdit ? '✓ Update Details' : '➕ Add Plant'}
           </button>
           <button type="button" className="btn" onClick={() => navigate('/staff/products')} style={{ padding: '16px 32px', fontSize: 16, fontWeight: 700, borderRadius: 8, background: 'var(--surface2)', color: 'var(--text)', border: '1px solid var(--border)' }}>

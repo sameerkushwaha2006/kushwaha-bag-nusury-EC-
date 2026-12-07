@@ -204,9 +204,17 @@ export function CheckoutPage() {
     setLoading(true); setError('');
     try {
       const items = cart.map(i => ({ product: i._id, quantity: i.cartQty, price: Number(i.discountPrice) > 0 ? Number(i.discountPrice) : Number(i.price), name: i.name }));
-      await customerAPI.post('/orders', { items, phone: addr.phone, deliveryAddress: addr, couponCode: couponData?.code });
+      const payload = { items, phone: addr.phone, deliveryAddress: addr, couponCode: couponData?.code };
+      const signature = JSON.stringify([user._id, payload]);
+      let attempt = JSON.parse(sessionStorage.getItem('checkoutAttempt') || 'null');
+      if (attempt?.signature !== signature) {
+        attempt = { signature, key: crypto.randomUUID() };
+        sessionStorage.setItem('checkoutAttempt', JSON.stringify(attempt));
+      }
+      const { data } = await customerAPI.post('/orders', payload, { headers: { 'Idempotency-Key': attempt.key } });
+      sessionStorage.removeItem('checkoutAttempt');
       clearCart();
-      navigate('/order-success');
+      navigate(`/order-success/${data.order._id}`);
     } catch (e) { setError(e.response?.data?.message || 'Order place nahi hua'); }
     finally { setLoading(false); }
   };

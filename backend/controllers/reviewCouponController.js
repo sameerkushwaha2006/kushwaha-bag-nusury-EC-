@@ -35,19 +35,14 @@ exports.getReviews = async (req, res) => {
 exports.validateCoupon = async (req, res) => {
   try {
     const { code, cartTotal } = req.body;
-    const coupon = await Coupon.findOne({ code: code.toUpperCase(), isActive: true });
-    if (!coupon) return res.status(404).json({ success: false, message: 'Coupon invalid hai' });
-    if (coupon.validUntil && coupon.validUntil < Date.now())
-      return res.status(400).json({ success: false, message: 'Coupon expire ho gaya' });
-    if (coupon.usedCount >= coupon.usageLimit)
-      return res.status(400).json({ success: false, message: 'Coupon ki limit khatam ho gayi' });
-    if (cartTotal < coupon.minOrderAmount)
-      return res.status(400).json({ success: false, message: `Min order ₹${coupon.minOrderAmount} chahiye` });
-    let discount = coupon.discountType === 'percentage'
-      ? (cartTotal * coupon.discountValue) / 100 : coupon.discountValue;
-    if (coupon.maxDiscount) discount = Math.min(discount, coupon.maxDiscount);
-    res.json({ success: true, discount: Math.floor(discount), coupon: { code: coupon.code, discountType: coupon.discountType, discountValue: coupon.discountValue } });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+    if (typeof code !== 'string' || !Number.isFinite(cartTotal) || cartTotal < 0)
+      return res.status(400).json({ success: false, message: 'Invalid coupon request' });
+    const coupon = await Coupon.findOne({ code: code.trim().toUpperCase() });
+    const discount = require('../services/checkout').discountPaise(coupon, Math.round(cartTotal * 100)) / 100;
+    res.json({ success: true, discount, coupon: { code: coupon.code, discountType: coupon.discountType, discountValue: coupon.discountValue } });
+  } catch (err) {
+    res.status(err.status || 500).json({ success: false, message: err.status ? err.message : 'Coupon unavailable' });
+  }
 };
 
 // Staff: Coupon CRUD

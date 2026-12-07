@@ -1,6 +1,8 @@
 const mongoose = require('mongoose');
 
 const orderSchema = new mongoose.Schema({
+  checkoutKey: String,
+  checkoutFingerprint: String,
   orderNumber: { type: String, unique: true },
   customer: { type: mongoose.Schema.Types.ObjectId, ref: 'Customer', required: true },
 
@@ -44,15 +46,13 @@ const orderSchema = new mongoose.Schema({
   notes: { type: String, default: '' },
   cancelReason: { type: String, default: '' },
   deliveredAt: Date,
+  collectedAt: Date,
   cancelledAt: Date
 }, { timestamps: true });
 
-orderSchema.pre('save', async function (next) {
-  if (!this.orderNumber) {
-    const count = await mongoose.model('Order').countDocuments();
-    this.orderNumber = 'KBN' + String(count + 1).padStart(5, '0');
-  }
-  next();
+orderSchema.index({ customer: 1, checkoutKey: 1 }, { unique: true, partialFilterExpression: { checkoutKey: { $type: 'string' } } });
+orderSchema.pre('save', function () {
+  if (!this.orderNumber) this.orderNumber = 'KBN' + this._id.toHexString().toUpperCase();
 });
 
 module.exports = mongoose.model('Order', orderSchema);

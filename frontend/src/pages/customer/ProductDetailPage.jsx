@@ -108,7 +108,7 @@ export default function ProductDetailPage() {
 
           {/* Stars */}
           {product.numReviews > 0 && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 20, background: 'var(--surface2)', padding: '8px 16px', borderRadius: 50, display: 'inline-flex' }}>
+            <div style={{ alignItems: 'center', gap: 10, marginBottom: 20, background: 'var(--surface2)', padding: '8px 16px', borderRadius: 50, display: 'inline-flex' }}>
               <span className="stars" style={{ fontSize: 16 }}>{'★'.repeat(Math.round(product.ratings))}{'☆'.repeat(5 - Math.round(product.ratings))}</span>
               <span style={{ fontSize: 14, color: 'var(--text-muted)', fontWeight: 600 }}>{product.ratings?.toFixed(1)} ({product.numReviews} reviews)</span>
             </div>

@@ -130,10 +130,20 @@ export function StaffOrders() {
   };
   useEffect(load, [filter]);
 
+  const [statusError, setStatusError] = useState('');
   const updateStatus = async (id, status) => {
+    setStatusError('');
+    const collected = status === 'delivered';
+    if (collected && !window.confirm('Confirm delivery and cash collection?')) return;
     setUpdating(id);
-    await staffAPI.put(`/orders/${id}/status`, { status });
-    await load(); setUpdating('');
+    try {
+      await staffAPI.put(`/orders/${id}/status`, { status, collected });
+      load();
+    } catch (error) {
+      setStatusError(error.response?.data?.message || 'Order update failed');
+    } finally {
+      setUpdating('');
+    }
   };
 
   const ALL_FILTERS = ['', ...STATUSES];
@@ -145,6 +155,7 @@ export function StaffOrders() {
         <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>{orders.length} orders</p>
       </div>
 
+      {statusError && <p role="alert">{statusError}</p>}
       {/* Filter chips (Responsive wrapping) */}
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 24 }}>
         {ALL_FILTERS.map(s => (
@@ -202,8 +213,8 @@ export function StaffOrders() {
                             value={o.orderStatus}
                             onChange={e => updateStatus(o._id, e.target.value)}
                             disabled={updating === o._id}>
-                            {STATUSES.filter(s => s !== 'cancelled').map(s => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
-                            <option value="cancelled">❌ Cancel karo</option>
+                            {STATUSES.slice(STATUSES.indexOf(o.orderStatus), STATUSES.indexOf(o.orderStatus) + 2).map(s => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
+                            {['placed', 'confirmed'].includes(o.orderStatus) && <option value="cancelled">❌ Cancel karo</option>}
                           </select>
                         ) : (
                           <span style={{ fontSize: 13, color: 'var(--text-dim)', fontStyle: 'italic' }}>No action required</span>
