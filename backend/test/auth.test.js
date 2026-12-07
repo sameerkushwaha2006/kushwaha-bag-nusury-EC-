@@ -66,3 +66,18 @@ test('HTTP registration, verification, login and employee permissions', { skip: 
   assert.equal((await call('/products/' + product._id, undefined)).status, 404);
   assert.ok(await require('../models/Product').exists({ _id: product._id }));
 });
+
+test('email preflight reports legacy collisions without changing accounts', { skip: process.env.NURSERY_TEST_DB !== '1' }, async t => {
+  const db = 'nursery_test_' + randomUUID().replaceAll('-', '');
+  await mongoose.connect('mongodb://127.0.0.1:27171/' + db + '?replicaSet=nurseryTest');
+  t.after(async () => { await mongoose.connection.dropDatabase(); await mongoose.disconnect(); });
+  const { checkCustomerEmails } = require('../scripts/checkCustomerEmails');
+  const collection = mongoose.connection.db.collection('legacy_email_fixture');
+  await collection.insertMany([{ email: ' TEST@example.invalid ' }, { email: 'test@example.invalid' }, { email: '' }, {}]);
+  assert.deepEqual(await checkCustomerEmails(collection), { collisions: 1, nonCanonical: 1, emptyStrings: 1 });
+  assert.equal(await collection.countDocuments(), 4);
+  const staged = mongoose.connection.db.collection('normalized_fixture');
+  await staged.createIndex({ email: 1 }, { name: 'normalized_email_unique', unique: true, partialFilterExpression: { email: { $type: 'string' } } });
+  await staged.insertMany([{}, {}, { email: 'test@example.invalid' }]);
+  await assert.rejects(staged.insertOne({ email: 'test@example.invalid' }), { code: 11000 });
+});
