@@ -89,7 +89,7 @@ exports.login = async (req, res) => {
 
 // GET ME
 exports.getMe = async (req, res) => {
-  const customer = await Customer.findById(req.customer._id).select('-password -resetOtp -resetOtpExpiry -regOtp -regOtpExpiry').populate('wishlist', 'name images price discountPrice stock');
+  const customer = await Customer.findById(req.customer._id).select('name phone email isEmailVerified avatar addresses wishlist penalties totalOrders totalSpent loyaltyPoints createdAt').populate('wishlist', 'name images price discountPrice stock');
   res.json({ success: true, customer });
 };
 

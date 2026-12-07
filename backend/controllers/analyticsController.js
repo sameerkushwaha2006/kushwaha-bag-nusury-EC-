@@ -107,7 +107,7 @@ exports.getCustomers = async (req, res) => {
     if (status === 'blocked') query.isBlocked = true;
     if (status === 'active') query.isBlocked = false;
     const total = await Customer.countDocuments(query);
-    const customers = await Customer.find(query).select('-password -resetOtp -resetOtpExpiry -regOtp -regOtpExpiry').sort({ createdAt: -1 })
+    const customers = await Customer.find(query).select('name phone email isBlocked blockReason blockedAt totalOrders totalSpent loyaltyPoints penalties createdAt lastLogin').sort({ createdAt: -1 })
       .skip((page - 1) * limit).limit(Number(limit));
     res.json({ success: true, customers, total, pages: Math.ceil(total / limit) });
   } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
@@ -116,7 +116,7 @@ exports.getCustomers = async (req, res) => {
 // CUSTOMER DETAIL
 exports.getCustomerDetail = async (req, res) => {
   try {
-    const customer = await Customer.findById(req.params.id).select('-password -resetOtp -resetOtpExpiry -regOtp -regOtpExpiry').populate('wishlist', 'name images price');
+    const customer = await Customer.findById(req.params.id).select('name phone email isBlocked blockReason blockedAt totalOrders totalSpent loyaltyPoints penalties createdAt lastLogin').populate('wishlist', 'name images price');
     if (!customer) return res.status(404).json({ success: false, message: 'Customer nahi mila' });
     const orders = await Order.find({ customer: customer._id }).sort({ createdAt: -1 }).limit(20);
     res.json({ success: true, customer, orders });
@@ -127,10 +127,11 @@ exports.getCustomerDetail = async (req, res) => {
 exports.blockCustomer = async (req, res) => {
   try {
     const { reason } = req.body;
-    if (!reason) return res.status(400).json({ success: false, message: 'Block reason batao' });
+    if (typeof reason !== 'string' || !reason.trim() || reason.length > 1000) return res.status(400).json({ success: false, message: 'Block reason batao' });
     const customer = await Customer.findByIdAndUpdate(req.params.id,
-      { isBlocked: true, blockReason: reason, blockedAt: Date.now() },
-      { new: true }).select('-password -resetOtp -resetOtpExpiry -regOtp -regOtpExpiry');
+      { $set: { isBlocked: true, blockReason: reason.trim(), blockedAt: Date.now() }, $inc: { sessionVersion: 1 } },
+      { new: true }).select('name phone email isBlocked blockReason blockedAt totalOrders totalSpent loyaltyPoints penalties createdAt lastLogin');
+    if (!customer) return res.status(404).json({ success: false, message: 'Customer unavailable' });
     res.json({ success: true, message: `${customer.name} block ho gaya`, customer });
   } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };
@@ -140,7 +141,8 @@ exports.unblockCustomer = async (req, res) => {
   try {
     const customer = await Customer.findByIdAndUpdate(req.params.id,
       { isBlocked: false, blockReason: '', blockedAt: null },
-      { new: true }).select('-password -resetOtp -resetOtpExpiry -regOtp -regOtpExpiry');
+      { new: true }).select('name phone email isBlocked blockReason blockedAt totalOrders totalSpent loyaltyPoints penalties createdAt lastLogin');
+    if (!customer) return res.status(404).json({ success: false, message: 'Customer unavailable' });
     res.json({ success: true, message: `${customer.name} unblock ho gaya`, customer });
   } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };

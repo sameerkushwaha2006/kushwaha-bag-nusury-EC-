@@ -54,9 +54,28 @@ test('HTTP registration, verification, login and employee permissions', { skip: 
   assert.equal((await (await call('/customer/auth/me', undefined, token)).json()).customer.email, profile.email);
   assert.equal((await call('/customer/auth/logout', {}, token)).status, 200);
   assert.equal((await call('/customer/auth/me', undefined, token)).status, 401);
-  const staff = await require('../models/Staff').create({ name: 'Test', email: data.email, password: data.password, permissions: { manageOrders: false } });
+  const manager = await require('../models/Manager').create({ name: 'Manager fixture', email: 'manager@example.invalid', password: data.password });
+  const managerToken = jwt.sign({ role: 'manager', id: manager.id }, process.env.JWT_SECRET);
+  const fresh = await (await call('/customer/auth/login', data)).json();
+  const customerPath = '/manager/customers/' + fresh.customer._id;
+  assert.equal((await call(customerPath + '/block', { reason: 'Fixture' }, managerToken, 'PUT')).status, 200);
+  assert.equal((await call('/customer/auth/me', undefined, fresh.token)).status, 403);
+  assert.equal((await call(customerPath + '/unblock', {}, managerToken, 'PUT')).status, 200);
+  assert.equal((await call('/customer/auth/me', undefined, fresh.token)).status, 401);
+  const { customer: managed } = await (await call(customerPath, undefined, managerToken)).json();
+  for (const field of ['password', 'sessionVersion', 'regOtp', 'resetOtp', 'pendingEmail', 'addresses'])
+    assert.equal(Object.hasOwn(managed, field), false);
+  const staff = await require('../models/Staff').create({ name: 'Test', email: data.email, password: data.password, createdBy: manager._id, permissions: { manageOrders: false, manageCoupons: true } });
   const staffToken = jwt.sign({ role: 'staff', id: staff.id }, process.env.JWT_SECRET);
   assert.equal((await call('/orders/all', undefined, staffToken)).status, 403);
+  const couponInput = { code: 'FIXTURE', discountType: 'percentage', discountValue: 101 };
+  assert.equal((await call('/coupons', couponInput, staffToken)).status, 400);
+  const couponResponse = await call('/coupons', { ...couponInput, discountValue: 20, usedCount: 42 }, staffToken);
+  assert.equal(couponResponse.status, 201);
+  const { coupon } = await couponResponse.json();
+  assert.equal(coupon.usedCount, 0);
+  assert.equal((await call('/coupons/' + coupon._id, { discountValue: -1 }, staffToken, 'PUT')).status, 400);
+  assert.equal((await call('/products', { name: 'Invalid', category: 'indoor', price: 50, discountPrice: 75 }, staffToken)).status, 400);
   const created = await call('/products', { name: 'Test plant', price: 50, category: 'indoor', stock: 2 }, staffToken);
   assert.equal(created.status, 201);
   const { product } = await created.json();
@@ -65,6 +84,11 @@ test('HTTP registration, verification, login and employee permissions', { skip: 
   assert.equal((await call('/products/' + product._id, undefined, staffToken, 'DELETE')).status, 200);
   assert.equal((await call('/products/' + product._id, undefined)).status, 404);
   assert.ok(await require('../models/Product').exists({ _id: product._id }));
+  const staffPath = '/manager/staff/' + staff.id;
+  assert.equal((await call(staffPath, { isActive: 'false' }, managerToken, 'PUT')).status, 400);
+  assert.equal((await call(staffPath, { isActive: false }, managerToken, 'PUT')).status, 200);
+  assert.equal((await call(staffPath, { isActive: true }, managerToken, 'PUT')).status, 200);
+  assert.equal((await call('/staff/auth/me', undefined, staffToken)).status, 401);
 });
 
 test('email preflight reports legacy collisions without changing accounts', { skip: process.env.NURSERY_TEST_DB !== '1' }, async t => {

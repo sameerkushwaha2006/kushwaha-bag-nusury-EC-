@@ -6,7 +6,7 @@ Branch `development/nursery-platform` starts at f48557660f76851f6edfafe0744e75d0
 |---|---|---|
 | 0 | VERIFIED | Read-only baseline within the recorded limits. |
 | 1 | IMPLEMENTED | AGENTS.md and project documentation established. See BUSINESS_REQUIREMENTS, ROADMAP, DECISIONS, PHASE_0_AUDIT_REPORT and KNOWN_ISSUES. |
-| 2 | IN PROGRESS | Auth, route, inventory, coupon and checkout changes below. Continue outstanding security work before premium UI. |
+| 2 | VERIFIED | Local application hardening and checkout verification. Provider and rollout requirements remain tracked separately. |
 | 3 | NOT STARTED | Premium UI, responsive layouts and accessibility |
 | 4 | NOT STARTED | Four-role identity, Owner, employee activation and Google OIDC |
 | 5 | NOT STARTED | Dynamic catalogue, variants, SKU, imports |
@@ -47,4 +47,13 @@ A09 and A11: replaced the legacy upload storage adapter. Multer limits request s
 
 Backend suite 8/8 passed, zero skipped. Production build passed (100 modules, 478.72 kB JS / 124.25 kB gzip). Twelve headless Chromium route checks passed on 390px and 1280px viewports: home, shop, cart and the customer/staff/manager protected-route redirects, with fixture catalogue responses. This does not cover checkout browser E2E or manual accessibility. Configurable CORS origins, simple query parsing and sanitized API errors were added.
 
-**Next task:** verify and close remaining Phase 2 authorization/input edges (employee deactivation/reactivation, customer blocking and logout failure, sensitive projections and product/coupon financial bounds). Add API and browser checkout coverage with seeded local data before starting Phase 3. Feature and rollout gaps remain as listed in the phase table.
+Previous checkpoint: verify remaining Phase 2 authorization/input edges (employee deactivation/reactivation, customer blocking and logout failure, sensitive projections and product/coupon financial bounds). Add API and browser checkout coverage with seeded local data before starting Phase 3. Feature and rollout gaps remain as listed in the phase table.
+
+
+## Phase 2 closeout
+
+Blocking customers and deactivating staff invalidate existing tokens after reinstatement. Staff status requires a boolean. Customer response and manager customer projections omit private account fields, and order serialization removes checkout internals. The UI reports unconfirmed remote logout while clearing local credentials. Product writes validate paise precision and discount ordering. Coupon administration validates values and dates and preserves server-owned redemption counts.
+
+Eight backend tests passed with expanded MongoDB HTTP assertions. Headless Chromium verified customer login, product add-to-cart, COD checkout, confirmation navigation and persisted order history on a 390px viewport against a seeded isolated replica set. Brevo and Cloudinary remain live-unverified. Per-session identity, delegated staff privileges and operational accounting are planned in later phases.
+
+Next implementation unit: Phase 3 storefront hero and catalogue states.

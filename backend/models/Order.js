@@ -50,6 +50,12 @@ const orderSchema = new mongoose.Schema({
   cancelledAt: Date
 }, { timestamps: true });
 
+orderSchema.set('toJSON', { transform(_doc, result) {
+  delete result.checkoutKey;
+  delete result.checkoutFingerprint;
+  return result;
+} });
+
 orderSchema.index({ customer: 1, checkoutKey: 1 }, { unique: true, partialFilterExpression: { checkoutKey: { $type: 'string' } } });
 orderSchema.pre('save', function () {
   if (!this.orderNumber) this.orderNumber = 'KBN' + this._id.toHexString().toUpperCase();

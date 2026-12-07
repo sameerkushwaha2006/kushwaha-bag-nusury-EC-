@@ -76,6 +76,8 @@ exports.staffGetProduct = async (req, res, next) => {
   } catch (err) { next(err); }
 };
 
+const { isRupeeAmount } = require('../utils/money');
+
 const editableFields = new Set(['name', 'nameHindi', 'category', 'description', 'price', 'discountPrice',
   'stock', 'stockThreshold', 'tags', 'badge', 'isFeatured', 'isActive', 'careTips', 'specifications']);
 
@@ -85,7 +87,16 @@ function productFields(req) {
     if (['stock', 'stockThreshold'].includes(key) && !req.staff.permissions.manageStock)
       throw Object.assign(new Error('Stock permission required'), { status: 403 });
   }
-  return { ...req.body };
+  const result = { ...req.body };
+  for (const field of ['price', 'discountPrice']) {
+    if (result[field] === undefined) continue;
+    const raw = result[field];
+    const value = field === 'discountPrice' && raw === '' ? 0
+      : typeof raw === 'string' && /^\d+(\.\d{1,2})?$/.test(raw) ? Number(raw) : raw;
+    if (!isRupeeAmount(value)) throw Object.assign(new Error('Invalid product price'), { status: 400 });
+    result[field] = value;
+  }
+  return result;
 }
 
 // STAFF: Create product
@@ -101,6 +112,8 @@ exports.createProduct = async (req, res) => {
     if (productData.careTips && typeof productData.careTips === 'string') productData.careTips = JSON.parse(productData.careTips);
     if (productData.specifications && typeof productData.specifications === 'string') productData.specifications = JSON.parse(productData.specifications);
 
+    if (productData.discountPrice > productData.price)
+      return res.status(400).json({ success: false, message: 'Discount price exceeds regular price' });
     const product = await Product.create(productData);
     res.status(201).json({ success: true, product });
   } catch (err) { res.status(err.status || 400).json({ success: false, message: err.status ? err.message : 'Product request failed' }); }
@@ -117,8 +130,18 @@ exports.updateProduct = async (req, res) => {
     if (updateData.careTips && typeof updateData.careTips === 'string') updateData.careTips = JSON.parse(updateData.careTips);
     if (updateData.specifications && typeof updateData.specifications === 'string') updateData.specifications = JSON.parse(updateData.specifications);
 
-    const product = await Product.findOneAndUpdate({ _id: req.params.id, archivedAt: null }, { $set: updateData }, { new: true, runValidators: true });
-    if (!product) return res.status(404).json({ success: false, message: 'Product nahi mila' });
+    const query = { _id: req.params.id, archivedAt: null };
+    const current = await Product.findOne(query).select('price discountPrice');
+    if (!current) return res.status(404).json({ success: false, message: 'Product unavailable' });
+    if (updateData.price !== undefined || updateData.discountPrice !== undefined) {
+      if ((updateData.discountPrice ?? current.discountPrice) > (updateData.price ?? current.price))
+        return res.status(400).json({ success: false, message: 'Discount price exceeds regular price' });
+      if (updateData.price === undefined) query.price = current.price;
+      if (updateData.discountPrice === undefined)
+        query.discountPrice = current.discountPrice === 0 ? { $in: [0, null] } : current.discountPrice;
+    }
+    const product = await Product.findOneAndUpdate(query, { $set: updateData }, { new: true, runValidators: true });
+    if (!product) return res.status(409).json({ success: false, message: 'Product changed. Reload and try again.' });
     checkStockAlerts();
     res.json({ success: true, product });
   } catch (err) { res.status(err.status || 400).json({ success: false, message: err.status ? err.message : 'Product request failed' }); }

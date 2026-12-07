@@ -56,7 +56,7 @@ exports.addStaff = async (req, res) => {
 // Get all staff
 exports.getAllStaff = async (req, res) => {
   try {
-    const staffList = await Staff.find({ createdBy: req.manager._id }).select('-password -resetOtp -resetOtpExpiry -regOtp -regOtpExpiry').sort({ createdAt: -1 });
+    const staffList = await Staff.find({ createdBy: req.manager._id }).select('name email phone permissions isActive createdAt lastLogin').sort({ createdAt: -1 });
     res.json({ success: true, staff: staffList });
   } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };
@@ -65,13 +65,15 @@ exports.getAllStaff = async (req, res) => {
 exports.updateStaff = async (req, res) => {
   try {
     const { permissions, isActive, name, phone } = req.body;
+    if (isActive !== undefined && typeof isActive !== 'boolean')
+      return res.status(400).json({ success: false, message: 'Invalid account status' });
     const updateData = {};
     if (permissions) updateData.permissions = permissions;
     if (isActive !== undefined) updateData.isActive = isActive;
     if (isActive === false) updateData.$inc = { sessionVersion: 1 };
     if (name) updateData.name = name;
     if (phone) updateData.phone = phone;
-    const staff = await Staff.findOneAndUpdate({ _id: req.params.staffId, createdBy: req.manager._id }, updateData, { new: true }).select('-password -resetOtp -resetOtpExpiry -regOtp -regOtpExpiry');
+    const staff = await Staff.findOneAndUpdate({ _id: req.params.staffId, createdBy: req.manager._id }, updateData, { new: true }).select('name email phone permissions isActive createdAt lastLogin');
     if (!staff) return res.status(404).json({ success: false, message: 'Staff nahi mila' });
     res.json({ success: true, staff });
   } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }

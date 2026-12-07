@@ -25,7 +25,7 @@ const couponSchema = new mongoose.Schema({
   validUntil: { type: Date },
   isActive: { type: Boolean, default: true },
   description: { type: String, default: '' }
-}, { timestamps: true });
+}, { timestamps: true, optimisticConcurrency: true });
 
 const Coupon = mongoose.model('Coupon', couponSchema);
 

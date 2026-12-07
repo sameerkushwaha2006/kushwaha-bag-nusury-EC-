@@ -1,6 +1,16 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import { customerAPI, staffAPI, managerAPI } from '../services/api';
 
+async function revokeSession(api, path, token) {
+  if (!token) return;
+  try {
+    await api.post(path, {}, { timeout: 5000, headers: { Authorization: `Bearer ${token}` } });
+  } catch (error) {
+    if (error.response?.status !== 401)
+      window.alert('Signed out on this device. Server sign-out could not be confirmed.');
+  }
+}
+
 // ===================== CUSTOMER =====================
 const CustomerAuthContext = createContext();
 export const CustomerAuthProvider = ({ children }) => {
@@ -22,7 +32,7 @@ export const CustomerAuthProvider = ({ children }) => {
   };
   const logout = () => {
     const token = localStorage.getItem('customerToken');
-    if (token) customerAPI.post('/customer/auth/logout', {}, { headers: { Authorization: `Bearer ${token}` } }).catch(() => {});
+    void revokeSession(customerAPI, '/customer/auth/logout', token);
     localStorage.removeItem('customerToken'); setUser(null); };
   const refreshUser = async () => { const { data } = await customerAPI.get('/customer/auth/me'); setUser(data.customer); };
   return <CustomerAuthContext.Provider value={{ user, loading, login, saveAuth, logout, refreshUser }}>{children}</CustomerAuthContext.Provider>;
@@ -46,7 +56,7 @@ export const StaffAuthProvider = ({ children }) => {
   };
   const logout = () => {
     const token = localStorage.getItem('staffToken');
-    if (token) staffAPI.post('/staff/auth/logout', {}, { headers: { Authorization: `Bearer ${token}` } }).catch(() => {});
+    void revokeSession(staffAPI, '/staff/auth/logout', token);
     localStorage.removeItem('staffToken'); setStaff(null); };
   return <StaffAuthContext.Provider value={{ staff, loading, login, logout }}>{children}</StaffAuthContext.Provider>;
 };
@@ -69,7 +79,7 @@ export const ManagerAuthProvider = ({ children }) => {
   };
   const logout = () => {
     const token = localStorage.getItem('managerToken');
-    if (token) managerAPI.post('/manager/logout', {}, { headers: { Authorization: `Bearer ${token}` } }).catch(() => {});
+    void revokeSession(managerAPI, '/manager/logout', token);
     localStorage.removeItem('managerToken'); setManager(null); };
   return <ManagerAuthContext.Provider value={{ manager, loading, login, logout }}>{children}</ManagerAuthContext.Provider>;
 };
