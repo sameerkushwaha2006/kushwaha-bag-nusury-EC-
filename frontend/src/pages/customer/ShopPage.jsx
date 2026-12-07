@@ -10,6 +10,8 @@ export default function ShopPage() {
   const [searchParams] = useSearchParams();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [retry, setRetry] = useState(0);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(1);
@@ -29,13 +31,16 @@ export default function ShopPage() {
       category: searchParams.get('category') || '',
       search: searchParams.get('search') || '',
       featured: searchParams.get('featured') || '',
+      sort: searchParams.get('sort') || '',
     }));
     setPage(1);
   }, [searchParams.toString()]);
 
   useEffect(() => {
+    const controller = new AbortController();
     const fetch = async () => {
       setLoading(true);
+      setError(false);
       try {
         const p = new URLSearchParams();
         if (filters.category) p.set('category', filters.category);
@@ -45,15 +50,16 @@ export default function ShopPage() {
         if (filters.maxPrice) p.set('maxPrice', filters.maxPrice);
         if (filters.featured) p.set('featured', filters.featured);
         p.set('page', page); p.set('limit', 12);
-        const { data } = await customerAPI.get(`/products?${p}`);
+        const { data } = await customerAPI.get(`/products?${p}`, { signal: controller.signal });
         setProducts(data.products || []);
         setTotal(data.total || 0);
         setPages(data.pages || 1);
-      } catch (e) { console.error(e); }
-      finally { setLoading(false); }
+      } catch { if (!controller.signal.aborted) setError(true); }
+      finally { if (!controller.signal.aborted) setLoading(false); }
     };
     fetch();
-  }, [filters, page]);
+    return () => controller.abort();
+  }, [filters, page, retry]);
 
   const apply = (key, val) => { setFilters(prev => ({ ...prev, [key]: val })); setPage(1); };
   const clear = () => { setFilters({ category:'', sort:'', minPrice:'', maxPrice:'', search:'', featured:'' }); setPage(1); };
@@ -75,7 +81,7 @@ export default function ShopPage() {
             <p style={{ color: 'var(--text-muted)', fontSize: 14, marginTop: 4, fontWeight: 500 }}>{total} plants mile</p>
           </div>
           <button 
-            id="filter-toggle" 
+            id="filter-toggle" aria-expanded={sidebarOpen} aria-controls="shop-filters"
             onClick={() => setSidebarOpen(!sidebarOpen)}
             style={{ 
               display: 'none', alignItems: 'center', gap: 8, padding: '10px 18px', 
@@ -93,10 +99,9 @@ export default function ShopPage() {
         <div className="shop-layout" style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
 
           {/* SIDEBAR */}
-          <aside className="shop-sidebar" style={{
+          <aside className="shop-sidebar" id="shop-filters" style={{
             width: 240, flexShrink: 0,
             position: 'sticky', top: 90,
-            display: window.innerWidth < 768 && !sidebarOpen ? 'none' : 'block',
             transition: 'all 0.3s ease'
           }}>
             {/* Categories */}
@@ -130,9 +135,9 @@ export default function ShopPage() {
             <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: '20px 16px', marginBottom: 16, boxShadow: '0 4px 12px rgba(0,0,0,0.03)' }}>
               <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--gold)', letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: 16 }}>💰 Price Range</div>
               <div style={{ display: 'flex', gap: 8 }}>
-                <input type="number" placeholder="Min ₹" value={filters.minPrice}
+                <input type="number" min="0" aria-label="Minimum price" placeholder="Min ₹" value={filters.minPrice}
                   onChange={e => apply('minPrice', e.target.value)} className="form-control" style={{ width: '100%', padding: '10px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg)', color: 'var(--text)' }} />
-                <input type="number" placeholder="Max ₹" value={filters.maxPrice}
+                <input type="number" min="0" aria-label="Maximum price" placeholder="Max ₹" value={filters.maxPrice}
                   onChange={e => apply('maxPrice', e.target.value)} className="form-control" style={{ width: '100%', padding: '10px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg)', color: 'var(--text)' }} />
               </div>
             </div>
@@ -169,7 +174,9 @@ export default function ShopPage() {
             </div>
 
             {loading ? (
-              <div className="spinner-wrap" style={{ display: 'flex', justifyContent: 'center', padding: '60px 0' }}><div className="spinner" /></div>
+              <div role="status" aria-label="Loading plants" className="spinner-wrap" style={{ display: 'flex', justifyContent: 'center', padding: '60px 0' }}><div className="spinner" /></div>
+            ) : error ? (
+              <p role="alert">Plants could not load. <button className="btn btn-outline" onClick={() => setRetry(retry + 1)}>Try again</button></p>
             ) : products.length === 0 ? (
               <div className="empty-state" style={{ textAlign: 'center', padding: '60px 20px', background: 'var(--surface)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border)' }}>
                 <div className="icon" style={{ fontSize: 60, marginBottom: 16 }}>🌿</div>

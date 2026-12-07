@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import { customerAPI } from '../../services/api';
 import { useCart } from '../../context/CartContext';
 import { useCustomerAuth } from '../../context/AuthContexts';
@@ -8,6 +8,8 @@ export default function ProductDetailPage() {
   const { id } = useParams();
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [selectedImg, setSelectedImg] = useState(0);
   const [qty, setQty] = useState(1);
   const [activeTab, setActiveTab] = useState('description');
@@ -19,13 +21,34 @@ export default function ProductDetailPage() {
   const navigate = useNavigate();
 
   useEffect(() => {
+    const controller = new AbortController();
+    const config = { signal: controller.signal };
     setLoading(true);
-    customerAPI.get(`/products/${id}`).then(r => {
-      setProduct(r.data.product);
-      setSelectedImg(0);
-    }).finally(() => setLoading(false));
-    customerAPI.get(`/reviews/${id}`).then(r => setReviews(r.data.reviews || [])).catch(() => {});
-  }, [id]);
+    setLoadError(false);
+    setProduct(null);
+    setReviews([]);
+    setQty(1);
+    setSelectedImg(0);
+    customerAPI.get(`/products/${id}`, config).then(({ data }) => {
+      setProduct(data.product);
+    }).catch(error => {
+      if (!controller.signal.aborted && error.response?.status !== 404) setLoadError(true);
+    }).finally(() => {
+      if (!controller.signal.aborted) setLoading(false);
+    });
+    customerAPI.get(`/reviews/${id}`, config).then(({ data }) => setReviews(data.reviews || [])).catch(() => {});
+    return () => controller.abort();
+  }, [id, attempt]);
+
+  useEffect(() => {
+    if (loadError) return <main className="container page-wrap" role="alert">
+    Product could not load. <button className="btn btn-outline" onClick={() => setAttempt(attempt + 1)}>Try again</button>
+  </main>;
+  if (!product) return;
+    const title = document.title;
+    document.title = `${product.name} | Kushwaha Baag Nursery`;
+    return () => { document.title = title; };
+  }, [product]);
 
   const addReview = async () => {
     if (!user) return setReviewMsg('Pehle login karo!');
@@ -38,7 +61,10 @@ export default function ProductDetailPage() {
     } catch (e) { setReviewMsg(`❌ ${e.response?.data?.message || 'Error'}`); }
   };
 
-  if (loading) return <div className="spinner-wrap" style={{ padding: '80px 0' }}><div className="spinner" /></div>;
+  if (loading) return <div role="status" aria-label="Loading product" className="spinner-wrap" style={{ padding: '80px 0' }}><div className="spinner" /></div>;
+  if (loadError) return <main className="container page-wrap" role="alert">
+    Product could not load. <button className="btn btn-outline" onClick={() => setAttempt(attempt + 1)}>Try again</button>
+  </main>;
   if (!product) return <div className="container page-wrap"><div className="empty-state" style={{ padding: '60px 20px', textAlign: 'center' }}><h3>Product nahi mila 😔</h3></div></div>;
 
   const price = product.discountPrice > 0 ? product.discountPrice : product.price;
@@ -48,15 +74,15 @@ export default function ProductDetailPage() {
   return (
     <div className="container page-wrap">
       {/* Breadcrumb */}
-      <div className="breadcrumb" style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 24, fontWeight: 500 }}>
-        <span style={{ cursor: 'pointer', color: 'var(--gold)', transition: 'color 0.2s' }} onClick={() => navigate('/')}>Home</span>
+      <nav aria-label="Breadcrumb" className="breadcrumb" style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 24, fontWeight: 500 }}>
+        <Link to="/" style={{ color: 'var(--gold)' }}>Home</Link>
         <span style={{ margin: '0 8px', opacity: 0.5 }}>/</span>
-        <span style={{ cursor: 'pointer', color: 'var(--gold)', textTransform: 'capitalize', transition: 'color 0.2s' }} onClick={() => navigate(`/shop?category=${product.category}`)}>
+        <Link to={`/shop?category=${encodeURIComponent(product.category)}`} style={{ color: 'var(--gold)', textTransform: 'capitalize' }}>
           {product.category}
-        </span>
+        </Link>
         <span style={{ margin: '0 8px', opacity: 0.5 }}>/</span>
         <span style={{ color: 'var(--text)' }}>{product.name}</span>
-      </div>
+      </nav>
 
       {/* Main Grid */}
       <div className="product-main-grid">

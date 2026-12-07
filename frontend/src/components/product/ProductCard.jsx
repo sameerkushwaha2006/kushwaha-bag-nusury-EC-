@@ -41,12 +41,11 @@ export default function ProductCard({ product: p }) {
   };
 
   return (
-    <Link to={`/product/${p._id}`} style={{ textDecoration: 'none' }}>
-      <div className="product-card">
+    <article className="product-card">
         {/* Image */}
         <div className="pc-image-wrap">
           {p.images?.[0] ? (
-            <img src={p.images[0]} alt={p.name} className="pc-image" />
+            <img src={p.images[0]} alt={p.name} loading="lazy" decoding="async" className="pc-image" />
           ) : (
             <div className="pc-placeholder">🌿</div>
           )}
@@ -54,7 +53,7 @@ export default function ProductCard({ product: p }) {
           {/* Overlay */}
           <div className="pc-overlay">
             {user && (
-              <button className={`pc-wish-btn ${wishlisted ? 'active' : ''}`} onClick={handleWishlist}>
+              <button className={`pc-wish-btn ${wishlisted ? 'active' : ''}`} onClick={handleWishlist} aria-label={`Wishlist ${p.name}`} aria-pressed={wishlisted}>
                 {wishlisted ? '❤️' : '🤍'}
               </button>
             )}
@@ -81,7 +80,7 @@ export default function ProductCard({ product: p }) {
             </div>
           )}
 
-          <div className="pc-name">{p.name}</div>
+          <Link className="pc-name pc-product-link" to={`/product/${p._id}`}>{p.name}</Link>
           {p.nameHindi && <div className="pc-hindi">{p.nameHindi}</div>}
           <div className="pc-category">{p.category}</div>
 
@@ -94,6 +93,7 @@ export default function ProductCard({ product: p }) {
             <button
               className={`pc-add-btn ${inCart ? 'in-cart' : ''} ${p.stock === 0 ? 'out' : ''}`}
               onClick={handleAdd}
+              aria-label={`Add ${p.name} to cart`}
               disabled={p.stock === 0 || adding}
             >
               {p.stock === 0 ? '✗' : inCart ? '✓' : adding ? '...' : '+'}
@@ -102,7 +102,11 @@ export default function ProductCard({ product: p }) {
         </div>
 
         <style>{`
+          .pc-product-link { display: block; color: var(--text); }
+          .pc-product-link::after { position: absolute; inset: 0; content: ''; z-index: 1; }
+          .pc-add-btn, .pc-wish-btn { position: relative; z-index: 2; }
           .product-card {
+            position: relative;
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: var(--radius-lg);
@@ -139,7 +143,8 @@ export default function ProductCard({ product: p }) {
             display: flex; align-items: flex-start; justify-content: flex-end;
             padding: 10px;
           }
-          .product-card:hover .pc-overlay { opacity: 1; }
+          .product-card:hover .pc-overlay, .product-card:focus-within .pc-overlay { opacity: 1; }
+          @media (hover: none) { .pc-overlay { opacity: 1; } }
           .pc-wish-btn {
             background: rgba(10,26,12,0.8);
             border: 1px solid rgba(201,168,76,0.3);
@@ -195,7 +200,6 @@ export default function ProductCard({ product: p }) {
           .pc-add-btn.in-cart { background: linear-gradient(135deg, #4caf50, #388e3c); }
           .pc-add-btn.out { background: rgba(255,255,255,0.1); color: var(--text-dim); cursor: not-allowed; }
         `}</style>
-      </div>
-    </Link>
+    </article>
   );
 }

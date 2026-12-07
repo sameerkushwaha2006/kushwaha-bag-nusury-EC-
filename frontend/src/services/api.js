@@ -10,7 +10,7 @@ customerAPI.interceptors.request.use(cfg => {
   return cfg;
 });
 customerAPI.interceptors.response.use(r => r, err => {
-  if (err.response?.status === 401) { localStorage.removeItem('customerToken'); window.location.href = '/login'; }
+  if (err.response?.status === 401) { localStorage.removeItem('customerToken'); if (window.location.pathname !== '/login') window.location.href = '/login'; }
   return Promise.reject(err);
 });
 
@@ -22,7 +22,7 @@ staffAPI.interceptors.request.use(cfg => {
   return cfg;
 });
 staffAPI.interceptors.response.use(r => r, err => {
-  if (err.response?.status === 401) { localStorage.removeItem('staffToken'); window.location.href = '/staff/login'; }
+  if (err.response?.status === 401) { localStorage.removeItem('staffToken'); if (window.location.pathname !== '/staff/login') window.location.href = '/staff/login'; }
   return Promise.reject(err);
 });
 
@@ -34,6 +34,6 @@ managerAPI.interceptors.request.use(cfg => {
   return cfg;
 });
 managerAPI.interceptors.response.use(r => r, err => {
-  if (err.response?.status === 401) { localStorage.removeItem('managerToken'); window.location.href = '/manager/login'; }
+  if (err.response?.status === 401) { localStorage.removeItem('managerToken'); if (window.location.pathname !== '/manager/login') window.location.href = '/manager/login'; }
   return Promise.reject(err);
 });

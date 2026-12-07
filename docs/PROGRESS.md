@@ -7,7 +7,7 @@ Branch `development/nursery-platform` starts at f48557660f76851f6edfafe0744e75d0
 | 0 | VERIFIED | Read-only baseline within the recorded limits. |
 | 1 | IMPLEMENTED | AGENTS.md and project documentation established. See BUSINESS_REQUIREMENTS, ROADMAP, DECISIONS, PHASE_0_AUDIT_REPORT and KNOWN_ISSUES. |
 | 2 | VERIFIED | Local application hardening and checkout verification. Provider and rollout requirements remain tracked separately. |
-| 3 | NOT STARTED | Premium UI, responsive layouts and accessibility |
+| 3 | IN PROGRESS | Storefront entry, catalogue and checkout accessibility implemented. Remaining store and dashboard design work below. |
 | 4 | NOT STARTED | Four-role identity, Owner, employee activation and Google OIDC |
 | 5 | NOT STARTED | Dynamic catalogue, variants, SKU, imports |
 | 6 | NOT STARTED | Role-specific operations and assigned tasks |
@@ -57,3 +57,12 @@ Blocking customers and deactivating staff invalidate existing tokens after reins
 Eight backend tests passed with expanded MongoDB HTTP assertions. Headless Chromium verified customer login, product add-to-cart, COD checkout, confirmation navigation and persisted order history on a 390px viewport against a seeded isolated replica set. Brevo and Cloudinary remain live-unverified. Per-session identity, delegated staff privileges and operational accounting are planned in later phases.
 
 Next implementation unit: Phase 3 storefront hero and catalogue states.
+
+
+## Phase 3 storefront checkpoint
+
+Home uses the approved palette, live category counts and optional real catalogue photography. Unverified claims and synthetic store metrics were removed. Shop search and sort links, responsive filters, request cancellation and retry are supported. Product cards separate navigation and purchases and expose named controls. Product details have retry, navigation breadcrumbs and document titles. Mobile checkout input labels are associated with controls. Sign-in shows invalid credential errors and resumes the guarded checkout journey.
+
+Production build and diff checks passed. Headless Chromium verified homepage and shop flows at 390px and 1280px, including category loading, product navigation and actions, search and catalogue retry. Seeded mobile checkout passed after both a failed sign-in and a successful return to checkout. Email was mocked and no live provider was used.
+
+Next: apply the storefront design to cart and customer account views, verify keyboard navigation and review small-screen overflow in employee pages. Dashboard features dependent on Owner and employee assignment models remain in their scheduled phases.

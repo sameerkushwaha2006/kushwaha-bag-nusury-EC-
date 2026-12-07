@@ -232,43 +232,43 @@ export function CheckoutPage() {
           {/* Address */}
           <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: 24, marginBottom: 20, boxShadow: '0 4px 12px rgba(0,0,0,0.02)' }}>
             <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 22, marginBottom: 20, color: 'var(--gold)', fontWeight: 700 }}>📍 Delivery Address</h3>
-            {error && <div style={{ background: 'rgba(229,57,53,0.1)', color: 'var(--danger)', padding: '12px 16px', borderRadius: 8, marginBottom: 20, fontSize: 14, fontWeight: 600 }}>{error}</div>}
+            {error && <div role="alert" style={{ background: 'rgba(229,57,53,0.1)', color: 'var(--danger)', padding: '12px 16px', borderRadius: 8, marginBottom: 20, fontSize: 14, fontWeight: 600 }}>{error}</div>}
             
             <div className="form-row">
               <div className="form-group">
-                <label>Naam *</label>
-                <input className="custom-input" value={addr.name} onChange={set('name')} placeholder="Aapka naam" />
+                <label htmlFor="checkout-name">Naam *</label>
+                <input id="checkout-name" className="custom-input" value={addr.name} onChange={set('name')} placeholder="Aapka naam" />
               </div>
               <div className="form-group">
-                <label>Phone *</label>
-                <input className="custom-input" value={addr.phone} onChange={set('phone')} placeholder="10 digit number" />
+                <label htmlFor="checkout-phone">Phone *</label>
+                <input id="checkout-phone" className="custom-input" value={addr.phone} onChange={set('phone')} placeholder="10 digit number" />
               </div>
             </div>
             
             <div className="form-group" style={{ marginBottom: 16 }}>
-              <label>Street Address *</label>
-              <input className="custom-input" value={addr.street} onChange={set('street')} placeholder="Ghar/mohalla/colony ka poora pata" />
+              <label htmlFor="checkout-street">Street Address *</label>
+              <input id="checkout-street" className="custom-input" value={addr.street} onChange={set('street')} placeholder="Ghar/mohalla/colony ka poora pata" />
             </div>
             
             <div className="form-row">
               <div className="form-group">
-                <label>City *</label>
-                <input className="custom-input" value={addr.city} onChange={set('city')} />
+                <label htmlFor="checkout-city">City *</label>
+                <input id="checkout-city" className="custom-input" value={addr.city} onChange={set('city')} />
               </div>
               <div className="form-group">
-                <label>Pincode *</label>
-                <input className="custom-input" value={addr.pincode} onChange={set('pincode')} />
+                <label htmlFor="checkout-pincode">Pincode *</label>
+                <input id="checkout-pincode" className="custom-input" value={addr.pincode} onChange={set('pincode')} />
               </div>
             </div>
             
             <div className="form-row">
               <div className="form-group">
-                <label>State</label>
-                <input className="custom-input" value={addr.state} onChange={set('state')} />
+                <label htmlFor="checkout-state">State</label>
+                <input id="checkout-state" className="custom-input" value={addr.state} onChange={set('state')} />
               </div>
               <div className="form-group">
-                <label>Landmark</label>
-                <input className="custom-input" value={addr.landmark} onChange={set('landmark')} placeholder="Jaise: School/mandir ke paas" />
+                <label htmlFor="checkout-landmark">Landmark</label>
+                <input id="checkout-landmark" className="custom-input" value={addr.landmark} onChange={set('landmark')} placeholder="Jaise: School/mandir ke paas" />
               </div>
             </div>
           </div>

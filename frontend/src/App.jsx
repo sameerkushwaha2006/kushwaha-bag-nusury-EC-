@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import '../src/styles/global.css';
 
 import { CustomerAuthProvider, StaffAuthProvider, ManagerAuthProvider, useCustomerAuth, useStaffAuth, useManagerAuth } from './context/AuthContexts';
@@ -27,9 +27,10 @@ import { ManagerCustomers, ManagerOrders, ManagerStock, ManagerNotifications } f
 
 // Guards
 const CustomerGuard = ({ children }) => {
+  const location = useLocation();
   const { user, loading } = useCustomerAuth();
   if (loading) return <div style={{display:'flex',justifyContent:'center',padding:60}}><div className="spinner"/></div>;
-  return user ? children : <Navigate to="/login" />;
+  return user ? children : <Navigate to="/login" replace state={{ returnTo: location.pathname }} />;
 };
 const StaffGuard = ({ children }) => {
   const { staff, loading } = useStaffAuth();

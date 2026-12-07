@@ -1,14 +1,17 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useId, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useCustomerAuth } from '../../context/AuthContexts';
 import { customerAPI } from '../../services/api';
 
-const InputField = ({ label, type='text', value, onChange, placeholder, required }) => (
-  <div className="form-group">
-    <label>{label}</label>
-    <input type={type} className="form-control" value={value} onChange={onChange} placeholder={placeholder} required={required} />
-  </div>
-);
+function InputField({ label, type = 'text', value, onChange, placeholder, required }) {
+  const id = useId();
+  return (
+    <div className="form-group">
+      <label htmlFor={id}>{label}</label>
+      <input id={id} type={type} className="form-control" value={value} onChange={onChange} placeholder={placeholder} required={required} />
+    </div>
+  );
+}
 
 export function LoginPage() {
   const [phone, setPhone] = useState('');
@@ -18,13 +21,23 @@ export function LoginPage() {
   const { login } = useCustomerAuth();
   const navigate = useNavigate();
 
+  const { state } = useLocation();
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true); setError('');
-    const result = await login(phone, password);
-    setLoading(false);
-    if (result.success) navigate('/');
-    else setError(result.message || 'Login failed');
+    setLoading(true);
+    setError('');
+    try {
+      await login(phone, password);
+      const destination = typeof state?.returnTo === 'string' &&
+        /^\/(checkout|orders|profile|wishlist|order-success\/[a-f0-9]{24})$/.test(state.returnTo)
+        ? state.returnTo : '/';
+      navigate(destination, { replace: true });
+    } catch (error) {
+      setError(error.response?.data?.message || 'Sign-in is temporarily unavailable.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
