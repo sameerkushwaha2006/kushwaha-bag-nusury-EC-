@@ -19,7 +19,7 @@ exports.addReview = async (req, res) => {
     const avg = reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length;
     await Product.findByIdAndUpdate(req.params.productId, { ratings: parseFloat(avg.toFixed(1)), numReviews: reviews.length });
     res.status(201).json({ success: true, message: 'Review submit ho gaya!' });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };
 
 // Get reviews
@@ -28,7 +28,7 @@ exports.getReviews = async (req, res) => {
     const reviews = await Review.find({ product: req.params.productId })
       .populate('customer', 'name').sort({ createdAt: -1 });
     res.json({ success: true, reviews });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };
 
 // Validate coupon (customer)
@@ -50,26 +50,26 @@ exports.getCoupons = async (req, res) => {
   try {
     const coupons = await Coupon.find().sort({ createdAt: -1 });
     res.json({ success: true, coupons });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };
 
 exports.createCoupon = async (req, res) => {
   try {
     const coupon = await Coupon.create(req.body);
     res.status(201).json({ success: true, coupon });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };
 
 exports.updateCoupon = async (req, res) => {
   try {
     const coupon = await Coupon.findByIdAndUpdate(req.params.id, req.body, { new: true });
     res.json({ success: true, coupon });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };
 
 exports.deleteCoupon = async (req, res) => {
   try {
     await Coupon.findByIdAndDelete(req.params.id);
     res.json({ success: true, message: 'Coupon delete ho gaya' });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };

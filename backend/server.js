@@ -9,16 +9,13 @@ const { reviewRouter, couponRouter } = require('./routes/reviewsCoupons');
 
 
 const app = express();
-app.use(cors({
-  origin: [
-    'http://localhost:5173',
-    'https://kushwaha-bag-nusury-ec.vercel.app',
-    'https://kushwaha-bag-nusury-ec.onrender.com'
-  ],
-  credentials: true
-}));
+app.disable('x-powered-by');
+const defaultOrigins = ['http://localhost:5173', 'https://kushwaha-bag-nusury-ec.vercel.app', 'https://kushwaha-bag-nusury-ec.onrender.com'];
+const origins = process.env.CORS_ORIGINS ? process.env.CORS_ORIGINS.split(',').map(origin => origin.trim()) : defaultOrigins;
+app.use(cors({ origin: origins }));
+app.set('query parser', 'simple');
 app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true }));
+app.use(express.urlencoded({ extended: false }));
 
 const { rateLimit } = require('express-rate-limit');
 const authPaths = [
@@ -52,10 +49,12 @@ app.use('/api/coupons', couponRouter);
 
 app.get('/', (req, res) => res.json({ message: '🌿 Kushwaha Baag Nursury API v1.0' }));
 
-// Global error handler
 app.use((err, req, res, next) => {
-  console.error(err.stack);
-  res.status(err.status || 500).json({ success: false, message: err.message || 'Server Error' });
+  if (res.headersSent) return next(err);
+  const invalid = ['ValidationError', 'CastError', 'MulterError'].includes(err.name);
+  const status = invalid ? 400 : (err.status >= 400 && err.status < 600 ? err.status : 500);
+  console.error('Request failed', { method: req.method, status, type: err.name });
+  res.status(status).json({ success: false, message: status < 500 ? 'Invalid request' : 'Service unavailable' });
 });
 
 async function start() {

@@ -33,7 +33,7 @@ exports.register = async (req, res) => {
     await customer.save();
     await require('../utils/emailService').sendOtpEmail(normalizedEmail, otp, name);
     res.json({ success: true, message: `OTP bhej diya ${email} pe`, customerId: customer._id });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };
 
 // STEP 2: Verify OTP → activate account
@@ -61,7 +61,7 @@ exports.verifyRegOtp = async (req, res) => {
       token: genToken(customer, 'customer'),
       customer: { _id: customer._id, name: customer.name, phone: customer.phone, email: customer.email, role: 'customer', loyaltyPoints: 0 }
     });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };
 
 // LOGIN
@@ -84,7 +84,7 @@ exports.login = async (req, res) => {
       token: genToken(customer, 'customer'),
       customer: { _id: customer._id, name: customer.name, phone: customer.phone, email: customer.email, role: 'customer', loyaltyPoints: customer.loyaltyPoints, totalOrders: customer.totalOrders }
     });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };
 
 // GET ME
@@ -129,7 +129,7 @@ exports.updateProfile = async (req, res) => {
     customer.name = name.trim();
     await customer.save();
     res.json({ success: true, customer: { _id: customer.id, name: customer.name, email: customer.email } });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };
 
 // CHANGE PASSWORD
@@ -143,7 +143,7 @@ exports.changePassword = async (req, res) => {
     customer.sessionVersion += 1;
     await customer.save();
     res.json({ success: true, message: 'Password change ho gaya' });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };
 
 // ADD ADDRESS
@@ -154,7 +154,7 @@ exports.addAddress = async (req, res) => {
     customer.addresses.push(req.body);
     await customer.save();
     res.json({ success: true, addresses: customer.addresses });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };
 
 // TOGGLE WISHLIST
@@ -167,7 +167,7 @@ exports.toggleWishlist = async (req, res) => {
     else { customer.wishlist.push(req.params.productId); added = true; }
     await customer.save();
     res.json({ success: true, added, wishlistCount: customer.wishlist.length });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };
 
 // FORGOT PASSWORD - Send OTP
@@ -189,7 +189,7 @@ exports.forgotPassword = async (req, res) => {
     // Mask email for display
     const masked = customer.email.replace(/(.{2})(.*)(@.*)/, '$1***$3');
     res.json({ success: true, message: `OTP bhej diya ${masked} pe` });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };
 
 // VERIFY OTP
@@ -204,7 +204,7 @@ exports.verifyOtp = async (req, res) => {
       return res.status(400).json({ success: false, message: 'OTP expire ho gaya, dobara try karo' });
 
     res.json({ success: true, message: 'OTP sahi hai!' });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };
 
 // RESET PASSWORD
@@ -225,5 +225,5 @@ exports.resetPassword = async (req, res) => {
     await customer.save();
 
     res.json({ success: true, message: 'Password reset ho gaya! Ab login karo.' });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };

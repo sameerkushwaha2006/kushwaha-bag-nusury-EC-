@@ -29,7 +29,7 @@ exports.getMyOrders = async (req, res) => {
     const orders = await Order.find({ customer: req.customer._id })
       .sort({ createdAt: -1 }).skip((page - 1) * limit).limit(Number(limit));
     res.json({ success: true, orders, total });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };
 
 // CUSTOMER: Single order
@@ -40,7 +40,7 @@ exports.getOrderById = async (req, res) => {
     if (order.customer._id.toString() !== req.customer._id.toString())
       return res.status(403).json({ success: false, message: 'Access nahi hai' });
     res.json({ success: true, order });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };
 
 // CUSTOMER: Cancel order
@@ -65,7 +65,7 @@ exports.getAllOrders = async (req, res) => {
       .skip((page - 1) * limit).limit(Number(limit))
       .populate('customer', 'name phone email isBlocked');
     res.json({ success: true, orders, total, pages: Math.ceil(total / limit) });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };
 
 // STAFF: Update order status

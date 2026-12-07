@@ -21,7 +21,7 @@ exports.managerLogin = async (req, res) => {
       token: genToken(manager, 'manager'),
       manager: { _id: manager._id, name: manager.name, email: manager.email, role: 'manager' }
     });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };
 
 // GET MANAGER PROFILE
@@ -50,7 +50,7 @@ exports.addStaff = async (req, res) => {
       message: `${name} ka staff account bana!`,
       staff: { _id: staff._id, name: staff.name, email: staff.email, permissions: staff.permissions, isActive: staff.isActive }
     });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };
 
 // Get all staff
@@ -58,7 +58,7 @@ exports.getAllStaff = async (req, res) => {
   try {
     const staffList = await Staff.find({ createdBy: req.manager._id }).select('-password -resetOtp -resetOtpExpiry -regOtp -regOtpExpiry').sort({ createdAt: -1 });
     res.json({ success: true, staff: staffList });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };
 
 // Update staff permissions / status
@@ -74,7 +74,7 @@ exports.updateStaff = async (req, res) => {
     const staff = await Staff.findOneAndUpdate({ _id: req.params.staffId, createdBy: req.manager._id }, updateData, { new: true }).select('-password -resetOtp -resetOtpExpiry -regOtp -regOtpExpiry');
     if (!staff) return res.status(404).json({ success: false, message: 'Staff nahi mila' });
     res.json({ success: true, staff });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };
 
 // Delete staff
@@ -83,7 +83,7 @@ exports.deleteStaff = async (req, res) => {
     const removed = await Staff.findOneAndDelete({ _id: req.params.staffId, createdBy: req.manager._id });
     if (!removed) return res.status(404).json({ success: false, message: "Staff nahi mila" });
     res.json({ success: true, message: 'Staff account delete ho gaya' });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };
 
 // ---- STAFF LOGIN ----
@@ -100,7 +100,7 @@ exports.staffLogin = async (req, res) => {
       token: genToken(staff, 'staff'),
       staff: { _id: staff._id, name: staff.name, email: staff.email, role: 'staff', permissions: staff.permissions }
     });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };
 
 exports.getStaffProfile = async (req, res) => {
@@ -120,7 +120,7 @@ exports.staffForgotPassword = async (req, res) => {
     await staff.save();
     await sendOtpEmail(staff.email, otp, staff.name);
     res.json({ success: true, message: `OTP bhej diya ${email} pe` });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };
 
 exports.staffVerifyOtp = async (req, res) => {
@@ -132,7 +132,7 @@ exports.staffVerifyOtp = async (req, res) => {
     if (staff.resetOtpExpiry < Date.now())
       return res.status(400).json({ success: false, message: 'OTP expire ho gaya' });
     res.json({ success: true, message: 'OTP sahi hai!' });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };
 
 exports.staffResetPassword = async (req, res) => {
@@ -149,5 +149,5 @@ exports.staffResetPassword = async (req, res) => {
     staff.resetOtpExpiry = undefined;
     await staff.save();
     res.json({ success: true, message: 'Password reset ho gaya! Ab login karo.' });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };

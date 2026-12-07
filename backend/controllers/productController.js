@@ -1,6 +1,5 @@
 const Product = require('../models/Product');
 const { checkStockAlerts } = require('../utils/stockChecker');
-const { cloudinary } = require('../config/cloudinary');
 
 // PUBLIC: Get all products with filters
 exports.getProducts = async (req, res) => {

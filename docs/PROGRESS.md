@@ -33,10 +33,18 @@ Real local MongoDB 8 replica-set test suite passed 5/5, zero skipped. Tests exer
 
 See DATABASE_SCHEMA for additive fields, index and deployment preflight. Test databases were isolated and ephemeral. The earlier onboarding container was found stopped. nursery-qa-rs runs independently and passed replica-set primary and transaction checks.
 
-**Exact next task:** Replace the legacy Cloudinary upload adapter with a patched SDK and byte-signature validation, and cover JPEG/PNG/WebP and invalid content using provider mocks (A09/A11). Continue input/output allowlists and sanitized error handling/CORS. Address remaining dependency advisories with tested major upgrades. Verify session behavior across block/reactivation and failed logout. Complete non-default price, admin coupon bounds, financial reporting, cancellation policy, booking and ledger tests in the respective phases. No production rollout until historical data, security, permissions and end-to-end workflows are verified.
+Previous checkpoint: Replace the legacy Cloudinary upload adapter with a patched SDK and byte-signature validation, and cover JPEG/PNG/WebP and invalid content using provider mocks (A09/A11). Continue input/output allowlists and sanitized error handling/CORS. Address remaining dependency advisories with tested major upgrades. Verify session behavior across block/reactivation and failed logout. Complete non-default price, admin coupon bounds, financial reporting, cancellation policy, booking and ledger tests in the respective phases. No production rollout until historical data, security, permissions and end-to-end workflows are verified.
 
 External verification pending for Brevo and Cloudinary. Later phases need development Google OAuth configuration, payment sandbox and optional AI provider; AWS, domain and production credentials are relevant only for explicitly approved production work. No paid resource required to continue the next task.
 
 Challenge send/verification budgets are now persisted per account in MongoDB in addition to the IP limit. Twelve concurrent calls against a budget of three admitted exactly three. The TTL index handles eventual cleanup and the update itself enforces window expiry.
 
 Email collision preflight and staged unique partial index verified locally. Production requires reviewed reconciliation. Latest backend run: 6/6 tests passed.
+
+## Latest dependency and upload verification
+
+A09 and A11: replaced the legacy upload storage adapter. Multer limits request size/count, Sharp decodes approved formats, strips metadata and bounds pixels/dimensions, and Cloudinary receives normalized WebP. Partial provider failures and failed writes trigger cleanup of newly uploaded assets. Historical URL-only assets still need an ownership/backfill strategy before deleting them. Live provider delivery remains unverified. Upgraded Cloudinary, Sharp, Multer, cron, Vite and React Router. Removed the unused SMTP dependency and overrode Express's pinned qs version. Both npm audits now report zero known advisories, superseding earlier counts.
+
+Backend suite 8/8 passed, zero skipped. Production build passed (100 modules, 478.72 kB JS / 124.25 kB gzip). Twelve headless Chromium route checks passed on 390px and 1280px viewports: home, shop, cart and the customer/staff/manager protected-route redirects, with fixture catalogue responses. This does not cover checkout browser E2E or manual accessibility. Configurable CORS origins, simple query parsing and sanitized API errors were added.
+
+**Next task:** verify and close remaining Phase 2 authorization/input edges (employee deactivation/reactivation, customer blocking and logout failure, sensitive projections and product/coupon financial bounds). Add API and browser checkout coverage with seeded local data before starting Phase 3. Feature and rollout gaps remain as listed in the phase table.

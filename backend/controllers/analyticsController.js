@@ -39,7 +39,7 @@ exports.getDashboard = async (req, res) => {
         totalCustomers, blockedCustomers, pendingOrders, unreadNotifs
       }
     });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };
 
 // REVENUE CHART
@@ -57,7 +57,7 @@ exports.getRevenueChart = async (req, res) => {
       result.push({ date: start.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }), revenue: data[0]?.revenue || 0, orders: data[0]?.orders || 0 });
     }
     res.json({ success: true, chart: result });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };
 
 // TOP PRODUCTS
@@ -66,7 +66,7 @@ exports.getTopProducts = async (req, res) => {
     const products = await Product.find().sort({ sold: -1 }).limit(10)
       .select('name images sold stock price ratings category badge');
     res.json({ success: true, products });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };
 
 // CATEGORY SALES
@@ -79,7 +79,7 @@ exports.getCategorySales = async (req, res) => {
       { $sort: { revenue: -1 } }
     ]);
     res.json({ success: true, categories: data });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };
 
 // STOCK ANALYSIS
@@ -95,7 +95,7 @@ exports.getStockAnalysis = async (req, res) => {
     all.filter(p => p.sold > 15 && p.stock < 15 && !outOfStock.find(o => o._id.equals(p._id)))
       .forEach(p => suggestions.push({ type: 'info', message: `"${p.name}" tezi se bik raha hai, stock dhyan rakho`, productId: p._id }));
     res.json({ success: true, outOfStock, lowStock, healthy, suggestions, summary: { total: all.length, outOfStockCount: outOfStock.length, lowStockCount: lowStock.length, healthyCount: healthy.length } });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };
 
 // ALL CUSTOMERS
@@ -110,7 +110,7 @@ exports.getCustomers = async (req, res) => {
     const customers = await Customer.find(query).select('-password -resetOtp -resetOtpExpiry -regOtp -regOtpExpiry').sort({ createdAt: -1 })
       .skip((page - 1) * limit).limit(Number(limit));
     res.json({ success: true, customers, total, pages: Math.ceil(total / limit) });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };
 
 // CUSTOMER DETAIL
@@ -120,7 +120,7 @@ exports.getCustomerDetail = async (req, res) => {
     if (!customer) return res.status(404).json({ success: false, message: 'Customer nahi mila' });
     const orders = await Order.find({ customer: customer._id }).sort({ createdAt: -1 }).limit(20);
     res.json({ success: true, customer, orders });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };
 
 // BLOCK CUSTOMER
@@ -132,7 +132,7 @@ exports.blockCustomer = async (req, res) => {
       { isBlocked: true, blockReason: reason, blockedAt: Date.now() },
       { new: true }).select('-password -resetOtp -resetOtpExpiry -regOtp -regOtpExpiry');
     res.json({ success: true, message: `${customer.name} block ho gaya`, customer });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };
 
 // UNBLOCK
@@ -142,7 +142,7 @@ exports.unblockCustomer = async (req, res) => {
       { isBlocked: false, blockReason: '', blockedAt: null },
       { new: true }).select('-password -resetOtp -resetOtpExpiry -regOtp -regOtpExpiry');
     res.json({ success: true, message: `${customer.name} unblock ho gaya`, customer });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };
 
 // ISSUE PENALTY
@@ -154,7 +154,7 @@ exports.issuePenalty = async (req, res) => {
     customer.penalties.push({ amount: Number(amount), reason });
     await customer.save();
     res.json({ success: true, message: `₹${amount} penalty issue ho gaya` });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };
 
 // NOTIFICATIONS
@@ -168,7 +168,7 @@ exports.getNotifications = async (req, res) => {
       .skip((page - 1) * limit).limit(Number(limit));
     const unreadCount = await Notification.countDocuments({ isRead: false });
     res.json({ success: true, notifications, total, unreadCount });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };
 
 exports.markNotifRead = async (req, res) => {
@@ -176,5 +176,5 @@ exports.markNotifRead = async (req, res) => {
     if (req.params.id === 'all') await Notification.updateMany({}, { isRead: true });
     else await Notification.findByIdAndUpdate(req.params.id, { isRead: true });
     res.json({ success: true });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };
