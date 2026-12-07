@@ -1,24 +1,11 @@
+const { hashOtp, otpMatches } = require('../utils/otp');
 const Manager = require('../models/Manager');
 const Staff = require('../models/Staff');
 const { sendOtpEmail } = require('../utils/emailService');
 const jwt = require('jsonwebtoken');
 
-const genToken = (id, role) =>
-  jwt.sign({ id, role }, process.env.JWT_SECRET, { expiresIn: '1d' });
-
-// SETUP FIRST MANAGER (one time)
-exports.setupManager = async (req, res) => {
-  try {
-    const count = await Manager.countDocuments();
-    if (count > 0)
-      return res.status(400).json({ success: false, message: 'Manager already exists. Use /login' });
-    const { name, email, password, phone } = req.body;
-    if (!name || !email || !password)
-      return res.status(400).json({ success: false, message: 'Name, email, password zaruri hai' });
-    const manager = await Manager.create({ name, email, password, phone });
-    res.status(201).json({ success: true, message: 'Manager account bana!', email: manager.email });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
-};
+const genToken = (account, role) =>
+  jwt.sign({ id: account._id, role, version: account.sessionVersion || 0 }, process.env.JWT_SECRET, { expiresIn: '1d' });
 
 // MANAGER LOGIN
 exports.managerLogin = async (req, res) => {
@@ -31,7 +18,7 @@ exports.managerLogin = async (req, res) => {
     await manager.save({ validateBeforeSave: false });
     res.json({
       success: true,
-      token: genToken(manager._id, 'manager'),
+      token: genToken(manager, 'manager'),
       manager: { _id: manager._id, name: manager.name, email: manager.email, role: 'manager' }
     });
   } catch (err) { res.status(500).json({ success: false, message: err.message }); }
@@ -69,7 +56,7 @@ exports.addStaff = async (req, res) => {
 // Get all staff
 exports.getAllStaff = async (req, res) => {
   try {
-    const staffList = await Staff.find({ createdBy: req.manager._id }).select('-password').sort({ createdAt: -1 });
+    const staffList = await Staff.find({ createdBy: req.manager._id }).select('-password -resetOtp -resetOtpExpiry -regOtp -regOtpExpiry').sort({ createdAt: -1 });
     res.json({ success: true, staff: staffList });
   } catch (err) { res.status(500).json({ success: false, message: err.message }); }
 };
@@ -81,9 +68,10 @@ exports.updateStaff = async (req, res) => {
     const updateData = {};
     if (permissions) updateData.permissions = permissions;
     if (isActive !== undefined) updateData.isActive = isActive;
+    if (isActive === false) updateData.$inc = { sessionVersion: 1 };
     if (name) updateData.name = name;
     if (phone) updateData.phone = phone;
-    const staff = await Staff.findByIdAndUpdate(req.params.staffId, updateData, { new: true }).select('-password');
+    const staff = await Staff.findOneAndUpdate({ _id: req.params.staffId, createdBy: req.manager._id }, updateData, { new: true }).select('-password -resetOtp -resetOtpExpiry -regOtp -regOtpExpiry');
     if (!staff) return res.status(404).json({ success: false, message: 'Staff nahi mila' });
     res.json({ success: true, staff });
   } catch (err) { res.status(500).json({ success: false, message: err.message }); }
@@ -92,7 +80,8 @@ exports.updateStaff = async (req, res) => {
 // Delete staff
 exports.deleteStaff = async (req, res) => {
   try {
-    await Staff.findByIdAndDelete(req.params.staffId);
+    const removed = await Staff.findOneAndDelete({ _id: req.params.staffId, createdBy: req.manager._id });
+    if (!removed) return res.status(404).json({ success: false, message: "Staff nahi mila" });
     res.json({ success: true, message: 'Staff account delete ho gaya' });
   } catch (err) { res.status(500).json({ success: false, message: err.message }); }
 };
@@ -108,7 +97,7 @@ exports.staffLogin = async (req, res) => {
     await staff.save({ validateBeforeSave: false });
     res.json({
       success: true,
-      token: genToken(staff._id, 'staff'),
+      token: genToken(staff, 'staff'),
       staff: { _id: staff._id, name: staff.name, email: staff.email, role: 'staff', permissions: staff.permissions }
     });
   } catch (err) { res.status(500).json({ success: false, message: err.message }); }
@@ -125,8 +114,8 @@ exports.staffForgotPassword = async (req, res) => {
     const { email } = req.body;
     const staff = await Staff.findOne({ email: email.toLowerCase() });
     if (!staff) return res.status(404).json({ success: false, message: 'Is email se koi staff account nahi hai' });
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    staff.resetOtp = otp;
+    const otp = require('node:crypto').randomInt(100000, 1000000).toString();
+    staff.resetOtp = hashOtp(otp);
     staff.resetOtpExpiry = new Date(Date.now() + 10 * 60 * 1000);
     await staff.save();
     await sendOtpEmail(staff.email, otp, staff.name);
@@ -138,7 +127,7 @@ exports.staffVerifyOtp = async (req, res) => {
   try {
     const { email, otp } = req.body;
     const staff = await Staff.findOne({ email: email.toLowerCase() });
-    if (!staff || staff.resetOtp !== otp)
+    if (!staff || !otpMatches(staff.resetOtp, staff.resetOtpExpiry, otp))
       return res.status(400).json({ success: false, message: 'OTP galat hai' });
     if (staff.resetOtpExpiry < Date.now())
       return res.status(400).json({ success: false, message: 'OTP expire ho gaya' });
@@ -150,11 +139,12 @@ exports.staffResetPassword = async (req, res) => {
   try {
     const { email, otp, newPassword } = req.body;
     const staff = await Staff.findOne({ email: email.toLowerCase() });
-    if (!staff || staff.resetOtp !== otp)
+    if (!staff || !otpMatches(staff.resetOtp, staff.resetOtpExpiry, otp))
       return res.status(400).json({ success: false, message: 'OTP galat hai' });
     if (staff.resetOtpExpiry < Date.now())
       return res.status(400).json({ success: false, message: 'OTP expire ho gaya' });
     staff.password = newPassword;
+    staff.sessionVersion += 1;
     staff.resetOtp = undefined;
     staff.resetOtpExpiry = undefined;
     await staff.save();

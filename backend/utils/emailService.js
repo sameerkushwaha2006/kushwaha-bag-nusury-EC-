@@ -200,7 +200,7 @@ exports.sendOtpEmail = async (email, otp, name) => {
         </div>`
     });
     console.log(`📧 OTP email sent to ${email}`);
-  } catch (err) { console.error('OTP email error:', err.message); }
+  } catch { throw new Error('OTP delivery unavailable'); }
 };
 
 // ---- WELCOME EMAIL ----

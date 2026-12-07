@@ -6,6 +6,7 @@ const managerSchema = new mongoose.Schema({
   email: { type: String, required: true, unique: true, lowercase: true },
   password: { type: String, required: true },
   phone: { type: String, default: '' },
+  sessionVersion: { type: Number, default: 0 },
   role: { type: String, default: 'manager' },
   isActive: { type: Boolean, default: true },
   lastLogin: { type: Date }

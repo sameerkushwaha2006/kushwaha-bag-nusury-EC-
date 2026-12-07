@@ -2,10 +2,9 @@ const express = require('express');
 const router = express.Router();
 const auth = require('../controllers/managerAuthController');
 const analytics = require('../controllers/analyticsController');
-const { managerProtect } = require('../middleware/auth');
+const { logout, managerProtect } = require('../middleware/auth');
 
 // Auth
-router.post('/setup', auth.setupManager);
 router.post('/login', auth.managerLogin);
 router.get('/me', managerProtect, auth.getManagerProfile);
 
@@ -32,5 +31,7 @@ router.post('/customers/:id/penalty', managerProtect, analytics.issuePenalty);
 // Notifications
 router.get('/notifications', managerProtect, analytics.getNotifications);
 router.put('/notifications/:id/read', managerProtect, analytics.markNotifRead);
+
+router.post('/logout', managerProtect, logout('manager'));
 
 module.exports = router;

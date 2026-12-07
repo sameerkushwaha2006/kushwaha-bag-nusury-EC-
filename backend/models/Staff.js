@@ -8,6 +8,7 @@ const staffSchema = new mongoose.Schema({
   resetOtpExpiry: { type: Date },
   password: { type: String, required: true },
   phone: { type: String, default: '' },
+  sessionVersion: { type: Number, default: 0 },
   role: { type: String, default: 'staff' },
   createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'Manager' },
 
@@ -20,7 +21,7 @@ const staffSchema = new mongoose.Schema({
 
   isActive: { type: Boolean, default: true },
   lastLogin: { type: Date }
-}, { timestamps: true });
+}, { timestamps: true, optimisticConcurrency: true });
 
 staffSchema.pre('save', async function (next) {
   if (!this.isModified('password')) return next();

@@ -40,12 +40,17 @@ npm install
 npm run dev
 ```
 
-### Pehla Manager Account Banana
+### Initial Manager provisioning
+
+From a trusted terminal in `backend/`, set MONGODB_URI, MANAGER_EMAIL and MANAGER_NAME. Read the initial password without echo and pass it on stdin.
+
 ```bash
-POST http://localhost:5000/api/manager/setup
-Body: { "name": "...", "email": "...", "password": "..." }
-# Sirf ek baar kaam karega
+read -rs -p 'Initial password: ' initial_password
+printf '%s' "$initial_password" | node scripts/provisionManager.js
+unset initial_password
 ```
+
+Existing managers continue to use the employee login. Later employee creation follows the Owner migration plan.
 
 ---
 

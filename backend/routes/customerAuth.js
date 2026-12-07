@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const c = require('../controllers/customerAuthController');
-const { customerProtect } = require('../middleware/auth');
+const { logout, customerProtect } = require('../middleware/auth');
 
 router.post('/register', c.register);
 router.post('/verify-reg-otp', c.verifyRegOtp);
@@ -15,5 +15,7 @@ router.put('/profile', customerProtect, c.updateProfile);
 router.put('/password', customerProtect, c.changePassword);
 router.post('/address', customerProtect, c.addAddress);
 router.post('/wishlist/:productId', customerProtect, c.toggleWishlist);
+
+router.post('/logout', customerProtect, logout('customer'));
 
 module.exports = router;

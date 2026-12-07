@@ -9,6 +9,7 @@ const customerSchema = new mongoose.Schema({
   regOtp: { type: String },
   regOtpExpiry: { type: Date },
   password: { type: String, required: true, minlength: 6 },
+  sessionVersion: { type: Number, default: 0 },
   role: { type: String, default: 'customer' },
   avatar: { type: String, default: '' },
 
@@ -44,7 +45,7 @@ const customerSchema = new mongoose.Schema({
   loyaltyPoints: { type: Number, default: 0 },
   lastLogin: { type: Date },
   isActive: { type: Boolean, default: true }
-}, { timestamps: true });
+}, { timestamps: true, optimisticConcurrency: true });
 
 customerSchema.pre('save', async function (next) {
   if (!this.isModified('password')) return next();

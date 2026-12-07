@@ -13,10 +13,12 @@ const customerProtect = async (req, res, next) => {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     if (decoded.role !== 'customer')
       return res.status(403).json({ success: false, message: 'Customer access only' });
-    const customer = await Customer.findById(decoded.id).select('-password');
-    if (!customer) return res.status(401).json({ success: false, message: 'Account nahi mila' });
+    const customer = await Customer.findById(decoded.id).select('-password -resetOtp -resetOtpExpiry -regOtp -regOtpExpiry');
+    if (!customer || customer.isActive === false) return res.status(401).json({ success: false, message: 'Account nahi mila' });
     if (customer.isBlocked)
       return res.status(403).json({ success: false, message: `Account block hai: ${customer.blockReason}` });
+    if ((decoded.version ?? 0) !== customer.sessionVersion)
+      return res.status(401).json({ success: false, message: 'Session expired' });
     req.customer = customer;
     next();
   } catch (err) {
@@ -34,9 +36,11 @@ const managerProtect = async (req, res, next) => {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     if (decoded.role !== 'manager')
       return res.status(403).json({ success: false, message: 'Manager access only' });
-    const manager = await Manager.findById(decoded.id).select('-password');
+    const manager = await Manager.findById(decoded.id).select('-password -resetOtp -resetOtpExpiry -regOtp -regOtpExpiry');
     if (!manager || !manager.isActive)
       return res.status(401).json({ success: false, message: 'Manager account inactive' });
+    if ((decoded.version ?? 0) !== manager.sessionVersion)
+      return res.status(401).json({ success: false, message: 'Session expired' });
     req.manager = manager;
     next();
   } catch (err) {
@@ -54,9 +58,11 @@ const staffProtect = async (req, res, next) => {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     if (decoded.role !== 'staff')
       return res.status(403).json({ success: false, message: 'Staff access only' });
-    const staff = await Staff.findById(decoded.id).select('-password');
+    const staff = await Staff.findById(decoded.id).select('-password -resetOtp -resetOtpExpiry -regOtp -regOtpExpiry');
     if (!staff || !staff.isActive)
       return res.status(401).json({ success: false, message: 'Staff account inactive' });
+    if ((decoded.version ?? 0) !== staff.sessionVersion)
+      return res.status(401).json({ success: false, message: 'Session expired' });
     req.staff = staff;
     next();
   } catch (err) {
@@ -71,4 +77,14 @@ const checkPermission = (perm) => (req, res, next) => {
   next();
 };
 
-module.exports = { customerProtect, managerProtect, staffProtect, checkPermission };
+function logout(role) {
+  return async (req, res, next) => {
+    try {
+      const account = req[role];
+      await account.constructor.updateOne({ _id: account._id }, { $inc: { sessionVersion: 1 } });
+      res.json({ success: true });
+    } catch (err) { next(err); }
+  };
+}
+
+module.exports = { logout, customerProtect, managerProtect, staffProtect, checkPermission };

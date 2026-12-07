@@ -20,7 +20,10 @@ export const CustomerAuthProvider = ({ children }) => {
     localStorage.setItem('customerToken', token);
     setUser(customer);
   };
-  const logout = () => { localStorage.removeItem('customerToken'); setUser(null); };
+  const logout = () => {
+    const token = localStorage.getItem('customerToken');
+    if (token) customerAPI.post('/customer/auth/logout', {}, { headers: { Authorization: `Bearer ${token}` } }).catch(() => {});
+    localStorage.removeItem('customerToken'); setUser(null); };
   const refreshUser = async () => { const { data } = await customerAPI.get('/customer/auth/me'); setUser(data.customer); };
   return <CustomerAuthContext.Provider value={{ user, loading, login, saveAuth, logout, refreshUser }}>{children}</CustomerAuthContext.Provider>;
 };
@@ -41,7 +44,10 @@ export const StaffAuthProvider = ({ children }) => {
     localStorage.setItem('staffToken', data.token);
     setStaff(data.staff); return data;
   };
-  const logout = () => { localStorage.removeItem('staffToken'); setStaff(null); };
+  const logout = () => {
+    const token = localStorage.getItem('staffToken');
+    if (token) staffAPI.post('/staff/auth/logout', {}, { headers: { Authorization: `Bearer ${token}` } }).catch(() => {});
+    localStorage.removeItem('staffToken'); setStaff(null); };
   return <StaffAuthContext.Provider value={{ staff, loading, login, logout }}>{children}</StaffAuthContext.Provider>;
 };
 export const useStaffAuth = () => useContext(StaffAuthContext);
@@ -61,7 +67,10 @@ export const ManagerAuthProvider = ({ children }) => {
     localStorage.setItem('managerToken', data.token);
     setManager(data.manager); return data;
   };
-  const logout = () => { localStorage.removeItem('managerToken'); setManager(null); };
+  const logout = () => {
+    const token = localStorage.getItem('managerToken');
+    if (token) managerAPI.post('/manager/logout', {}, { headers: { Authorization: `Bearer ${token}` } }).catch(() => {});
+    localStorage.removeItem('managerToken'); setManager(null); };
   return <ManagerAuthContext.Provider value={{ manager, loading, login, logout }}>{children}</ManagerAuthContext.Provider>;
 };
 export const useManagerAuth = () => useContext(ManagerAuthContext);
