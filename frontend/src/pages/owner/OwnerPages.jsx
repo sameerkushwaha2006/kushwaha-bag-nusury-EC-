@@ -9,13 +9,14 @@ const navigation = [
   { to: '/owner/pos', icon: '₹', label: 'Point of sale' },
   { to: '/owner/orders', icon: '📦', label: 'Orders' },
   { to: '/owner/coupons', icon: '🎁', label: 'Coupons' },
+  { to: '/owner/bookings', icon: '♧', label: 'Mali bookings' },
   { to: '/owner/tasks', icon: '✓', label: 'Assignments' },
   { to: '/owner/employees', icon: '👥', label: 'Employees' },
   { to: '/owner/inventory', icon: '📋', label: 'Inventory ledger' },
   { to: '/owner/products', icon: '🪴', label: 'Products' },
   { to: '/owner/categories', icon: '🌿', label: 'Categories' },
 ];
-const managerPermissions = { reports: 'Reports', orders: 'Orders', customers: 'Customers', inventory: 'Inventory', notifications: 'Notifications', catalogue: 'Catalogue', pricing: 'Pricing', tasks: 'Assignments', archiveProducts: 'Archive products', pos: 'Point of sale', posReturns: 'POS returns', coupons: 'Coupons' };
+const managerPermissions = { reports: 'Reports', orders: 'Orders', customers: 'Customers', inventory: 'Inventory', notifications: 'Notifications', catalogue: 'Catalogue', pricing: 'Pricing', tasks: 'Assignments', archiveProducts: 'Archive products', pos: 'Point of sale', posReturns: 'POS returns', coupons: 'Coupons', bookings: 'Mali bookings' };
 const staffPermissions = { manageProducts: 'Products', manageOrders: 'Orders', manageStock: 'Stock', manageCoupons: 'Coupons' };
 
 export function OwnerLoginPage() {

@@ -8,6 +8,7 @@ const schema = new mongoose.Schema({
   kind: { type: String, enum: taskKinds, required: true },
   day: { type: String, required: true },
   assignedTo: { type: mongoose.Schema.Types.ObjectId, ref: 'Staff', required: true },
+  booking: { type: mongoose.Schema.Types.ObjectId, ref: 'MaliBooking' },
   status: { type: String, enum: ['assigned', 'started', 'completed', 'cancelled', 'reported'], default: 'assigned' },
   evidence: { type: Buffer, select: false },
   hasPhoto: { type: Boolean, default: false },

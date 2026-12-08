@@ -176,3 +176,11 @@ Product/category eligibility now uses server-priced items. Product and category 
 The serial MongoDB suite passed 13/13. After final currency-rounding and coupon-code validation changes, the six focused checkout, POS and Owner tests passed. Mobile Chromium verified category selection and usage CSV export using API fixtures. Production build passed. Phase 9 merchandise offers are locally verified. Service-specific offers depend on the service catalogue and payment stages.
 
 Next implementation unit: Phase 10 service catalogue and booking requests, followed by appointment conflict handling and task assignment. Phases 10–19 remain open.
+
+## Phase 10 Mali booking and scheduling
+
+Customers can request an Owner-configured gardening service, enter the service address and preferred India time, attach an optional private photo, accept a specific quote revision, view the invoice and leave feedback. The Owner sets each service's expected duration, travel buffer and advance percentage. The Manager needs explicit booking permission to see requests and customer details. The Owner or delegated Manager checks availability, issues a quote, records offline payments, assigns a Mali and verifies completion before the invoice is issued. The Mali uses the existing task workflow and can attach completion evidence. Online payments and provider refunds are deferred to Phase 13.
+
+Visit assignments and nursery tasks serialize writes for the same staff member and date using MongoDB transactions. Both sides of a visit get the configured travel buffer. Existing nursery tasks without clock times conservatively reserve the whole day. The new collections and indexes are additive and require the same replica-set support as checkout. No backfill is required. Configure gardening services and grant booking access before opening the workflow to customers.
+
+Verification covered invalid quote revisions, private image access and WebP normalization, advance requirements, duplicate payment denial, ownership and Manager scopes, conflicting concurrent appointments, maintenance conflicts, completion, invoice issuance and feedback. The serial MongoDB suite passed 14/14 and the frontend production build passed. Next: Phase 11 Plant Doctor consultation, preliminary guidance and qualified review.

@@ -1,0 +1,40 @@
+.booking-page {
+  display: grid;
+  gap: 1rem;
+  padding-block: 1.5rem;
+}
+.booking-fields {
+  display: grid;
+  gap: .75rem;
+  justify-items: start;
+  margin-block: .75rem;
+}
+.booking-fields label {
+  display: grid;
+  gap: .25rem;
+  width: min(100%, 32rem);
+}
+.booking-fields :is(input, select, textarea) {
+  width: 100%;
+  padding: .6rem;
+  color: inherit;
+  background: var(--card-bg, #17261a);
+  border: 1px solid var(--border, #69776b);
+  border-radius: .35rem;
+}
+.booking-invoice {
+  padding: 1rem;
+  border: 1px solid currentColor;
+}
+@media print {
+  body:has(.booking-invoice) * { visibility: hidden; }
+  body:has(.booking-invoice) .booking-invoice,
+  body:has(.booking-invoice) .booking-invoice * { visibility: visible; }
+  body:has(.booking-invoice) .booking-invoice {
+    position: fixed;
+    inset: 0;
+    color: black;
+    background: white;
+  }
+  body:has(.booking-invoice) .booking-invoice button { display: none; }
+}

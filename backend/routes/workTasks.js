@@ -3,6 +3,8 @@ const multer = require('multer');
 const mongoose = require('mongoose');
 const Staff = require('../models/Staff');
 const { WorkTask, taskKinds } = require('../models/WorkTask');
+const { MaliBooking } = require('../models/MaliBooking');
+const { withStaffDay, conflictingVisits } = require('../utils/staffSchedule');
 const { normalizePhoto } = require('../config/cloudinary');
 
 const supervisors = express.Router();
@@ -42,6 +44,7 @@ function evidenceScope(ownOnly) {
   return wrap(async (req, res, next) => {
     const filter = { _id: req.params.id };
     if (ownOnly) filter.assignedTo = req.staff._id;
+    if (req.manager && req.manager.permissions?.bookings !== true) filter.booking = { $exists: false };
     if (!mongoose.isObjectIdOrHexString(filter._id)) return fail(res, 404, 'Task unavailable');
     const task = await WorkTask.findOne(filter).select('+evidence');
     if (!task) return fail(res, 404, 'Task unavailable');
@@ -68,7 +71,8 @@ supervisors.get('/assignees', wrap(async (_req, res) => {
 supervisors.get('/', wrap(async (req, res) => {
   const day = req.query.day || today();
   if (!validDay(day)) return fail(res, 400, 'Use a valid assignment date');
-  const tasks = await WorkTask.find({ day }).sort({ createdAt: -1 }).limit(200).populate('assignedTo', 'name').lean();
+  const canReadBookings = req.owner || req.manager.permissions?.bookings === true;
+  const tasks = await WorkTask.find({ day, ...(!canReadBookings && { booking: { $exists: false } }) }).sort({ createdAt: -1 }).limit(200).populate('assignedTo', 'name').lean();
   res.json({ success: true, day, tasks: tasks.map(publicTask) });
 }));
 
@@ -78,7 +82,12 @@ supervisors.post('/', wrap(async (req, res) => {
       kind === 'stock_issue' || !validDay(day) || typeof assignedTo !== 'string' || !mongoose.isObjectIdOrHexString(assignedTo))
     return fail(res, 400, 'Check the assignment details');
   if (!await Staff.exists({ _id: assignedTo, isActive: true })) return fail(res, 404, 'Staff account unavailable');
-  const task = await WorkTask.create({ title, details, kind, day, assignedTo, history: [event(req, 'assigned')] });
+  const task = await withStaffDay(assignedTo, day, async session => {
+    if (await MaliBooking.exists(conflictingVisits(assignedTo, day)).session(session)) return null;
+    const [created] = await WorkTask.create([{ title, details, kind, day, assignedTo, history: [event(req, 'assigned')] }], { session });
+    return created;
+  });
+  if (!task) return fail(res, 409, 'This Mali has a customer visit that day.');
   await task.populate('assignedTo', 'name');
   res.status(201).json({ success: true, task: publicTask(task) });
 }));
@@ -90,7 +99,7 @@ supervisors.patch('/:id/status', wrap(async (req, res) => {
   if (!mongoose.isObjectIdOrHexString(id)) return fail(res, 404, 'Task unavailable');
   if (!['completed', 'cancelled'].includes(status)) return fail(res, 400, 'Invalid status');
   const eligible = status === 'completed' ? ['reported'] : ['assigned', 'started', 'reported'];
-  const task = await WorkTask.findOneAndUpdate({ _id: id, status: { $in: eligible } }, {
+  const task = await WorkTask.findOneAndUpdate({ _id: id, booking: { $exists: false }, status: { $in: eligible } }, {
     $set: { status }, $push: { history: event(req, status) },
   }, { new: true }).populate('assignedTo', 'name');
   if (!task) return fail(res, 409, 'Task changed. Reload and try again.');

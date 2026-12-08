@@ -43,8 +43,16 @@ app.post(authPaths, authLimiter, (req, res, next) => {
 
 const { ownerRoutes, activationRoutes, ownerProtect } = require('./routes/owner');
 const { productRoutes, catalogueRoutes } = require('./routes/products');
-const { managerProtect, managerPermission, staffProtect } = require('./middleware/auth');
+const { customerProtect, managerProtect, managerPermission, staffProtect } = require('./middleware/auth');
 const { supervisorTasks, personalTasks } = require('./routes/workTasks');
+const { bookingCustomer, bookingOperations } = require('./routes/maliBookings');
+app.use('/api/customer/bookings', customerProtect, bookingCustomer);
+app.use('/api/owner/bookings', ownerProtect, bookingOperations);
+app.use('/api/manager/bookings', managerProtect, (req, res, next) => {
+  if (req.manager.permissions?.bookings !== true)
+    return res.status(403).json({ success: false, message: 'Booking permission required' });
+  next();
+}, bookingOperations);
 const operations = require('./controllers/orderController');
 app.get('/api/owner/orders', ownerProtect, operations.getAllOrders);
 app.put('/api/owner/orders/:id/status', ownerProtect, operations.updateOrderStatus);

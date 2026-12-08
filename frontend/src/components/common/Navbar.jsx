@@ -132,6 +132,7 @@ export default function Navbar() {
       <div className="category-bar">
         <div className="container">
           <div className="cat-list">
+            <Link to="/bookings" className="cat-link">Book a Mali</Link>
             {CATS.map(c => (
               <Link key={c.key} to={c.key ? `/shop?category=${c.key}` : '/shop'} className="cat-link">
                 {c.label}
@@ -189,6 +190,7 @@ export default function Navbar() {
             </div>
           )}
           
+          <Link to="/bookings" className="mob-link" onClick={() => setMenuOpen(false)}>Book a Mali</Link>
           {/* Categories */}
           <div className="mob-cat-title">Browse Categories</div>
           <div className="mob-link-group">

@@ -28,7 +28,7 @@ function TaskCard({ task, translate, children }) {
   </article>;
 }
 
-function TaskPhoto({ api, path, label }) {
+export function TaskPhoto({ api, path, label }) {
   const [url, setUrl] = useState(null);
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
