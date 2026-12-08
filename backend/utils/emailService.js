@@ -30,6 +30,7 @@ const sendEmail = async ({ to, subject, html }) => {
       });
     });
     req.on('error', reject);
+    req.setTimeout(8000, () => req.destroy(new Error('Email request timed out')));
     req.write(data);
     req.end();
   });
@@ -290,4 +291,16 @@ exports.sendPickupStatusEmail = async (order, customerEmail) => {
       html: `<h1>${status}</h1><p>Order ${escape(order.orderNumber)}</p><p>Pickup location: ${escape(order.pickupLocation)}</p><p>Total: ₹${escape(order.totalAmount)}</p>`,
     });
   } catch { console.error('Pickup email could not be sent'); }
+};
+
+exports.sendSupportEmail = async (to, ticket, audience) => {
+  if (process.env.SUPPORT_EMAIL_ENABLED !== 'true' || !process.env.BREVO_API_KEY || !to) return 'disabled';
+  const customer = audience === 'customer';
+  await sendEmail({
+    to,
+    subject: customer ? 'The nursery replied to your support ticket' : 'A nursery support ticket needs a response',
+    html: '<p>' + (customer ? 'View the reply under Support in your account.' : 'Open the Support dashboard to review the ticket.') +
+      '</p><p>Ticket reference ' + ticket + '</p>',
+  });
+  return 'sent';
 };

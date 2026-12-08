@@ -37,7 +37,7 @@ export default function Footer() {
           <div>
             <h4 className="footer-heading">Quick Links</h4>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              {[['/', 'Home'], ['/shop', 'Shop'], ['/orders', 'My Orders'], ['/wishlist', 'Wishlist'], ['/profile', 'Profile']].map(([to, label]) => (
+              {[['/', 'Home'], ['/shop', 'Shop'], ['/orders', 'My Orders'], ['/wishlist', 'Wishlist'], ['/profile', 'Profile'], ['/support', 'Support']].map(([to, label]) => (
                 <Link key={to} to={to} className="footer-link">
                   {label}
                 </Link>

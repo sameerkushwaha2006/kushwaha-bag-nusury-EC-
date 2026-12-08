@@ -11,6 +11,7 @@ const navigation = [
   { to: '/owner/coupons', icon: '🎁', label: 'Coupons' },
   { to: '/owner/consultations', icon: '♧', label: 'Plant Doctor' },
   { to: '/owner/garden-projects', icon: '♧', label: 'Garden projects' },
+  { to: '/owner/support', icon: '☏', label: 'Support' },
   { to: '/owner/accounting', icon: '₹', label: 'Accounting' },
   { to: '/owner/payments', icon: '₹', label: 'Sandbox payments' },
   { to: '/owner/bookings', icon: '♧', label: 'Mali bookings' },
@@ -20,7 +21,7 @@ const navigation = [
   { to: '/owner/products', icon: '🪴', label: 'Products' },
   { to: '/owner/categories', icon: '🌿', label: 'Categories' },
 ];
-const managerPermissions = { reports: 'Reports', orders: 'Orders', customers: 'Customers', inventory: 'Inventory', notifications: 'Notifications', catalogue: 'Catalogue', pricing: 'Pricing', tasks: 'Assignments', archiveProducts: 'Archive products', pos: 'Point of sale', posReturns: 'POS returns', coupons: 'Coupons', bookings: 'Mali bookings', plantDoctor: 'Plant Doctor', gardenProjects: 'Garden projects', accounting: 'Accounting' };
+const managerPermissions = { reports: 'Reports', orders: 'Orders', customers: 'Customers', inventory: 'Inventory', notifications: 'Notifications', catalogue: 'Catalogue', pricing: 'Pricing', tasks: 'Assignments', archiveProducts: 'Archive products', pos: 'Point of sale', posReturns: 'POS returns', coupons: 'Coupons', bookings: 'Mali bookings', plantDoctor: 'Plant Doctor', gardenProjects: 'Garden projects', accounting: 'Accounting', support: 'Support' };
 const staffPermissions = { manageProducts: 'Products', manageOrders: 'Orders', manageStock: 'Stock', manageCoupons: 'Coupons' };
 
 export function OwnerLoginPage() {

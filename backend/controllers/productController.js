@@ -1,3 +1,4 @@
+const { publicCatalogueFilter } = require('../services/publicProducts');
 const mongoose = require('mongoose');
 const Product = require('../models/Product');
 const { withSaleableStock } = require('../services/stockBatches');
@@ -10,7 +11,7 @@ const { checkStockAlerts } = require('../utils/stockChecker');
 exports.getProducts = async (req, res) => {
   try {
     const { category, search, sort, minPrice, maxPrice, page = 1, limit = 12, featured, badge } = req.query;
-    let query = { isActive: true, stockUnit: { $ne: 'g' } };
+    let query = { ...publicCatalogueFilter };
     if (category) {
       const available = await categories();
       const matches = available.filter(item => item.slug === category || item.parent === category).map(item => item.slug);
@@ -41,10 +42,10 @@ exports.getProducts = async (req, res) => {
 // PUBLIC: Single product
 exports.getProduct = async (req, res) => {
   try {
-    const product = await Product.findOne({ _id: req.params.id, isActive: true, stockUnit: { $ne: 'g' } });
+    const product = await Product.findOne({ _id: req.params.id, ...publicCatalogueFilter });
     if (!product) return res.status(404).json({ success: false, message: 'Poudha nahi mila' });
     const root = product.variantOf || product.id;
-    const variants = await Product.find({ isActive: true, stockUnit: { $ne: 'g' }, $or: [{ _id: root }, { variantOf: root }] })
+    const variants = await Product.find({ ...publicCatalogueFilter, $or: [{ _id: root }, { variantOf: root }] })
       .select('name variantLabel stockUnit price discountPrice stock batchTracked').sort({ createdAt: 1 }).limit(100);
     const [[available], availableVariants] = await Promise.all([withSaleableStock([product]), withSaleableStock(variants)]);
     res.json({ success: true, product: available, variants: availableVariants });
@@ -55,7 +56,7 @@ exports.getProduct = async (req, res) => {
 exports.getCategories = async (req, res) => {
   try {
     const cats = await Product.aggregate([
-      { $match: { isActive: true, stockUnit: { $ne: 'g' } } },
+      { $match: publicCatalogueFilter },
       { $group: { _id: '$category', count: { $sum: 1 } } },
       { $sort: { count: -1 } }
     ]);

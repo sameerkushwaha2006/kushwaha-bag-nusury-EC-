@@ -75,6 +75,10 @@ app.use('/api/manager/garden-projects', managerProtect, requireBookingPermission
 const accounting = require('./routes/accounting');
 app.use('/api/owner/accounting', ownerProtect, accounting);
 app.use('/api/manager/accounting', managerProtect, requireBookingPermission('accounting'), accounting);
+const { supportCustomer, supportOperations } = require('./routes/support');
+app.use('/api/customer/support', customerProtect, supportCustomer);
+app.use('/api/owner/support', ownerProtect, supportOperations);
+app.use('/api/manager/support', managerProtect, requireBookingPermission('support'), supportOperations);
 const operations = require('./controllers/orderController');
 app.get('/api/owner/orders', ownerProtect, operations.getAllOrders);
 app.put('/api/owner/orders/:id/status', ownerProtect, operations.updateOrderStatus);
