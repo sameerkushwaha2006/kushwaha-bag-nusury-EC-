@@ -272,3 +272,7 @@ Run `node scripts/checkCustomerEmails.js` from backend against an approved stagi
 Products support optional botanical names, normalized SKU and private purchase cost. The SKU unique partial index includes populated strings and leaves existing products without SKU valid. Purchase cost is omitted by default and exposed only in pricing-authorized administration.
 
 Variants are separate Product records with an immutable optional `variantOf` root ID, required variant label and unique SKU for children, and independent stock and price. The same Product ID continues through checkout, cancellation and stock alerts. Existing records default to a piece. Pot, pack and bag are counted in whole units. Each variant is published or archived independently. New order lines snapshot SKU, variant label and unit without rewriting historical orders.
+
+### Phase 8 stock and POS
+
+StockMovement stores product, signed delta, before and after balances, movement kind, actor or related order/sale, and an optional reason. It is appended with the Product update. POS sales preserve line descriptions, quantity, SKU, and integer-paise charges and tender. Unique actor/idempotency and UPI reference indexes protect replay. PosDay records totals and reconciliation for the local business date. Existing stocks retain their observed balances. No fabricated opening movements are generated for historical products.

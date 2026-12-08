@@ -130,3 +130,7 @@ Owner and delegated Managers use `/api/owner/tasks` and `/api/manager/tasks`. Li
 ### Phase 7 fulfillment, receipts and returns
 
 `GET /api/delivery` returns current fulfillment settings. `PUT /api/delivery` requires the Owner role. Checkout accepts `fulfillment` as `delivery` or `pickup`. Older clients default to delivery. The checkout transaction reads the configured fees and pincodes and enforces pickup-only products. Pickup status progresses through `ready_for_pickup` and then `delivered` on collection. Customers retrieve their order summary or paid receipt through the existing ownership-scoped order endpoint and can submit a reason at `POST /api/orders/:id/return-request` for delivered orders. This records a request for review.
+
+### Phase 8 inventory and POS
+
+Owner and delegated Managers use `/api/owner/inventory` or `/api/manager/inventory` to search stock, list a product's movements and post a received, damaged, dead, count-adjusted or returned movement. Include the observed current count in `expectedStock`. The POS endpoints under `/api/owner/pos` and `/api/manager/pos` support product lookup, recent sales, an idempotent sale with cash or offline UPI tender, and daily closing at `/closing`. Pricing permission is required to discount. Closing compares the counted POS cash to the recorded cash total and blocks further sales for that local date.

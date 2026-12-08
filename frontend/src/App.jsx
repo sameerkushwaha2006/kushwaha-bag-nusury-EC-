@@ -39,6 +39,14 @@ const EmployeeActivationPage = lazy(() => import('./pages/owner/OwnerPages').the
 const StaffTasks = lazy(() => import('./components/employee/WorkTasks').then(module => ({ default: module.StaffTasks })));
 const SupervisorTasks = lazy(() => import('./components/employee/WorkTasks').then(module => ({ default: module.SupervisorTasks })));
 
+const StockLedger = lazy(() => import('./components/employee/StockLedger'));
+const PointOfSale = lazy(() => import('./components/employee/PointOfSale'));
+
+function ManagerPointOfSale() {
+  const { manager } = useManagerAuth();
+  return <PointOfSale api={managerAPI} prefix="/manager/pos" allowDiscount={!manager?.permissions || manager.permissions.pricing === true} />;
+}
+
 // Guards
 const CustomerGuard = ({ children }) => {
   const location = useLocation();
@@ -112,6 +120,8 @@ export default function App() {
                 <Route path="/manager/login" element={<ManagerLoginPage />} />
                 <Route path="/manager" element={<ManagerGuard><ManagerLayout /></ManagerGuard>}>
                   <Route path="dashboard" element={<ManagerDashboard />} />
+                  <Route path="pos" element={<ManagerPointOfSale />} />
+                  <Route path="inventory" element={<StockLedger api={managerAPI} prefix="/manager/inventory" />} />
                   <Route path="tasks" element={<SupervisorTasks api={managerAPI} prefix="/manager/tasks" />} />
                   <Route path="staff" element={<ManagerStaff />} />
                   <Route path="customers" element={<ManagerCustomers />} />
@@ -133,6 +143,8 @@ export default function App() {
                   <Route path="delivery" element={<DeliverySettings />} />
                   <Route path="orders" element={<StaffOrders api={ownerAPI} listPath="/owner/orders" detailPrefix="/owner/orders" />} />
                   <Route path="coupons" element={<StaffCoupons api={ownerAPI} prefix="/owner/coupons" />} />
+                  <Route path="pos" element={<PointOfSale api={ownerAPI} prefix="/owner/pos" />} />
+                  <Route path="inventory" element={<StockLedger api={ownerAPI} prefix="/owner/inventory" />} />
                   <Route path="tasks" element={<SupervisorTasks api={ownerAPI} prefix="/owner/tasks" />} />
                   <Route path="employees" element={<OwnerEmployeesPage />} />
                   <Route path="categories" element={<CategoriesPage />} />

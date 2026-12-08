@@ -266,7 +266,7 @@ export function StaffStock() {
     const val = stockVals[id];
     if (!val) return;
     setUpdating(id);
-    await staffAPI.patch(`/products/${id}/stock`, { stock: Number(val) });
+    await staffAPI.patch(`/products/${id}/stock`, { stock: Number(val), expectedStock: [...outOfStock, ...lowStock].find(product => product._id === id)?.stock });
     setMsg(`✅ ${name} ka stock ${val} update ho gaya!`);
     setStockVals(v => ({ ...v, [id]: '' }));
     await load(); setUpdating('');

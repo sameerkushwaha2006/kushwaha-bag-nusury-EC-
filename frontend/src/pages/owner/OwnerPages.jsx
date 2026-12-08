@@ -6,14 +6,16 @@ import EmployeeLayout from '../../components/employee/EmployeeLayout';
 const navigation = [
   { to: '/owner/overview', icon: '📊', label: 'Overview' },
   { to: '/owner/delivery', icon: '⇄', label: 'Delivery & pickup' },
+  { to: '/owner/pos', icon: '₹', label: 'Point of sale' },
   { to: '/owner/orders', icon: '📦', label: 'Orders' },
   { to: '/owner/coupons', icon: '🎁', label: 'Coupons' },
   { to: '/owner/tasks', icon: '✓', label: 'Assignments' },
   { to: '/owner/employees', icon: '👥', label: 'Employees' },
+  { to: '/owner/inventory', icon: '📋', label: 'Inventory ledger' },
   { to: '/owner/products', icon: '🪴', label: 'Products' },
   { to: '/owner/categories', icon: '🌿', label: 'Categories' },
 ];
-const managerPermissions = { reports: 'Reports', orders: 'Orders', customers: 'Customers', inventory: 'Inventory', notifications: 'Notifications', catalogue: 'Catalogue', pricing: 'Pricing', tasks: 'Assignments', archiveProducts: 'Archive products' };
+const managerPermissions = { reports: 'Reports', orders: 'Orders', customers: 'Customers', inventory: 'Inventory', notifications: 'Notifications', catalogue: 'Catalogue', pricing: 'Pricing', tasks: 'Assignments', archiveProducts: 'Archive products', pos: 'Point of sale' };
 const staffPermissions = { manageProducts: 'Products', manageOrders: 'Orders', manageStock: 'Stock', manageCoupons: 'Coupons' };
 
 export function OwnerLoginPage() {

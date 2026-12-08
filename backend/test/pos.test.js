@@ -1,0 +1,82 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { randomUUID } = require('node:crypto');
+const mongoose = require('mongoose');
+const jwt = require('jsonwebtoken');
+const { checkout } = require('../services/checkout');
+
+test('POS and customer checkout compete for one balance and journal only committed movements', { skip: process.env.NURSERY_TEST_DB !== '1' }, async t => {
+  process.env.JWT_SECRET = randomUUID();
+  const database = 'nursery_test_' + randomUUID().replaceAll('-', '');
+  await mongoose.connect('mongodb://127.0.0.1:27171/' + database + '?replicaSet=nurseryTest');
+  const server = require('../server').listen(0, '127.0.0.1');
+  await new Promise(resolve => server.once('listening', resolve));
+  t.after(async () => {
+    await new Promise(resolve => server.close(resolve));
+    await mongoose.connection.dropDatabase();
+    await mongoose.disconnect();
+  });
+  const Owner = require('../models/Owner');
+  const Product = require('../models/Product');
+  const PosSale = require('../models/PosSale');
+  const Customer = require('../models/Customer');
+  const Order = require('../models/Order');
+  const StockMovement = require('../models/StockMovement');
+  await Promise.all([Product, PosSale, Order, StockMovement].map(model => model.init()));
+  const password = 'fixture-only';
+  const owner = await Owner.create({ name: 'Owner', email: 'owner@example.invalid', password });
+  const customer = await Customer.create({ name: 'Shopper', phone: '0000000000', password });
+  const ownerToken = jwt.sign({ role: 'owner', version: 0, id: owner.id }, process.env.JWT_SECRET);
+  const shopperToken = jwt.sign({ role: 'customer', version: 0, id: customer.id }, process.env.JWT_SECRET);
+  const sale = (body, key, token = ownerToken) => fetch(`http://127.0.0.1:${server.address().port}/api/owner/pos`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token, 'Idempotency-Key': key },
+    body: JSON.stringify(body),
+  });
+  const product = await Product.create({ name: 'Last pot', category: 'indoor', stock: 1, price: 90 });
+  const items = [{ product: product.id, quantity: 1 }];
+  const ticket = { items, tender: 'cash' };
+  assert.equal((await sale(ticket, 'shopper_blocked', shopperToken)).status, 403);
+  const [counter, online] = await Promise.allSettled([
+    sale(ticket, 'counter_test'),
+    checkout(customer, { items, phone: customer.phone, deliveryAddress: { city: 'Fixture', street: 'Street', pincode: '233001' } }, 'online_test'),
+  ]);
+  assert.equal(counter.status, 'fulfilled');
+  assert.equal(Number(counter.value.status === 201) + Number(online.status === 'fulfilled'), 1);
+  assert.equal((await Product.findById(product.id)).stock, 0);
+  const movements = await StockMovement.find({ product: product._id });
+  assert.equal(movements.length, 1);
+  assert.equal(movements[0].delta, -1);
+  assert.equal(movements[0].before, 1);
+  assert.equal(movements[0].after, 0);
+  const extra = await Product.create({ name: 'Extra pot', category: 'indoor', stock: 2, price: 75 });
+  const upi = { items: [{ product: extra.id, quantity: 1 }], tender: 'offline_upi', reference: 'QA-UPI-111111', discount: 4.25 };
+  const first = await sale(upi, 'upi_first');
+  assert.equal(first.status, 201);
+  assert.equal((await first.json()).sale.totalPaise, 7075);
+  assert.equal((await sale(upi, 'upi_first')).status, 200);
+  assert.equal((await sale(upi, 'upi_duplicate')).status, 409);
+  assert.equal((await Product.findById(extra.id)).stock, 1);
+  assert.equal(await StockMovement.countDocuments({ product: extra.id }), 1);
+  const writeStock = body => fetch(`http://127.0.0.1:${server.address().port}/api/owner/inventory/${extra.id}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + ownerToken },
+    body: JSON.stringify(body),
+  });
+  const receipt = { kind: 'received', quantity: 5, expectedStock: 1, note: 'Supplier delivery' };
+  assert.equal((await writeStock(receipt)).status, 201);
+  assert.equal((await writeStock(receipt)).status, 409);
+  assert.equal((await writeStock({ kind: 'dead', quantity: 2, expectedStock: 6 })).status, 201);
+  assert.equal((await Product.findById(extra.id)).stock, 4);
+  assert.equal(await StockMovement.countDocuments({ product: extra.id }), 3);
+  const closingPath = `http://127.0.0.1:${server.address().port}/api/owner/pos/closing`;
+  const adminHeaders = { Authorization: 'Bearer ' + ownerToken, 'Content-Type': 'application/json' };
+  const summary = (await (await fetch(closingPath, { headers: adminHeaders })).json()).records;
+  assert.equal(summary.upiPaise, 7075);
+  const closing = await fetch(closingPath, { method: 'POST', headers: adminHeaders,
+    body: JSON.stringify({ countedCash: summary.cashPaise / 100 + 10, note: 'Closing count' }) });
+  assert.equal(closing.status, 200);
+  assert.equal((await closing.json()).records.differencePaise, 1000);
+  const denied = await sale({ items: [{ product: extra.id, quantity: 1 }], tender: 'cash' }, 'closed_counter');
+  assert.equal(denied.status, 409);
+  assert.equal((await Product.findById(extra.id)).stock, 4);
+  assert.equal(await StockMovement.countDocuments({ product: extra.id }), 3);
+});

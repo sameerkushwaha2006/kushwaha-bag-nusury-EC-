@@ -12,7 +12,7 @@ Branch `development/nursery-platform` starts at f48557660f76851f6edfafe0744e75d0
 | 5 | VERIFIED | Catalogue roles, categories, variants, SKU, CSV and XLSX import, and duplication passed local verification. Cross-module fields follow their owning phases. |
 | 6 | VERIFIED | Core role workspaces, assignments, fulfillment and Owner coupon controls verified. Later operating modules remain in their owning phases. |
 | 7 | VERIFIED | Customer commerce, delivery, pickup, receipts and return requests verified locally. Settlement is tracked in Phases 13 and 14. |
-| 8 | NOT STARTED | Shared stock ledger, POS and closing |
+| 8 | IN PROGRESS | Shared ledger, cash and offline UPI POS, and daily closing verified. Weighted and batch workflows remain. |
 | 9 | NOT STARTED | Scoped offers and delegated coupon limits |
 | 10 | NOT STARTED | Service booking and conflict-safe scheduling |
 | 11 | NOT STARTED | Plant Doctor and consultations |
@@ -140,3 +140,11 @@ Owner-configured local delivery pincodes, fees, free-delivery threshold and opti
 The MongoDB suite passed 12/12, including postcode filtering, pickup-only rollback, custom paise fees, pickup state transitions, and return-request ownership and retries. Mobile Chromium verified pickup checkout, confirmation and print mode with API fixtures. Production build passed, with employee workspaces split into separate chunks. Brevo templates were connected but live sending remains unverified.
 
 Next: Phase 8 stock movement journal, POS checkout and reconciliation.
+
+## Phase 8 POS and inventory checkpoint
+
+Online checkout, cancellations, walk-in sales and stock adjustments share the Product stock balance and append movement records in the same MongoDB transaction. Owner and delegated Managers can receive stock, record damage or losses, post returns to stock and reconcile counts with a stale-balance guard. Older stock has no fabricated history. POS supports cash, offline UPI references, optional pricing-authorized discounts, printable receipts and India-local daily POS closing. Replayed payments and duplicate UPI references do not deduct stock again.
+
+The full backend suite passed 13/13 and the production build passed. MongoDB verified a last-unit online/POS race, duplicate reference rollback, stale stock adjustment rejection, closing differences and stock preservation after closing. Mobile Chromium verified the walk-in sale, receipt and closing controls with API fixtures. Offline UPI is a recorded tender, not gateway verification.
+
+Phase 8 remains in progress. Next: weighted sales with gram-based balance units, batches and expiry, and POS return handling. Combined product/service invoicing and provider refunds depend on their owning modules. Phases 9–19 remain open.

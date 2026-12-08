@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 const { createHash } = require('node:crypto');
-const Product = require('../models/Product');
+const { moveStock } = require('./stockLedger');
 const Order = require('../models/Order');
 const Customer = require('../models/Customer');
 const { deliverySettings } = require('../models/DeliverySettings');
@@ -62,6 +62,7 @@ async function checkout(customer, input, key) {
     if (order && order.checkoutFingerprint !== fingerprint) reject('Checkout key already used', 409);
     return order && { order, created: false };
   }
+  const orderId = new mongoose.Types.ObjectId();
   try {
     return await mongoose.connection.transaction(async session => {
       const replay = await previous(session);
@@ -73,9 +74,7 @@ async function checkout(customer, input, key) {
       let subtotal = 0;
       const items = [];
       for (const [id, quantity] of lines) {
-        const p = await Product.findOneAndUpdate({ _id: id, isActive: true, stock: { $gte: quantity } },
-          { $inc: { stock: -quantity, sold: quantity } }, { session });
-        if (!p) reject('Insufficient stock or unavailable product', 409);
+        const p = await moveStock(session, id, -quantity, { kind: 'online_sale', order: orderId, actor: customer._id });
         if (p.pickupOnly && fulfillment !== 'pickup') reject(`${p.name} is available for store pickup only`);
         const price = p.discountPrice > 0 ? p.discountPrice : p.price;
         const paise = Math.round(price * 100);
@@ -93,7 +92,7 @@ async function checkout(customer, input, key) {
       const freeThreshold = settings.freeDeliveryAt === null ? Infinity : Math.round(settings.freeDeliveryAt * 100);
       const deliveryCharge = fulfillment === 'pickup' || subtotal >= freeThreshold ? 0 : settings.deliveryFee;
       const totalAmount = (subtotal - discount + Math.round(deliveryCharge * 100)) / 100;
-      const order = new Order({ customer: customer._id, items, phone: input.phone, fulfillment,
+      const order = new Order({ _id: orderId, customer: customer._id, items, phone: input.phone, fulfillment,
         ...(fulfillment === 'pickup' ? { pickupLocation: settings.pickupLocation } : { deliveryAddress: address }),
         notes, couponCode, subtotal: subtotal / 100, discount: discount / 100, deliveryCharge, totalAmount,
         checkoutKey: key, checkoutFingerprint: key ? fingerprint : undefined,

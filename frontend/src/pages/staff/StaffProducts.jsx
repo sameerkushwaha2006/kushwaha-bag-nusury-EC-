@@ -250,7 +250,10 @@ export function AddEditProductPage({ api = staffAPI, prefix = '/products', porta
       }
       if (canSetStock) {
         for (const key of ['stock', 'stockThreshold']) {
-          if (!isEdit || Number(form[key]) !== original?.[key]) fd.append(key, form[key]);
+          if (!isEdit || Number(form[key]) !== original?.[key]) {
+            fd.append(key, form[key]);
+            if (key === 'stock' && isEdit) fd.append('expectedStock', original.stock);
+          }
         }
       }
       fd.append('careTips', JSON.stringify(form.careTips));

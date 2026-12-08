@@ -84,11 +84,13 @@ export function ManagerLoginPage() {
 // ─────────────────────────────────────
 const NAV = [
   { to: '/manager/dashboard', icon: '📊', label: 'Dashboard', permissions: ['reports'] },
+  { to: '/manager/pos', icon: '₹', label: 'Point of sale', permissions: ['pos'] },
   { to: '/manager/tasks', icon: '✓', label: 'Assignments', permissions: ['tasks'] },
   { to: '/manager/staff', icon: '👷', label: 'Staff' },
   { to: '/manager/orders', icon: '📦', label: 'Orders', permissions: ['orders'] },
   { to: '/manager/customers', icon: '👥', label: 'Customers', permissions: ['customers'] },
   { to: '/manager/analytics', icon: '📈', label: 'Analytics', permissions: ['reports', 'orders'] },
+  { to: '/manager/inventory', icon: '📋', label: 'Inventory ledger', permissions: ['inventory'] },
   { to: '/manager/stock', icon: '📉', label: 'Stock', permissions: ['inventory'] },
   { to: '/manager/products', icon: '🪴', label: 'Products', permissions: ['catalogue'] },
   { to: '/manager/categories', icon: '🌿', label: 'Categories', permissions: ['catalogue'] },

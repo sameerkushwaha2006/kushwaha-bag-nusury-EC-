@@ -1,0 +1,11 @@
+.pos-results { list-style: none; display: grid; gap: 8px; max-height: 340px; overflow: auto; }
+.pos-results li, .pos-line { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+.pos-results small { display: block; color: var(--text-muted); }
+.pos-line label { max-width: 86px; }
+.pos-receipt ul { padding-left: 20px; }
+@media print {
+  body:has(.pos-receipt) .employee-sidebar, body:has(.pos-receipt) .employee-mobile-header,
+  body:has(.pos-receipt) .employee-skip, .pos-work > :not(.pos-receipt), .pos-receipt button { display: none !important; }
+  body:has(.pos-receipt) .employee-shell { display: block; }
+  .pos-receipt { color: #202820; background: #fff; border: 0; }
+}

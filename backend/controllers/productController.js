@@ -1,5 +1,7 @@
 const mongoose = require('mongoose');
 const Product = require('../models/Product');
+const { recordStock } = require('../services/stockLedger');
+const stockActor = req => (req.owner || req.manager || req.staff)._id;
 const { categories } = require('../services/categories');
 const { checkStockAlerts } = require('../utils/stockChecker');
 
@@ -103,7 +105,7 @@ exports.staffGetProduct = async (req, res, next) => {
 const { isRupeeAmount } = require('../utils/money');
 
 const editableFields = new Set(['name', 'nameHindi', 'botanicalName', 'sku', 'variantOf', 'variantLabel', 'stockUnit', 'purchaseCost', 'category', 'description', 'price', 'discountPrice',
-  'stock', 'stockThreshold', 'tags', 'badge', 'isFeatured', 'isActive', 'pickupOnly', 'careTips', 'specifications']);
+  'stock', 'stockThreshold', 'expectedStock', 'tags', 'badge', 'isFeatured', 'isActive', 'pickupOnly', 'careTips', 'specifications']);
 
 function productFields(req) {
   for (const key of Object.keys(req.body)) {
@@ -112,11 +114,19 @@ function productFields(req) {
       throw Object.assign(new Error('Cost access requires pricing permission'), { status: 403 });
     if (req.manager?.permissions && ['price', 'discountPrice'].includes(key) && !req.manager.permissions.pricing)
       throw Object.assign(new Error('Pricing permission required'), { status: 403 });
-    if (['stock', 'stockThreshold'].includes(key) && (req.staff ? !req.staff.permissions.manageStock
+    if (['stock', 'stockThreshold', 'expectedStock'].includes(key) && (req.staff ? !req.staff.permissions.manageStock
       : req.manager?.permissions && !req.manager.permissions.inventory))
       throw Object.assign(new Error('Stock permission required'), { status: 403 });
   }
   const result = { ...req.body };
+  for (const field of ['stock', 'stockThreshold', 'expectedStock']) {
+    const raw = result[field];
+    if (raw === undefined) continue;
+    const value = typeof raw === 'string' && /^\d+$/.test(raw) ? Number(raw) : raw;
+    if (!Number.isSafeInteger(value) || value < 0)
+      throw Object.assign(new Error('Invalid stock count'), { status: 400 });
+    result[field] = value;
+  }
   if (result.variantOf !== undefined && (req.params.id || !mongoose.isObjectIdOrHexString(result.variantOf)))
     throw Object.assign(new Error('Variant parent must be selected when creating the product'), { status: 400 });
   if (result.variantLabel !== undefined && (typeof result.variantLabel !== 'string' || result.variantLabel.length > 80))
@@ -162,7 +172,12 @@ exports.createProduct = async (req, res) => {
 
     if (productData.discountPrice > productData.price)
       return res.status(400).json({ success: false, message: 'Discount price exceeds regular price' });
-    const product = await Product.create(productData);
+    const product = await mongoose.connection.transaction(async session => {
+      const record = new Product(productData);
+      await record.save({ session });
+      await recordStock(session, record._id, 0, record.stock, { kind: 'opening', actor: stockActor(req) });
+      return record;
+    });
     res.status(201).json({ success: true, product });
   } catch (err) {
     if (err.code === 11000) return res.status(409).json({ success: false, message: 'SKU already in use' });
@@ -197,7 +212,16 @@ exports.updateProduct = async (req, res) => {
       if (updateData.discountPrice === undefined)
         query.discountPrice = current.discountPrice === 0 ? { $in: [0, null] } : current.discountPrice;
     }
-    const product = await Product.findOneAndUpdate(query, { $set: updateData }, { new: true, runValidators: true });
+    const expected = updateData.expectedStock;
+    delete updateData.expectedStock;
+    const product = await mongoose.connection.transaction(async session => {
+      if (expected !== undefined && updateData.stock !== undefined) query.stock = expected;
+      const previous = await Product.findOneAndUpdate(query, { $set: updateData }, { session, runValidators: true });
+      if (!previous) return null;
+      if (updateData.stock !== undefined)
+        await recordStock(session, previous._id, previous.stock, updateData.stock, { kind: 'count_adjustment', actor: stockActor(req) });
+      return Product.findById(previous._id).session(session);
+    });
     if (!product) return res.status(409).json({ success: false, message: 'Product changed. Reload and try again.' });
     checkStockAlerts();
     res.json({ success: true, product });
@@ -221,16 +245,25 @@ exports.deleteProduct = async (req, res) => {
 // STAFF: Update stock
 exports.updateStock = async (req, res) => {
   try {
-    const { stock, stockThreshold } = req.body;
-    if ([stock, stockThreshold].some(value => value !== undefined && (!Number.isSafeInteger(value) || value < 0)))
+    const { stock, stockThreshold, expectedStock } = req.body;
+    if ([stock, stockThreshold, expectedStock].some(value => value !== undefined && (!Number.isSafeInteger(value) || value < 0)))
       return res.status(400).json({ success: false, message: 'Invalid stock count' });
     const update = {};
-    if (stock !== undefined) { update.stock = Number(stock); update.outOfStockNotified = false; }
-    if (stockThreshold !== undefined) update.stockThreshold = Number(stockThreshold);
+    if (stock !== undefined) { update.stock = stock; update.outOfStockNotified = false; }
+    if (stockThreshold !== undefined) update.stockThreshold = stockThreshold;
     if (update.stock > 0) update.lowStockNotified = false;
+    if (!Object.keys(update).length) return res.status(400).json({ success: false, message: 'Enter a stock change' });
+    const query = { _id: req.params.id, archivedAt: null };
+    if (expectedStock !== undefined && stock !== undefined) query.stock = expectedStock;
 
-    const product = await Product.findOneAndUpdate({ _id: req.params.id, archivedAt: null }, update, { new: true, runValidators: true });
-    if (!product) return res.status(404).json({ success: false, message: 'Product nahi mila' });
+    const product = await mongoose.connection.transaction(async session => {
+      const previous = await Product.findOneAndUpdate(query, { $set: update }, { session, runValidators: true });
+      if (!previous) return null;
+      if (stock !== undefined)
+        await recordStock(session, previous._id, previous.stock, stock, { kind: 'count_adjustment', actor: stockActor(req) });
+      return Product.findById(previous._id).session(session);
+    });
+    if (!product) return res.status(expectedStock === undefined ? 404 : 409).json({ success: false, message: 'Stock changed or product unavailable' });
     checkStockAlerts();
     res.json({ success: true, product });
   } catch (err) { res.status(err.status || 400).json({ success: false, message: err.status ? err.message : 'Product request failed' }); }
