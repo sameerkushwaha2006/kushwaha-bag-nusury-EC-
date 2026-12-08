@@ -19,6 +19,7 @@ router.delete('/:id', staffProtect, checkPermission('manageProducts'), c.deleteP
 router.patch('/:id/stock', staffProtect, checkPermission('manageStock'), c.updateStock);
 
 catalogue.get('/', c.staffGetProducts);
+catalogue.post('/import', require('../controllers/catalogueImportController').importProducts);
 catalogue.get('/:id', c.staffGetProduct);
 catalogue.post('/', parseImages, uploadPhotos, c.createProduct);
 catalogue.put('/:id', parseImages, uploadPhotos, c.updateProduct);

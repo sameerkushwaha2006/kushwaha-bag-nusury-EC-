@@ -118,3 +118,5 @@ Owner routes below use `/api/owner`. Login requires email, password and the curr
 ### Phase 5 category endpoints
 
 Public `GET /api/categories` lists active categories. `GET /api/products/categories` includes display name and parent for populated categories. A parent category filter includes its active children. Owners manage metadata under `/api/categories`, and Managers with `catalogue` permission use `/api/manager/categories`. On either prefix, use `GET /manage` for active and inactive categories, `POST /` to create and `PATCH /:slug` to rename, reorder or change visibility.
+
+Owner and pricing-authorized Managers can `POST /import` under their respective catalogue prefixes (`/api/owner/catalogue` and `/api/manager/catalogue`). Send JSON with a `csv` string containing 1–200 records, at most 512 KB. Required headers are `sku,name,category,price`. Optional headers are `discountPrice,botanicalName,description`. Category values are active slugs. The transaction creates drafts with zero stock and fails as a unit on a validation error or duplicate SKU.

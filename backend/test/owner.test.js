@@ -107,6 +107,17 @@ test('Owner provisions and revokes employee access through one-time invitations'
   assert.equal((await request('/manager/catalogue/' + product._id, 'PUT', { price: 70 }, allowedManager)).status, 403);
   assert.equal((await request('/manager/catalogue/' + product._id, 'PUT', { stock: 7 }, allowedManager)).status, 403);
   assert.equal((await request('/manager/catalogue/' + product._id, 'PUT', { description: 'Edited' }, allowedManager)).status, 200);
+  const importPath = '/owner/catalogue/import';
+  const csv = 'sku,name,category,price\nqa-draft,"Imported, draft",planters,15.20';
+  assert.equal((await request('/manager/catalogue/import', 'POST', { csv }, allowedManager)).status, 403);
+  assert.equal((await request(importPath, 'POST', { csv: csv + '\nqa-pot,Duplicate,planters,22' }, token)).status, 409);
+  assert.equal(await Product.exists({ sku: 'QA-DRAFT' }), null);
+  const imported = await request(importPath, 'POST', { csv }, token);
+  assert.equal(imported.status, 201);
+  const draft = await Product.findOne({ sku: 'QA-DRAFT' });
+  assert.equal(draft.isActive, false);
+  assert.equal(draft.name, 'Imported, draft');
+  assert.equal((await request('/products/' + draft.id)).status, 404);
   const read = await (await request('/products?category=planters')).json();
   assert.equal(read.products[0].category, child.slug);
   assert.equal((await request('/categories/planters', 'PATCH', { active: false }, token)).status, 200);

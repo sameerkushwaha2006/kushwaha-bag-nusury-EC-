@@ -12,6 +12,8 @@ export function StaffProducts({ api = staffAPI, prefix = '/products', portal = '
   const [products, setProducts] = useState([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
+  const [importMessage, setImportMessage] = useState(null);
+  const [importing, setImporting] = useState(false);
   const navigate = useNavigate();
 
   const load = () => {
@@ -29,8 +31,39 @@ export function StaffProducts({ api = staffAPI, prefix = '/products', portal = '
     await api.delete(`${prefix}/${id}`); load();
   };
 
+  async function importCsv(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const file = new FormData(form).get('catalogueCsv');
+    setImportMessage(null);
+    if (!file?.size || file.size > 512 * 1024) {
+      setImportMessage({ failed: true, text: 'Choose a CSV file of up to 512 KB.' });
+      return;
+    }
+    setImporting(true);
+    try {
+      const { data } = await api.post(prefix + '/import', { csv: await file.text() });
+      form.reset();
+      setImportMessage({ text: `${data.imported} products imported as drafts.` });
+      load();
+    } catch (error) {
+      setImportMessage({ failed: true, text: error.response?.data?.message || 'Catalogue import failed.' });
+    } finally { setImporting(false); }
+  }
+
   return (
     <div>
+      {portal !== '/staff' && <details style={{ marginBottom: 20 }}>
+        <summary>Import product drafts from CSV</summary>
+        <form onSubmit={importCsv} style={{ marginTop: 12 }}>
+          <p>Required columns: sku, name, category, price. Optional: discountPrice, botanicalName, description.</p>
+          <label className="form-group">Catalogue CSV
+            <input className="form-control" name="catalogueCsv" type="file" accept=".csv,text/csv" required />
+          </label>
+          <button className="btn btn-outline" disabled={importing}>Import drafts</button>
+          {importMessage && <p role={importMessage.failed ? 'alert' : 'status'}>{importMessage.text}</p>}
+        </form>
+      </details>}
       {/* Header */}
       <div className="page-header-flex">
         <div>

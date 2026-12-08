@@ -102,3 +102,9 @@ Build passed. The MongoDB suite passed 11/11 with category scope, hierarchy, par
 Owner and delegated Managers can browse and maintain products through the same catalogue editor. Manager catalogue, pricing and stock changes have separate backend permission checks. New products in the Owner and Manager editor start unpublished. SKU is normalized and uniquely indexed when present. Botanical name is editable, and purchase cost is selected only in pricing-authorized administration. Existing Staff routes retain their delegated permissions.
 
 MongoDB checks passed for Owner product creation, SKU uniqueness, Manager pricing and stock denial, and cost visibility. Full suite 11/11 and production build passed. Next: atomic bulk catalogue import, then variant SKU and stock-unit design before checkout integration.
+
+### Phase 5 CSV import checkpoint
+
+The Owner catalogue and pricing-authorized Manager catalogue support bounded CSV upload, validated category slugs and prices, required unique SKUs and transactional draft creation. MongoDB confirmed duplicate-SKU rollback and public invisibility of imported drafts. The full suite passed 11/11. The production build and backend dependency audit passed. Mobile Chromium verified file selection, request submission and confirmation using API fixtures. Excel import remains pending.
+
+Next: implement separately stocked product variants and the customer variant picker using the existing product ID in cart and inventory transactions. Follow with stock units, Excel import and the Phase 5 verification sweep before Phase 6. Phases 6–19 remain open.
