@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const { parse } = require('csv-parse/sync');
 const Product = require('../models/Product');
 const { categories } = require('../services/categories');
+const { readCatalogueSpreadsheet } = require('../services/catalogueSpreadsheet');
 const { isRupeeAmount } = require('../utils/money');
 
 const columns = ['sku', 'name', 'category', 'price', 'discountPrice', 'botanicalName', 'description'];
@@ -16,17 +17,35 @@ exports.importProducts = async (req, res, next) => {
   if (req.manager?.permissions && req.manager.permissions.pricing !== true)
     return fail(403, 'Pricing permission required to import products');
   const { csv } = req.body || {};
-  if (typeof csv !== 'string' || !csv.trim() || Buffer.byteLength(csv) > 512 * 1024)
-    return fail(400, 'Choose a CSV file of up to 512 KB');
+  const file = req.file;
+  const excel = Boolean(file && /\.xlsx$/i.test(file.originalname));
+  const csvText = file && !excel && /\.csv$/i.test(file.originalname) ? file.buffer.toString('utf8') : csv;
+  if (!excel && (typeof csvText !== 'string' || !csvText.trim() || Buffer.byteLength(csvText) > 512 * 1024))
+    return fail(400, 'Choose a CSV or XLSX file of up to 512 KB');
+  function validateHeaders(headers) {
+    if (new Set(headers).size !== headers.length || headers.some(header => !columns.includes(header)) ||
+        required.some(header => !headers.includes(header))) throw new Error('Catalogue headers invalid');
+    return headers;
+  }
   let records;
   try {
-    records = parse(csv, { bom: true, trim: true, skip_empty_lines: true, info: true, max_record_size: 16384, columns: headers => {
-      if (new Set(headers).size !== headers.length || headers.some(header => !columns.includes(header)) ||
-          required.some(header => !headers.includes(header))) throw new Error('CSV headers invalid');
-      return headers;
-    } });
+    if (excel) {
+      const [headers, ...rows] = await readCatalogueSpreadsheet(file.buffer);
+      validateHeaders(headers);
+      records = rows.flatMap((row, index) => row.every(cell => cell === null) ? [] : [{
+        info: { lines: index + 2 },
+        record: Object.fromEntries(headers.map((header, i) => {
+          const cell = row[i];
+          if (cell != null && typeof cell !== 'string' && !(['price', 'discountPrice'].includes(header) && typeof cell === 'number'))
+            throw new Error('Enter SKU and category as text and prices as numbers');
+          return [header, cell == null ? '' : String(cell).trim()];
+        })),
+      }]);
+    } else {
+      records = parse(csvText, { bom: true, trim: true, skip_empty_lines: true, info: true, max_record_size: 16384, columns: validateHeaders });
+    }
   } catch {
-    return fail(400, 'Invalid CSV. Required headers are sku, name, category and price.');
+    return fail(400, 'Invalid catalogue file. Use plain values and the headers sku, name, category and price.');
   }
   if (!records.length || records.length > 200) return fail(400, 'Import between 1 and 200 products at a time');
   try {

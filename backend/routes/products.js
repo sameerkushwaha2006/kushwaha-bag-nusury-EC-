@@ -1,4 +1,5 @@
 const express = require('express');
+const multer = require('multer');
 const router = express.Router();
 const catalogue = express.Router();
 const c = require('../controllers/productController');
@@ -19,7 +20,11 @@ router.delete('/:id', staffProtect, checkPermission('manageProducts'), c.deleteP
 router.patch('/:id/stock', staffProtect, checkPermission('manageStock'), c.updateStock);
 
 catalogue.get('/', c.staffGetProducts);
-catalogue.post('/import', require('../controllers/catalogueImportController').importProducts);
+const uploadCatalogue = multer({
+  storage: multer.memoryStorage(), limits: { fileSize: 512 * 1024, files: 1, fields: 0 },
+}).single('file');
+catalogue.post('/import', uploadCatalogue, require('../controllers/catalogueImportController').importProducts);
+catalogue.post('/:id/duplicate', c.duplicateProduct);
 catalogue.get('/:id', c.staffGetProduct);
 catalogue.post('/', parseImages, uploadPhotos, c.createProduct);
 catalogue.put('/:id', parseImages, uploadPhotos, c.updateProduct);

@@ -13,6 +13,8 @@ export function StaffProducts({ api = staffAPI, prefix = '/products', portal = '
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [importMessage, setImportMessage] = useState(null);
+  const [duplicateError, setDuplicateError] = useState('');
+  const [duplicating, setDuplicating] = useState(null);
   const [importing, setImporting] = useState(false);
   const navigate = useNavigate();
 
@@ -31,18 +33,28 @@ export function StaffProducts({ api = staffAPI, prefix = '/products', portal = '
     await api.delete(`${prefix}/${id}`); load();
   };
 
-  async function importCsv(event) {
+  async function duplicate(product) {
+    setDuplicateError('');
+    setDuplicating(product._id);
+    try {
+      const { data } = await api.post(`${prefix}/${product._id}/duplicate`);
+      navigate(`${portal}/edit-product/${data.product._id}`);
+    } catch (error) { setDuplicateError(error.response?.data?.message || 'Product could not be duplicated.'); }
+    finally { setDuplicating(null); }
+  }
+
+  async function importCatalogue(event) {
     event.preventDefault();
     const form = event.currentTarget;
-    const file = new FormData(form).get('catalogueCsv');
+    const file = new FormData(form).get('file');
     setImportMessage(null);
     if (!file?.size || file.size > 512 * 1024) {
-      setImportMessage({ failed: true, text: 'Choose a CSV file of up to 512 KB.' });
+      setImportMessage({ failed: true, text: 'Choose a CSV or XLSX file of up to 512 KB.' });
       return;
     }
     setImporting(true);
     try {
-      const { data } = await api.post(prefix + '/import', { csv: await file.text() });
+      const { data } = await api.post(prefix + '/import', new FormData(form));
       form.reset();
       setImportMessage({ text: `${data.imported} products imported as drafts.` });
       load();
@@ -54,16 +66,17 @@ export function StaffProducts({ api = staffAPI, prefix = '/products', portal = '
   return (
     <div>
       {portal !== '/staff' && <details style={{ marginBottom: 20 }}>
-        <summary>Import product drafts from CSV</summary>
-        <form onSubmit={importCsv} style={{ marginTop: 12 }}>
+        <summary>Import product drafts from CSV or Excel</summary>
+        <form onSubmit={importCatalogue} style={{ marginTop: 12 }}>
           <p>Required columns: sku, name, category, price. Optional: discountPrice, botanicalName, description.</p>
-          <label className="form-group">Catalogue CSV
-            <input className="form-control" name="catalogueCsv" type="file" accept=".csv,text/csv" required />
+          <label className="form-group">Catalogue file
+            <input className="form-control" name="file" type="file" accept=".csv,.xlsx" required />
           </label>
           <button className="btn btn-outline" disabled={importing}>Import drafts</button>
           {importMessage && <p role={importMessage.failed ? 'alert' : 'status'}>{importMessage.text}</p>}
         </form>
       </details>}
+      {duplicateError && <p role="alert">{duplicateError}</p>}
       {/* Header */}
       <div className="page-header-flex">
         <div>
@@ -124,6 +137,7 @@ export function StaffProducts({ api = staffAPI, prefix = '/products', portal = '
                       <div style={{ display: 'flex', gap: 8 }}>
                         <button className="btn" style={{ background: 'var(--surface2)', border: '1px solid var(--border)', color: 'var(--text)', padding: '6px 14px', borderRadius: 6, fontSize: 13, fontWeight: 600 }} onClick={() => navigate(`${portal}/edit-product/${p._id}`)}>Edit</button>
                         {portal !== '/staff' && !p.variantOf && <Link className="btn btn-outline" to={`${portal}/add-product?variantOf=${p._id}`}>Add variant</Link>}
+                        {portal !== '/staff' && <button className="btn btn-outline" disabled={duplicating !== null} onClick={() => duplicate(p)}>Duplicate</button>}
                         <button className="btn" style={{ background: 'rgba(229,57,53,0.1)', border: '1px solid rgba(229,57,53,0.2)', color: 'var(--danger)', padding: '6px 14px', borderRadius: 6, fontSize: 13, fontWeight: 600 }} onClick={() => del(p._id)}>Del</button>
                       </div>
                     </td>
@@ -382,6 +396,11 @@ export function AddEditProductPage({ api = staffAPI, prefix = '/products', porta
                   </select>
                 </div>
               </div>
+              <div className="form-grid-2">
+                {Object.entries({ colour: 'Colour', material: 'Material', weight: 'Weight', season: 'Seasonal availability' }).map(([key, label]) =>
+                  <label className="form-group" key={key}>{label}<input className="custom-input" name={key} maxLength={80}
+                    value={form.specifications[key] || ''} onChange={handleSpec} /></label>)}
+              </div>
             </SectionCard>
           </div>
         </div>
@@ -396,6 +415,8 @@ export function AddEditProductPage({ api = staffAPI, prefix = '/products', porta
               </div>
             ))}
           </div>
+          <label className="form-group">Maintenance<textarea className="custom-input" name="maintenance" maxLength={500}
+            value={form.careTips.maintenance || ''} onChange={handleCare} /></label>
         </SectionCard>
 
         {/* Submit */}

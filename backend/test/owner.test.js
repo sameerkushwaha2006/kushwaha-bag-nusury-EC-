@@ -135,6 +135,26 @@ test('Owner provisions and revokes employee access through one-time invitations'
   assert.equal(order.items[0].variantLabel, 'Large');
   assert.equal((await Product.findById(variant._id)).stock, 2);
   assert.equal((await Product.findById(product._id)).stock, 2);
+  const workbook = require('node:fs').readFileSync(require('node:path').join(__dirname, 'fixtures/catalogue.xlsx'));
+  const uploadWorkbook = async bytes => {
+    const form = new FormData();
+    form.append('file', new Blob([bytes]), 'catalogue.xlsx');
+    return fetch(`http://127.0.0.1:${server.address().port}/api/owner/catalogue/import`, {
+      method: 'POST', headers: { Authorization: 'Bearer ' + token }, body: form,
+    });
+  };
+  assert.equal((await uploadWorkbook(Buffer.from('invalid'))).status, 400);
+  assert.equal((await uploadWorkbook(workbook)).status, 201);
+  const excelDraft = await Product.findOne({ sku: 'XLS-QA' });
+  assert.equal(excelDraft.isActive, false);
+  assert.equal(excelDraft.price, 42.5);
+  const duplicateResponse = await request('/owner/catalogue/' + variant._id + '/duplicate', 'POST', {}, token);
+  assert.equal(duplicateResponse.status, 201);
+  const duplicate = (await duplicateResponse.json()).product;
+  assert.equal(duplicate.isActive, false);
+  assert.equal(duplicate.stock, 0);
+  assert.equal(duplicate.sku, undefined);
+  assert.equal(duplicate.variantOf, undefined);
   const read = await (await request('/products?category=planters')).json();
   assert.equal(read.products[0].category, child.slug);
   assert.equal((await request('/categories/planters', 'PATCH', { active: false }, token)).status, 200);

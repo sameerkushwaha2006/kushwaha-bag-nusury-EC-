@@ -27,12 +27,17 @@ const productSchema = new mongoose.Schema({
     water: { type: String, default: '' },
     soil: { type: String, default: '' },
     fertilizer: { type: String, default: '' },
-    temperature: { type: String, default: '' }
+    temperature: { type: String, default: '' },
+    maintenance: { type: String, trim: true, maxlength: 500 }
   },
 
   specifications: {
     height: { type: String, default: '' },
     potSize: { type: String, default: '' },
+    colour: { type: String, trim: true, maxlength: 80 },
+    material: { type: String, trim: true, maxlength: 80 },
+    weight: { type: String, trim: true, maxlength: 80 },
+    season: { type: String, trim: true, maxlength: 80 },
     difficulty: { type: String, enum: ['Easy', 'Medium', 'Hard'], default: 'Easy' }
   },
 

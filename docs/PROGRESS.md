@@ -9,7 +9,7 @@ Branch `development/nursery-platform` starts at f48557660f76851f6edfafe0744e75d0
 | 2 | VERIFIED | Local application hardening and checkout verification. Provider and rollout requirements remain tracked separately. |
 | 3 | VERIFIED | Core storefront and existing employee screens verified locally. Owner and assigned-work screens follow later modules. |
 | 4 | VERIFIED | Owner and employee lifecycle tested locally. Google linking and signup verified with provider mocks. Live Google setup pending. |
-| 5 | IN PROGRESS | Dynamic categories verified. Product roles, variants, SKU and imports pending. |
+| 5 | VERIFIED | Catalogue roles, categories, variants, SKU, CSV and XLSX import, and duplication passed local verification. Cross-module fields follow their owning phases. |
 | 6 | NOT STARTED | Role-specific operations and assigned tasks |
 | 7 | NOT STARTED | Complete customer commerce, delivery, pickup and invoices |
 | 8 | NOT STARTED | Shared stock ledger, POS and closing |
@@ -114,3 +114,9 @@ Next: implement separately stocked product variants and the customer variant pic
 Owner and authorized Managers can add separately priced and stocked variants with a unique SKU and label. Product details offer a variant selector. Cart and order snapshots preserve the chosen variant and unit. The inventory transaction uses the existing product ID and only deducts from the selected SKU. Existing products default to piece units. Pot, pack and bag use whole counts.
 
 MongoDB suite passed 11/11 with variant discovery, nested-variant rejection, isolated stock deduction and order snapshot assertions. Production build passed. Mobile Chromium verified the variant picker and cart row with API fixtures. Next: finish Phase 5 by adding Excel import using the same validation and transaction, then run the catalogue regression sweep. Weight-based inventory quantities remain in Phase 8 with the POS and stock-ledger consistency design. Phases 6–19 remain pending.
+
+### Phase 5 closeout
+
+The catalogue editor now supports XLSX alongside CSV and can duplicate a product as a new draft. The importer bounds both incoming and expanded workbook size and rejects formula cells. Duplicates keep catalogue descriptions, pricing and photographs, while stock and sales start at zero and SKU is left empty. Added colour, material, weight description, season and maintenance fields.
+
+The MongoDB suite passed 11/11 including multipart XLSX import, malformed workbook rejection and draft duplication. Production frontend build and production dependency audit passed. The catalogue module is locally verified. The AI-assisted draft workflow, supplier relationship, tax settings, and delivery eligibility are tracked with their later owning modules. Next is Phase 6 staff assignments and the Owner operations overview.

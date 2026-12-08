@@ -233,3 +233,17 @@ exports.updateStock = async (req, res) => {
     res.json({ success: true, product });
   } catch (err) { res.status(err.status || 400).json({ success: false, message: err.status ? err.message : 'Product request failed' }); }
 };
+
+
+exports.duplicateProduct = async (req, res, next) => {
+  if (!canReadCost(req)) return res.status(403).json({ success: false, message: 'Pricing permission required to duplicate products' });
+  try {
+    const original = await Product.findOne({ _id: req.params.id, archivedAt: null }).select('+purchaseCost');
+    if (!original) return res.status(404).json({ success: false, message: 'Product unavailable' });
+    const fields = ['nameHindi', 'botanicalName', 'category', 'description', 'price', 'purchaseCost', 'discountPrice',
+      'stockUnit', 'stockThreshold', 'careTips', 'specifications', 'tags', 'images'];
+    const copy = Object.fromEntries(fields.map(field => [field, original[field]]));
+    const product = await Product.create({ ...copy, name: original.name + ' (copy)', isActive: false });
+    res.status(201).json({ success: true, product });
+  } catch (error) { next(error); }
+};
