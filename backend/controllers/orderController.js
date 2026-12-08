@@ -1,3 +1,4 @@
+const { readPagination } = require('../utils/pagination');
 const { isObjectIdOrHexString } = require('mongoose');
 const { transitionOrder } = require('../services/orderLifecycle');
 const Order = require('../models/Order');
@@ -27,12 +28,12 @@ exports.placeOrder = async (req, res) => {
 // CUSTOMER: My orders
 exports.getMyOrders = async (req, res) => {
   try {
-    const { page = 1, limit = 10 } = req.query;
+    const { offset, limit } = readPagination(req.query, 10, 100);
     const total = await Order.countDocuments({ customer: req.customer._id });
     const orders = await Order.find({ customer: req.customer._id })
-      .sort({ createdAt: -1 }).skip((page - 1) * limit).limit(Number(limit));
+      .sort({ createdAt: -1 }).skip(offset).limit(limit);
     res.json({ success: true, orders, total });
-  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
+  } catch (err) { res.status(err.status || 500).json({ success: false, message: err.status ? err.message : 'Request could not be completed' }); }
 };
 
 // CUSTOMER: Single order
@@ -43,7 +44,7 @@ exports.getOrderById = async (req, res) => {
     if (order.customer._id.toString() !== req.customer._id.toString())
       return res.status(403).json({ success: false, message: 'Access nahi hai' });
     res.json({ success: true, order });
-  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
+  } catch (err) { res.status(err.status || 500).json({ success: false, message: err.status ? err.message : 'Request could not be completed' }); }
 };
 
 // CUSTOMER: Cancel order
@@ -59,16 +60,19 @@ exports.cancelOrder = async (req, res) => {
 // STAFF/MANAGER: All orders
 exports.getAllOrders = async (req, res) => {
   try {
-    const { status, search, page = 1, limit = 20 } = req.query;
+    const { status, search } = req.query;
+    const { offset, limit } = readPagination(req.query, 20, 200);
+    if (search !== undefined && (typeof search !== 'string' || search.length > 64))
+      return res.status(400).json({ success: false, message: 'Enter an order number up to 64 characters' });
     let query = {};
     if (status) query.orderStatus = status;
-    if (search) query.orderNumber = new RegExp(search, 'i');
+    if (search?.trim()) query.orderNumber = new RegExp(search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
     const total = await Order.countDocuments(query);
     const orders = await Order.find(query).sort({ createdAt: -1 })
-      .skip((page - 1) * limit).limit(Number(limit))
+      .skip(offset).limit(limit)
       .populate('customer', 'name phone email isBlocked');
     res.json({ success: true, orders, total, pages: Math.ceil(total / limit) });
-  } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
+  } catch (err) { res.status(err.status || 500).json({ success: false, message: err.status ? err.message : 'Request could not be completed' }); }
 };
 
 // STAFF: Update order status

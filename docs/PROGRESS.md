@@ -240,3 +240,9 @@ Owner and reports-enabled Manager views compare online delivery and counter sale
 Restock quantities are withheld when there are fewer than 12 comparable weeks, fewer than six weeks with sales, no recent sales, or backtest error above 50 percent. The estimate uses recorded sales and does not infer unmet demand during stockouts. Annual seasonality is unverified. One additive delivery-date index supports the report. No backfill or live forecast claim.
 
 Both targeted forecast tests passed against the isolated replica set, including access controls, sales exclusions, IST week boundaries and batch stock. The frontend production build passed with a 500 kB entry-chunk warning. Next: Phase 18 end-to-end regression and hardening.
+
+## Phase 18 regression, security and optimization
+
+The API now bounds catalogue and order pagination and JSON request size, treats order search as literal text, sets response security headers, and prevents caching of authenticated and account-path responses. Catalogue uploads retain their multipart limits. Trusted reverse proxy hops are configurable and default to direct client addressing. The frontend defers several Owner and receipt screens. The entry chunk is 491.28 kB minified and 130.58 kB gzip, down from the Phase 17 500.17 kB entry chunk.
+
+All 23 serial backend tests passed. The production build passed without the entry-chunk warning. Backend and frontend production dependency audits reported zero advisories. Mobile Chromium against an isolated replica set verified customer sign-in, the Mali request form, support escalation, protected Manager navigation and Owner booking, accounting, forecast and payment pages. No deployed or production data was used. Next: Phase 19 AWS deployment preparation and deferred production handoff.

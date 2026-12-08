@@ -1,10 +1,6 @@
 import './components/employee/workTasks.css';
 import { lazy, Suspense } from 'react';
-import OrderReceipt from './pages/customer/OrderReceipt';
-import DeliverySettings from './pages/owner/DeliverySettings';
-import OwnerOverview from './pages/owner/OwnerOverview';
 import { managerAPI, ownerAPI } from './services/api';
-import CategoriesPage from './pages/owner/CategoriesPage';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import '../src/styles/global.css';
 
@@ -32,6 +28,10 @@ import { ManagerLoginPage, ManagerLayout } from './pages/manager/ManagerLayout';
 import { ManagerDashboard, ManagerAnalytics, ManagerStaff } from './pages/manager/ManagerPages1';
 import { ManagerCustomers, ManagerStock, ManagerNotifications } from './pages/manager/ManagerPages2';
 
+const OrderReceipt = lazy(() => import('./pages/customer/OrderReceipt'));
+const DeliverySettings = lazy(() => import('./pages/owner/DeliverySettings'));
+const OwnerOverview = lazy(() => import('./pages/owner/OwnerOverview'));
+const CategoriesPage = lazy(() => import('./pages/owner/CategoriesPage'));
 const OwnerLoginPage = lazy(() => import('./pages/owner/OwnerPages').then(module => ({ default: module.OwnerLoginPage })));
 const OwnerLayout = lazy(() => import('./pages/owner/OwnerPages').then(module => ({ default: module.OwnerLayout })));
 const OwnerEmployeesPage = lazy(() => import('./pages/owner/OwnerPages').then(module => ({ default: module.OwnerEmployeesPage })));

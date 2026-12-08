@@ -1,3 +1,4 @@
+const { readPagination } = require('../utils/pagination');
 const { publicCatalogueFilter } = require('../services/publicProducts');
 const mongoose = require('mongoose');
 const Product = require('../models/Product');
@@ -10,7 +11,14 @@ const { checkStockAlerts } = require('../utils/stockChecker');
 // PUBLIC: Get all products with filters
 exports.getProducts = async (req, res) => {
   try {
-    const { category, search, sort, minPrice, maxPrice, page = 1, limit = 12, featured, badge } = req.query;
+    const { category, search, sort, minPrice, maxPrice, featured, badge } = req.query;
+    const { offset, page, limit } = readPagination(req.query, 12, 100);
+    if (search !== undefined && (typeof search !== 'string' || search.length > 120))
+      return res.status(400).json({ success: false, message: 'Enter search text up to 120 characters' });
+    const priceInputs = [minPrice, maxPrice].filter(value => value !== undefined && value !== '');
+    if (priceInputs.some(value => typeof value !== 'string' || !/^\d+(\.\d{1,2})?$/.test(value) || !Number.isFinite(Number(value))) ||
+        (minPrice && maxPrice && Number(minPrice) > Number(maxPrice)))
+      return res.status(400).json({ success: false, message: 'Invalid price filter' });
     let query = { ...publicCatalogueFilter };
     if (category) {
       const available = await categories();
@@ -33,9 +41,9 @@ exports.getProducts = async (req, res) => {
 
     const total = await Product.countDocuments(query);
     const products = await Product.find(query).sort(sortObj)
-      .skip((page - 1) * limit).limit(Number(limit));
+      .skip(offset).limit(limit);
 
-    res.json({ success: true, products: await withSaleableStock(products), total, page: Number(page), pages: Math.ceil(total / limit) });
+    res.json({ success: true, products: await withSaleableStock(products), total, page, pages: Math.ceil(total / limit) });
   } catch (err) { res.status(err.status || 400).json({ success: false, message: err.status ? err.message : 'Product request failed' }); }
 };
 
@@ -75,7 +83,8 @@ function canReadCost(req) {
 // STAFF: Get all products (including inactive)
 exports.staffGetProducts = async (req, res) => {
   try {
-    const { search, category, stockAlert, page = 1, limit = 20 } = req.query;
+    const { search, category, stockAlert } = req.query;
+    const { offset, limit } = readPagination(req.query, 20, 200);
     let query = { archivedAt: null };
     if (category) query.category = category;
     if (typeof search === 'string' && search.trim()) {
@@ -87,7 +96,7 @@ exports.staffGetProducts = async (req, res) => {
     if (stockAlert === 'out') query.stock = 0;
 
     const total = await Product.countDocuments(query);
-    const listing = Product.find(query).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(Number(limit));
+    const listing = Product.find(query).sort({ createdAt: -1 }).skip(offset).limit(limit);
     if (canReadCost(req)) listing.select('+purchaseCost');
     const products = await listing;
 

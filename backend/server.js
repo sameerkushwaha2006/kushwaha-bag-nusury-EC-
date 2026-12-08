@@ -10,13 +10,26 @@ const { reviewRouter, couponRouter } = require('./routes/reviewsCoupons');
 
 const app = express();
 app.disable('x-powered-by');
+const proxyHops = Number(process.env.TRUST_PROXY_HOPS || 0);
+if (Number.isInteger(proxyHops) && proxyHops >= 1 && proxyHops <= 3) app.set('trust proxy', proxyHops);
+app.use((req, res, next) => {
+  res.set({
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'no-referrer',
+    'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'; base-uri 'none'",
+  });
+  if (req.headers.authorization || /^\/api\/(owner|manager|staff|customer|employees|orders)(\/|$)/.test(req.path))
+    res.set('Cache-Control', 'private, no-store');
+  next();
+});
 const defaultOrigins = ['http://localhost:5173', 'https://kushwaha-bag-nusury-ec.vercel.app', 'https://kushwaha-bag-nusury-ec.onrender.com'];
 const origins = process.env.CORS_ORIGINS ? process.env.CORS_ORIGINS.split(',').map(origin => origin.trim()) : defaultOrigins;
 app.use(cors({ origin: origins }));
 app.set('query parser', 'simple');
 const { customerPayments, ownerPayments, razorpayWebhook } = require('./routes/gatewayPayments');
 app.post('/api/webhooks/razorpay', express.raw({ type: 'application/json', limit: '128kb' }), razorpayWebhook);
-app.use(express.json({ limit: '10mb' }));
+app.use(express.json({ limit: '512kb' }));
 app.use(express.urlencoded({ extended: false }));
 
 const { rateLimit } = require('express-rate-limit');
