@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useStaffAuth } from '../../context/AuthContexts';
 import { customerAPI, staffAPI } from '../../services/api';
 
-const EMPTY = { name:'',nameHindi:'',botanicalName:'',sku:'',purchaseCost:'',variantLabel:'',stockUnit:'piece',category:'',description:'',price:'',discountPrice:'',stock:'',stockThreshold:'10',tags:'',badge:'',pickupOnly:false,isFeatured:false,isActive:true,careTips:{sunlight:'',water:'',soil:'',fertilizer:''},specifications:{height:'',potSize:'',difficulty:'Easy'} };
+const EMPTY = { name:'',nameHindi:'',botanicalName:'',sku:'',purchaseCost:'',variantLabel:'',stockUnit:'piece',batchTracked:false,category:'',description:'',price:'',discountPrice:'',stock:'',stockThreshold:'10',tags:'',badge:'',pickupOnly:false,isFeatured:false,isActive:true,careTips:{sunlight:'',water:'',soil:'',fertilizer:''},specifications:{height:'',potSize:'',difficulty:'Easy'} };
 
 // ─────────────────────────────────────
 // PRODUCTS LIST
@@ -243,12 +243,13 @@ export function AddEditProductPage({ api = staffAPI, prefix = '/products', porta
       const fd = new FormData();
       ['name','nameHindi','botanicalName','sku','variantLabel','stockUnit','category','description','tags','badge','pickupOnly','isFeatured','isActive'].forEach(k => fd.append(k, form[k]));
       if (variantOf) fd.append('variantOf', variantOf);
+      if (!isEdit && portal !== '/staff') fd.append('batchTracked', form.batchTracked);
       if (allowPricing) {
         fd.append('price', form.price);
         fd.append('discountPrice', form.discountPrice);
         if (portal !== '/staff') fd.append('purchaseCost', form.purchaseCost ?? '');
       }
-      if (canSetStock) {
+      if (canSetStock && !form.batchTracked) {
         for (const key of ['stock', 'stockThreshold']) {
           if (!isEdit || Number(form[key]) !== original?.[key]) {
             fd.append(key, form[key]);
@@ -299,6 +300,9 @@ export function AddEditProductPage({ api = staffAPI, prefix = '/products', porta
               <label className="form-group">Stock unit<select className="custom-input" name="stockUnit" value={form.stockUnit} onChange={handle}>
                 <option value="piece">Piece</option><option value="pot">Pot</option><option value="pack">Pack</option><option value="bag">Bag</option><option value="g">Loose by weight (grams)</option>
               </select></label>
+              {portal !== '/staff' && !isEdit && <label><input name="batchTracked" type="checkbox" checked={form.batchTracked}
+                onChange={handle} /> Track stock by batch and expiry</label>}
+              {form.batchTracked && <p>Receive and adjust this product by batch in the inventory ledger.</p>}
               {form.stockUnit === 'g' && <p>Enter stock in grams and the selling price per kilogram. This SKU is available through POS.</p>}
               <div className="form-group" style={{ marginBottom: 16 }}>
                 <label className="form-label">Category <span style={{color: 'var(--danger)'}}>*</span></label>
@@ -359,7 +363,7 @@ export function AddEditProductPage({ api = staffAPI, prefix = '/products', porta
               <div className="form-grid-2">
                 <div className="form-group">
                   <label className="form-label">Stock (Qty) <span style={{color: 'var(--danger)'}}>*</span></label>
-                  <input className="custom-input" name="stock" disabled={!canSetStock} min="0" type="number" value={form.stock} onChange={handle} required placeholder="e.g. 50" />
+                  <input className="custom-input" name="stock" disabled={!canSetStock || form.batchTracked} min="0" type="number" value={form.stock} onChange={handle} required placeholder="e.g. 50" />
                 </div>
                 <div className="form-group">
                   <label className="form-label">Low Stock Alert</label>

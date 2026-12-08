@@ -12,6 +12,7 @@ const orderSchema = new mongoose.Schema({
     sku: String,
     variantLabel: String,
     stockUnit: String,
+    batches: [{ _id: false, batch: mongoose.Schema.Types.ObjectId, quantity: Number }],
     image: String,
     price: Number,
     quantity: Number,

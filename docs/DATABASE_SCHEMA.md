@@ -276,3 +276,5 @@ Variants are separate Product records with an immutable optional `variantOf` roo
 ### Phase 8 stock and POS
 
 StockMovement stores product, signed delta, before and after balances, movement kind, actor or related order/sale, and an optional reason. It is appended with the Product update. POS sales preserve line descriptions, quantity, SKU, and integer-paise charges and tender. Unique actor/idempotency and UPI reference indexes protect replay. PosDay records totals and reconciliation for the local business date. Existing stocks retain their observed balances. No fabricated opening movements are generated for historical products.
+
+Batch tracking is enabled at zero-balance SKU creation. StockBatch is uniquely identified by product and lot code, with an immutable expiry date if one exists. Online and POS lines preserve actual lot allocations. Returns restore the exact recorded lots, including expired stock into the physical balance. Legacy SKUs retain count-based stock without a batch migration.

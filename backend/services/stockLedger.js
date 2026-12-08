@@ -1,5 +1,6 @@
 const Product = require('../models/Product');
 const StockMovement = require('../models/StockMovement');
+const { consumeBatches, restoreBatches, adjustBatch } = require('./stockBatches');
 
 async function recordStock(session, product, before, after, entry) {
   if (before === after) return;
@@ -26,8 +27,17 @@ async function moveStock(session, product, delta, entry, expectedStock) {
   if (!current) throw Object.assign(new Error('Insufficient stock or unavailable product'), { status: 409 });
   if (!Number.isSafeInteger(current.stock + delta))
     throw Object.assign(new Error('Stock balance requires count reconciliation'), { status: 409 });
-  await recordStock(session, current._id, current.stock, current.stock + delta, entry);
-  return current;
+  let batches;
+  if (current.batchTracked) {
+    if (sale) batches = await consumeBatches(current._id, -delta, session);
+    else if (['online_cancel','pos_return'].includes(entry.kind)) batches = await restoreBatches(current._id, delta, entry.batches, session);
+    else batches = await adjustBatch(current._id, delta, entry, session);
+  } else if (entry.batchCode) {
+    throw Object.assign(new Error('This product does not track batches'), { status: 400 });
+  }
+  const { batchCode, expiresOn, expectedBatchStock, ...movement } = entry;
+  await recordStock(session, current._id, current.stock, current.stock + delta, { ...movement, batches });
+  return { product: current, batches };
 }
 
 module.exports = { recordStock, moveStock };

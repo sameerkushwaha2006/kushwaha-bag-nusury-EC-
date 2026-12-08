@@ -15,6 +15,7 @@ const productSchema = new mongoose.Schema({
   discountPrice: { type: Number, min: 0, default: 0 },
   images: [{ type: String }],
 
+  batchTracked: { type: Boolean, default: false, immutable: true },
   stock: { type: Number, required: true, default: 0, min: 0 },
   stockThreshold: { type: Number, min: 0, default: 10 },
   sold: { type: Number, default: 0 },

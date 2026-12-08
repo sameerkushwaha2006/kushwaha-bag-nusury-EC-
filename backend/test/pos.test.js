@@ -87,6 +87,29 @@ test('POS and customer checkout compete for one balance and journal only committ
   assert.equal((await refund()).status, 200);
   assert.equal((await Product.findById(bulk.id)).stock, 1000);
   assert.equal(await StockMovement.countDocuments({ product: bulk.id, kind: 'pos_return' }), 1);
+  const tracked = await Product.create({ name: 'Tracked fertilizer', category: 'outdoor', stock: 0, batchTracked: true, price: 60 });
+  const inventory = `http://127.0.0.1:${server.address().port}/api/owner/inventory/${tracked.id}`;
+  const receive = (batchCode, expiresOn, quantity, expectedStock) => fetch(inventory, {
+    method: 'POST', headers: { Authorization: 'Bearer ' + ownerToken, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ kind: 'received', batchCode, expiresOn, expectedBatchStock: 0, quantity, expectedStock }),
+  });
+  assert.equal((await receive('STALE', '2000-01-01', 4, 0)).status, 201);
+  assert.equal((await receive('SOON', '2098-01-01', 2, 4)).status, 201);
+  assert.equal((await receive('LATER', '2099-01-01', 3, 6)).status, 201);
+  const publicProduct = await fetch(`http://127.0.0.1:${server.address().port}/api/products/${tracked.id}`);
+  assert.equal((await publicProduct.json()).product.stock, 5);
+  const stockOrder = quantity => ({
+    items: [{ product: tracked.id, quantity }], phone: customer.phone,
+    deliveryAddress: { city: 'Fixture', street: 'Street', pincode: '233001' },
+  });
+  await assert.rejects(checkout(customer, stockOrder(6), 'too_many_lots'), { status: 409 });
+  const { order: batchOrder } = await checkout(customer, stockOrder(3), 'first_expiry');
+  assert.deepEqual(batchOrder.items[0].batches.map(batch => batch.quantity), [2, 1]);
+  const StockBatch = require('../models/StockBatch');
+  const balances = async () => Object.fromEntries((await StockBatch.find({ product: tracked.id })).map(lot => [lot.code, lot.stock]));
+  assert.deepEqual(await balances(), { STALE: 4, SOON: 0, LATER: 2 });
+  await require('../services/orderLifecycle').transitionOrder(batchOrder.id, 'cancelled', 'fixture', '', customer.id);
+  assert.deepEqual(await balances(), { STALE: 4, SOON: 2, LATER: 3 });
   const closingPath = `http://127.0.0.1:${server.address().port}/api/owner/pos/closing`;
   const adminHeaders = { Authorization: 'Bearer ' + ownerToken, 'Content-Type': 'application/json' };
   const summary = (await (await fetch(closingPath, { headers: adminHeaders })).json()).records;

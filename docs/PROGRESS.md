@@ -12,7 +12,7 @@ Branch `development/nursery-platform` starts at f48557660f76851f6edfafe0744e75d0
 | 5 | VERIFIED | Catalogue roles, categories, variants, SKU, CSV and XLSX import, and duplication passed local verification. Cross-module fields follow their owning phases. |
 | 6 | VERIFIED | Core role workspaces, assignments, fulfillment and Owner coupon controls verified. Later operating modules remain in their owning phases. |
 | 7 | VERIFIED | Customer commerce, delivery, pickup, receipts and return requests verified locally. Settlement is tracked in Phases 13 and 14. |
-| 8 | IN PROGRESS | Shared ledger, cash and offline UPI POS, and daily closing verified. Weighted and batch workflows remain. |
+| 8 | VERIFIED | Shared ledger, POS, closing, returns, measured sales and batch allocation verified locally. Service billing follows service modules. |
 | 9 | NOT STARTED | Scoped offers and delegated coupon limits |
 | 10 | NOT STARTED | Service booking and conflict-safe scheduling |
 | 11 | NOT STARTED | Plant Doctor and consultations |
@@ -154,3 +154,11 @@ Phase 8 remains in progress. Next: weighted sales with gram-based balance units,
 Loose-stock SKUs use integer grams and selling prices per kilogram. POS converts the line value into paise with deterministic rounding. Whole-unit products preserve their existing stock and price behavior. Loose SKUs are POS-only for this release. Manager POS returns require a separate permission. The recorded full refund uses the original tender and can restore stock when the operator confirms the items are saleable. Returns reduce the open day's tender total and cannot restore stock twice.
 
 The local test MongoDB container hit its open-file limit when suites overlapped. Restarted the isolated container, confirmed the replica-set primary and ran the suite serially. All 13 tests and the frontend build passed, including weighted checkout, online denial for loose SKU, and idempotent POS refunds and stock restoration. Next: batch inventory, expiry-aware sale allocation and reconciliation before Phase 9. Later phases remain open.
+
+### Phase 8 batch tracking closeout
+
+An Owner or delegated catalogue Manager can enable batch tracking when creating a zero-balance SKU. Stock receipt and adjustment record a lot code, optional expiry and observed lot balance. Sales allocate unexpired lots by earliest expiry in the stock transaction. Online cancellations and restocked POS returns reverse the original allocations. The public catalogue and POS use saleable balance. The inventory ledger shows physical and expired stock separately.
+
+A fresh isolated MongoDB replica set was initialized on the test port after the previous container again exhausted file descriptors. The fresh test instance limits idle WiredTiger file handles. All 13 serial backend tests passed, including batch allocation, expired-stock denial, lot restoration and shared checkout. Production build passed. Mobile Chromium verified batch entry and expiry display with API fixtures.
+
+Phase 8 is locally verified for product POS, returns, stock ledgers, batch/expiry and daily reconciliation. Combined service billing will attach when paid service bookings are available. Next: Phase 9 coupon scope and Owner-delegated discount limits.

@@ -6,6 +6,7 @@ const PosSale = require('../models/PosSale');
 const PosDay = require('../models/PosDay');
 const { cartLines } = require('../services/checkout');
 const { isRupeeAmount } = require('../utils/money');
+const { withSaleableStock } = require('../services/stockBatches');
 const { moveStock } = require('../services/stockLedger');
 const { checkStockAlerts } = require('../utils/stockChecker');
 
@@ -20,8 +21,8 @@ router.get('/products', wrap(async (req, res) => {
     const pattern = new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
     query.$or = [{ name: pattern }, { nameHindi: pattern }, { sku: search.toUpperCase() }];
   }
-  const products = await Product.find(query).select('name sku variantLabel stockUnit stock price discountPrice').sort({ name: 1 }).limit(30);
-  res.json({ success: true, products });
+  const products = await Product.find(query).select('name sku variantLabel stockUnit stock batchTracked price discountPrice').sort({ name: 1 }).limit(30);
+  res.json({ success: true, products: (await withSaleableStock(products)).filter(product => product.stock > 0) });
 }));
 
 router.get('/', wrap(async (_req, res) => {
@@ -80,7 +81,7 @@ router.post('/:id/return', wrap(async (req, res) => {
       }, { session });
       if (!shift.matchedCount) throw Object.assign(new Error('An open POS register is required for returns'), { status: 409 });
       if (restock) {
-        for (const line of sale.lines) await moveStock(session, line.product, line.quantity, { kind: 'pos_return', order: sale.id, actor });
+        for (const line of sale.lines) await moveStock(session, line.product, line.quantity, { kind: 'pos_return', order: sale.id, actor, batches: line.batches });
       }
       sale.returnedAt = new Date();
       sale.returnedBy = actor;
@@ -135,7 +136,7 @@ router.post('/', wrap(async (req, res) => {
       const saleLines = [];
       let subtotalPaise = 0;
       for (const [id, quantity] of lines) {
-        const product = await moveStock(session, id, -quantity, { kind: 'pos_sale', order: saleId, actor });
+        const { product, batches } = await moveStock(session, id, -quantity, { kind: 'pos_sale', order: saleId, actor });
         const unitPrice = Math.round((product.discountPrice > 0 ? product.discountPrice : product.price) * 100);
         if (!Number.isSafeInteger(unitPrice) || unitPrice < 0)
           throw Object.assign(new Error('Invalid item price'), { status: 400 });
@@ -144,7 +145,7 @@ router.post('/', wrap(async (req, res) => {
         subtotalPaise += lineTotalPaise;
         if (!Number.isSafeInteger(subtotalPaise)) throw Object.assign(new Error('Invalid item price'), { status: 400 });
         saleLines.push({ product: id, quantity, name: product.variantLabel ? `${product.name} · ${product.variantLabel}` : product.name,
-          sku: product.sku, stockUnit: product.stockUnit, pricePaise: unitPrice, lineTotalPaise });
+          sku: product.sku, stockUnit: product.stockUnit, batches, pricePaise: unitPrice, lineTotalPaise });
       }
       if (discountPaise > subtotalPaise) throw Object.assign(new Error('Discount exceeds subtotal'), { status: 400 });
       const totalPaise = subtotalPaise - discountPaise;

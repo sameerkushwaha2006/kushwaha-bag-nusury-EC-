@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const Product = require('../models/Product');
+const { withSaleableStock } = require('../services/stockBatches');
 const { recordStock } = require('../services/stockLedger');
 const stockActor = req => (req.owner || req.manager || req.staff)._id;
 const { categories } = require('../services/categories');
@@ -33,7 +34,7 @@ exports.getProducts = async (req, res) => {
     const products = await Product.find(query).sort(sortObj)
       .skip((page - 1) * limit).limit(Number(limit));
 
-    res.json({ success: true, products, total, page: Number(page), pages: Math.ceil(total / limit) });
+    res.json({ success: true, products: await withSaleableStock(products), total, page: Number(page), pages: Math.ceil(total / limit) });
   } catch (err) { res.status(err.status || 400).json({ success: false, message: err.status ? err.message : 'Product request failed' }); }
 };
 
@@ -44,8 +45,9 @@ exports.getProduct = async (req, res) => {
     if (!product) return res.status(404).json({ success: false, message: 'Poudha nahi mila' });
     const root = product.variantOf || product.id;
     const variants = await Product.find({ isActive: true, stockUnit: { $ne: 'g' }, $or: [{ _id: root }, { variantOf: root }] })
-      .select('name variantLabel stockUnit price discountPrice stock').sort({ createdAt: 1 }).limit(100);
-    res.json({ success: true, product, variants });
+      .select('name variantLabel stockUnit price discountPrice stock batchTracked').sort({ createdAt: 1 }).limit(100);
+    const [[available], availableVariants] = await Promise.all([withSaleableStock([product]), withSaleableStock(variants)]);
+    res.json({ success: true, product: available, variants: availableVariants });
   } catch (err) { res.status(err.status || 400).json({ success: false, message: err.status ? err.message : 'Product request failed' }); }
 };
 
@@ -105,7 +107,7 @@ exports.staffGetProduct = async (req, res, next) => {
 const { isRupeeAmount } = require('../utils/money');
 
 const editableFields = new Set(['name', 'nameHindi', 'botanicalName', 'sku', 'variantOf', 'variantLabel', 'stockUnit', 'purchaseCost', 'category', 'description', 'price', 'discountPrice',
-  'stock', 'stockThreshold', 'expectedStock', 'tags', 'badge', 'isFeatured', 'isActive', 'pickupOnly', 'careTips', 'specifications']);
+  'stock', 'stockThreshold', 'expectedStock', 'batchTracked', 'tags', 'badge', 'isFeatured', 'isActive', 'pickupOnly', 'careTips', 'specifications']);
 
 function productFields(req) {
   for (const key of Object.keys(req.body)) {
@@ -126,6 +128,13 @@ function productFields(req) {
     if (!Number.isSafeInteger(value) || value < 0)
       throw Object.assign(new Error('Invalid stock count'), { status: 400 });
     result[field] = value;
+  }
+  if (result.batchTracked !== undefined) {
+    if (req.params.id || ![true, false, 'true', 'false'].includes(result.batchTracked))
+      throw Object.assign(new Error('Batch tracking is chosen at SKU creation'), { status: 400 });
+    result.batchTracked = result.batchTracked === true || result.batchTracked === 'true';
+    if (result.batchTracked && ((!req.owner && !req.manager) || result.stock > 0))
+      throw Object.assign(new Error('Start batch-tracked products at zero stock and receive each lot separately'), { status: 400 });
   }
   if (result.variantOf !== undefined && (req.params.id || !mongoose.isObjectIdOrHexString(result.variantOf)))
     throw Object.assign(new Error('Variant parent must be selected when creating the product'), { status: 400 });
@@ -197,8 +206,10 @@ exports.updateProduct = async (req, res) => {
     if (updateData.specifications && typeof updateData.specifications === 'string') updateData.specifications = JSON.parse(updateData.specifications);
 
     const query = { _id: req.params.id, archivedAt: null };
-    const current = await Product.findOne(query).select('price discountPrice category sku variantOf variantLabel stockUnit');
+    const current = await Product.findOne(query).select('price discountPrice category sku variantOf variantLabel stockUnit batchTracked');
     if (!current) return res.status(404).json({ success: false, message: 'Product unavailable' });
+    if (current.batchTracked && updateData.stock !== undefined)
+      return res.status(400).json({ success: false, message: 'Adjust batch stock in the inventory ledger' });
     if (updateData.stockUnit !== undefined && (updateData.stockUnit === 'g') !== (current.stockUnit === 'g'))
       return res.status(400).json({ success: false, message: 'Create a separate SKU to change between count and weight stock' });
     if (current.variantOf && (!(updateData.variantLabel ?? current.variantLabel)?.trim() ||
@@ -256,6 +267,7 @@ exports.updateStock = async (req, res) => {
     if (update.stock > 0) update.lowStockNotified = false;
     if (!Object.keys(update).length) return res.status(400).json({ success: false, message: 'Enter a stock change' });
     const query = { _id: req.params.id, archivedAt: null };
+    if (stock !== undefined) query.batchTracked = { $ne: true };
     if (expectedStock !== undefined && stock !== undefined) query.stock = expectedStock;
 
     const product = await mongoose.connection.transaction(async session => {

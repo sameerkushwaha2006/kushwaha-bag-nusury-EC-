@@ -18,7 +18,7 @@ async function transitionOrder(id, status, actor, note = '', customerId, collect
       if (!['placed', 'confirmed'].includes(order.orderStatus)) fail(409, 'Cannot cancel this order');
       for (const line of order.items) {
         if (!Number.isSafeInteger(line.quantity) || line.quantity < 1) fail(409, 'Historical order needs inventory review');
-        await moveStock(session, line.product, line.quantity, { kind: 'online_cancel', order: order.id, actor: customerId });
+        await moveStock(session, line.product, line.quantity, { kind: 'online_cancel', order: order.id, actor: customerId, batches: line.batches });
       }
       await Customer.updateOne({ _id: order.customer }, { $inc: { totalOrders: -1, totalSpent: -order.totalAmount, loyaltyPoints: -Math.floor(order.totalAmount / 10) } }, { session });
       order.cancelledAt = new Date();

@@ -5,6 +5,7 @@ const line = new mongoose.Schema({
   sku: String,
   name: { type: String, required: true },
   stockUnit: String,
+  batches: [{ _id: false, batch: mongoose.Schema.Types.ObjectId, quantity: Number }],
   quantity: { type: Number, required: true },
   pricePaise: { type: Number, required: true },
   lineTotalPaise: Number,

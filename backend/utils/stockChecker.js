@@ -1,9 +1,10 @@
 const Product = require('../models/Product');
+const { withSaleableStock } = require('../services/stockBatches');
 const { Notification } = require('../models/Others');
 
 const checkStockAlerts = async () => {
   try {
-    const products = await Product.find({ isActive: true });
+    const products = await withSaleableStock(await Product.find({ isActive: true }));
     for (const p of products) {
       if (p.stock === 0 && !p.outOfStockNotified) {
         await Notification.create({

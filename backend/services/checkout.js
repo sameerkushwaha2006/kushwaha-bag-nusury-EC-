@@ -74,13 +74,13 @@ async function checkout(customer, input, key) {
       let subtotal = 0;
       const items = [];
       for (const [id, quantity] of lines) {
-        const p = await moveStock(session, id, -quantity, { kind: 'online_sale', order: orderId, actor: customer._id });
+        const { product: p, batches } = await moveStock(session, id, -quantity, { kind: 'online_sale', order: orderId, actor: customer._id });
         if (p.pickupOnly && fulfillment !== 'pickup') reject(`${p.name} is available for store pickup only`);
         const price = p.discountPrice > 0 ? p.discountPrice : p.price;
         const paise = Math.round(price * 100);
         subtotal += paise * quantity;
         if (!Number.isSafeInteger(subtotal) || paise < 0) reject('Invalid item price');
-        items.push({ product: p._id, name: p.name, sku: p.sku, variantLabel: p.variantLabel, stockUnit: p.stockUnit, image: p.images[0] || '', price: paise / 100, quantity, category: p.category });
+        items.push({ product: p._id, name: p.name, sku: p.sku, variantLabel: p.variantLabel, stockUnit: p.stockUnit, batches, image: p.images[0] || '', price: paise / 100, quantity, category: p.category });
       }
       let discount = 0;
       if (couponCode) {
