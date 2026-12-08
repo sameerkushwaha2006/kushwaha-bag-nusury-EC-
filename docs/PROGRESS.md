@@ -108,3 +108,9 @@ MongoDB checks passed for Owner product creation, SKU uniqueness, Manager pricin
 The Owner catalogue and pricing-authorized Manager catalogue support bounded CSV upload, validated category slugs and prices, required unique SKUs and transactional draft creation. MongoDB confirmed duplicate-SKU rollback and public invisibility of imported drafts. The full suite passed 11/11. The production build and backend dependency audit passed. Mobile Chromium verified file selection, request submission and confirmation using API fixtures. Excel import remains pending.
 
 Next: implement separately stocked product variants and the customer variant picker using the existing product ID in cart and inventory transactions. Follow with stock units, Excel import and the Phase 5 verification sweep before Phase 6. Phases 6–19 remain open.
+
+### Phase 5 product variants checkpoint
+
+Owner and authorized Managers can add separately priced and stocked variants with a unique SKU and label. Product details offer a variant selector. Cart and order snapshots preserve the chosen variant and unit. The inventory transaction uses the existing product ID and only deducts from the selected SKU. Existing products default to piece units. Pot, pack and bag use whole counts.
+
+MongoDB suite passed 11/11 with variant discovery, nested-variant rejection, isolated stock deduction and order snapshot assertions. Production build passed. Mobile Chromium verified the variant picker and cart row with API fixtures. Next: finish Phase 5 by adding Excel import using the same validation and transaction, then run the catalogue regression sweep. Weight-based inventory quantities remain in Phase 8 with the POS and stock-ledger consistency design. Phases 6–19 remain pending.

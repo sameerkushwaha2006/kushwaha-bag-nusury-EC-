@@ -7,6 +7,7 @@ import { useCustomerAuth } from '../../context/AuthContexts';
 export default function ProductDetailPage() {
   const { id } = useParams();
   const [product, setProduct] = useState(null);
+  const [variants, setVariants] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -26,11 +27,13 @@ export default function ProductDetailPage() {
     setLoading(true);
     setLoadError(false);
     setProduct(null);
+    setVariants([]);
     setReviews([]);
     setQty(1);
     setSelectedImg(0);
     customerAPI.get(`/products/${id}`, config).then(({ data }) => {
       setProduct(data.product);
+      setVariants(data.variants || []);
     }).catch(error => {
       if (!controller.signal.aborted && error.response?.status !== 404) setLoadError(true);
     }).finally(() => {
@@ -164,6 +167,13 @@ export default function ProductDetailPage() {
             )}
           </div>
 
+          {variants.length > 1 && <nav aria-label="Product variants" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBlock: 16 }}>
+            {variants.map(variant => <Link key={variant._id} to={`/product/${variant._id}`} aria-current={variant._id === product._id ? 'page' : undefined}
+              className={`btn ${variant._id === product._id ? 'btn-primary' : 'btn-outline'}`}>
+              {variant.variantLabel || variant.name}{variant.stock === 0 ? ' (out of stock)' : ''}
+            </Link>)}
+          </nav>}
+          {product.stockUnit && <p style={{ color: 'var(--text-muted)', marginBottom: 12 }}>Sold per {product.stockUnit}</p>}
           {/* Qty + Add to Cart */}
           {product.stock > 0 && (
             <div className="product-actions">

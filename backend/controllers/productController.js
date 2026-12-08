@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const Product = require('../models/Product');
 const { categories } = require('../services/categories');
 const { checkStockAlerts } = require('../utils/stockChecker');
@@ -39,7 +40,10 @@ exports.getProduct = async (req, res) => {
   try {
     const product = await Product.findOne({ _id: req.params.id, isActive: true });
     if (!product) return res.status(404).json({ success: false, message: 'Poudha nahi mila' });
-    res.json({ success: true, product });
+    const root = product.variantOf || product.id;
+    const variants = await Product.find({ isActive: true, $or: [{ _id: root }, { variantOf: root }] })
+      .select('name variantLabel stockUnit price discountPrice stock').sort({ createdAt: 1 }).limit(100);
+    res.json({ success: true, product, variants });
   } catch (err) { res.status(err.status || 400).json({ success: false, message: err.status ? err.message : 'Product request failed' }); }
 };
 
@@ -98,7 +102,7 @@ exports.staffGetProduct = async (req, res, next) => {
 
 const { isRupeeAmount } = require('../utils/money');
 
-const editableFields = new Set(['name', 'nameHindi', 'botanicalName', 'sku', 'purchaseCost', 'category', 'description', 'price', 'discountPrice',
+const editableFields = new Set(['name', 'nameHindi', 'botanicalName', 'sku', 'variantOf', 'variantLabel', 'stockUnit', 'purchaseCost', 'category', 'description', 'price', 'discountPrice',
   'stock', 'stockThreshold', 'tags', 'badge', 'isFeatured', 'isActive', 'careTips', 'specifications']);
 
 function productFields(req) {
@@ -113,6 +117,10 @@ function productFields(req) {
       throw Object.assign(new Error('Stock permission required'), { status: 403 });
   }
   const result = { ...req.body };
+  if (result.variantOf !== undefined && (req.params.id || !mongoose.isObjectIdOrHexString(result.variantOf)))
+    throw Object.assign(new Error('Variant parent must be selected when creating the product'), { status: 400 });
+  if (result.variantLabel !== undefined && (typeof result.variantLabel !== 'string' || result.variantLabel.length > 80))
+    throw Object.assign(new Error('Invalid variant label'), { status: 400 });
   if (result.sku !== undefined) {
     if (typeof result.sku !== 'string' || (result.sku.trim() && !/^[A-Z0-9][A-Z0-9_.-]{0,63}$/i.test(result.sku.trim())))
       throw Object.assign(new Error('Invalid SKU'), { status: 400 });
@@ -141,6 +149,13 @@ exports.createProduct = async (req, res) => {
     const productData = { ...productFields(req), images };
     if (!(await categories()).some(item => item.slug === productData.category))
       return res.status(400).json({ success: false, message: 'Select an active category' });
+    if (productData.variantOf) {
+      if (!req.owner && !req.manager) return res.status(403).json({ success: false, message: 'Catalogue role required' });
+      if (!productData.variantLabel?.trim() || !productData.sku)
+        return res.status(400).json({ success: false, message: 'Variants need a label and unique SKU' });
+      const base = await Product.findOne({ _id: productData.variantOf, variantOf: null, archivedAt: null }).select('_id');
+      if (!base) return res.status(400).json({ success: false, message: 'Select a base product' });
+    }
     if (typeof productData.tags === 'string') productData.tags = productData.tags.split(',').map(t => t.trim());
     if (productData.careTips && typeof productData.careTips === 'string') productData.careTips = JSON.parse(productData.careTips);
     if (productData.specifications && typeof productData.specifications === 'string') productData.specifications = JSON.parse(productData.specifications);
@@ -167,8 +182,11 @@ exports.updateProduct = async (req, res) => {
     if (updateData.specifications && typeof updateData.specifications === 'string') updateData.specifications = JSON.parse(updateData.specifications);
 
     const query = { _id: req.params.id, archivedAt: null };
-    const current = await Product.findOne(query).select('price discountPrice category');
+    const current = await Product.findOne(query).select('price discountPrice category sku variantOf variantLabel');
     if (!current) return res.status(404).json({ success: false, message: 'Product unavailable' });
+    if (current.variantOf && (!(updateData.variantLabel ?? current.variantLabel)?.trim() ||
+        !(updateData.sku === undefined ? current.sku : updateData.sku)))
+      return res.status(400).json({ success: false, message: 'Variants need a label and unique SKU' });
     if (updateData.category !== undefined && updateData.category !== current.category &&
         !(await categories()).some(item => item.slug === updateData.category))
       return res.status(400).json({ success: false, message: 'Select an active category' });

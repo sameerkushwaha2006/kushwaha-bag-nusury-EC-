@@ -52,7 +52,7 @@ export function CartPage() {
 
               {/* Info */}
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--text)' }}>{item.name}</div>
+                <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--text)' }}>{item.name}{item.variantLabel ? ` · ${item.variantLabel}` : ''}</div>
                 <div style={{ fontSize: 13, color: 'var(--gold)', textTransform: 'capitalize', marginBottom: 10, fontWeight: 600 }}>{item.category}</div>
                 <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 20, fontWeight: 700, color: 'var(--gold-light)' }}>
                   ₹{getItemPrice(item) * item.cartQty}

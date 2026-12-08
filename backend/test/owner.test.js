@@ -118,6 +118,23 @@ test('Owner provisions and revokes employee access through one-time invitations'
   assert.equal(draft.isActive, false);
   assert.equal(draft.name, 'Imported, draft');
   assert.equal((await request('/products/' + draft.id)).status, 404);
+  const variation = { ...fixture, sku: 'QA-POT-LARGE', variantOf: product._id, variantLabel: 'Large', stock: 3, stockUnit: 'pot' };
+  const variantReply = await request('/owner/catalogue', 'POST', variation, token);
+  assert.equal(variantReply.status, 201);
+  const { product: variant } = await variantReply.json();
+  assert.equal((await request('/owner/catalogue', 'POST', { ...variation, variantOf: variant._id, sku: 'QA-NESTED' }, token)).status, 400);
+  const group = await (await request('/products/' + variant._id)).json();
+  assert.deepEqual(new Set(group.variants.map(item => item._id)), new Set([product._id, variant._id]));
+  assert.equal(group.variants.some(item => 'purchaseCost' in item), false);
+  const customer = await require('../models/Customer').create({ name: 'Fixture buyer', phone: '0000000000', password });
+  const { order } = await require('../services/checkout').checkout(customer, {
+    items: [{ product: variant._id, quantity: 1 }], phone: customer.phone,
+    deliveryAddress: { street: 'Test lane', city: 'Ghazipur', pincode: '233001' },
+  }, 'variant-checkout');
+  assert.equal(order.items[0].stockUnit, 'pot');
+  assert.equal(order.items[0].variantLabel, 'Large');
+  assert.equal((await Product.findById(variant._id)).stock, 2);
+  assert.equal((await Product.findById(product._id)).stock, 2);
   const read = await (await request('/products?category=planters')).json();
   assert.equal(read.products[0].category, child.slug);
   assert.equal((await request('/categories/planters', 'PATCH', { active: false }, token)).status, 200);

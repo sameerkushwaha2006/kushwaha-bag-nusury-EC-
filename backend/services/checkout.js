@@ -69,7 +69,7 @@ async function checkout(customer, input, key) {
         const paise = Math.round(price * 100);
         subtotal += paise * quantity;
         if (!Number.isSafeInteger(subtotal) || paise < 0) reject('Invalid item price');
-        items.push({ product: p._id, name: p.name, image: p.images[0] || '', price: paise / 100, quantity, category: p.category });
+        items.push({ product: p._id, name: p.name, sku: p.sku, variantLabel: p.variantLabel, stockUnit: p.stockUnit, image: p.images[0] || '', price: paise / 100, quantity, category: p.category });
       }
       let discount = 0;
       if (couponCode) {
