@@ -10,7 +10,7 @@ Branch `development/nursery-platform` starts at f48557660f76851f6edfafe0744e75d0
 | 3 | VERIFIED | Core storefront and existing employee screens verified locally. Owner and assigned-work screens follow later modules. |
 | 4 | VERIFIED | Owner and employee lifecycle tested locally. Google linking and signup verified with provider mocks. Live Google setup pending. |
 | 5 | VERIFIED | Catalogue roles, categories, variants, SKU, CSV and XLSX import, and duplication passed local verification. Cross-module fields follow their owning phases. |
-| 6 | NOT STARTED | Role-specific operations and assigned tasks |
+| 6 | IN PROGRESS | Owner overview and staff assignments verified. Additional operational screens under way. |
 | 7 | NOT STARTED | Complete customer commerce, delivery, pickup and invoices |
 | 8 | NOT STARTED | Shared stock ledger, POS and closing |
 | 9 | NOT STARTED | Scoped offers and delegated coupon limits |
@@ -120,3 +120,9 @@ MongoDB suite passed 11/11 with variant discovery, nested-variant rejection, iso
 The catalogue editor now supports XLSX alongside CSV and can duplicate a product as a new draft. The importer bounds both incoming and expanded workbook size and rejects formula cells. Duplicates keep catalogue descriptions, pricing and photographs, while stock and sales start at zero and SKU is left empty. Added colour, material, weight description, season and maintenance fields.
 
 The MongoDB suite passed 11/11 including multipart XLSX import, malformed workbook rejection and draft duplication. Production frontend build and production dependency audit passed. The catalogue module is locally verified. The AI-assisted draft workflow, supplier relationship, tax settings, and delivery eligibility are tracked with their later owning modules. Next is Phase 6 staff assignments and the Owner operations overview.
+
+## Phase 6 staff assignments checkpoint
+
+Owner and Managers with the Assignments permission can assign daily work and resolve stock-condition reports. Staff land on a mobile-first English/Hindi workspace that lists assigned and overdue work, with start/completion actions and damage reporting. Optional photos are re-encoded and stored privately. Only the assigned worker and authorized supervisors can fetch them. Status transitions write actor and time history. The Owner overview shows current orders, recognized online revenue and low-stock counts from live database queries. Bookings and other specialist workspaces will connect through their owning modules.
+
+All 12 backend tests and the production build passed. The new database test covers role and cross-worker denial, completion order, private photo retrieval and report resolution. Headless mobile Chromium verified start, language switch and completion with API fixtures. Next: add authorized Owner and Manager order and coupon operations, then customer pickup, delivery rules and invoice work.

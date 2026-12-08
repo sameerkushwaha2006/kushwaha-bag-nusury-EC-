@@ -1,3 +1,5 @@
+import OwnerOverview from './pages/owner/OwnerOverview';
+import { StaffTasks, SupervisorTasks } from './components/employee/WorkTasks';
 import { managerAPI, ownerAPI } from './services/api';
 import CategoriesPage from './pages/owner/CategoriesPage';
 import { OwnerLoginPage, OwnerLayout, OwnerEmployeesPage, EmployeeActivationPage } from './pages/owner/OwnerPages';
@@ -85,19 +87,21 @@ export default function App() {
                 <Route path="/staff/forgot-password" element={<StaffForgotPasswordPage />} />
                 <Route path="/staff" element={<StaffGuard><StaffLayout /></StaffGuard>}>
                   <Route path="dashboard" element={<StaffDashboard />} />
+                  <Route path="tasks" element={<StaffTasks />} />
                   <Route path="products" element={<StaffProducts />} />
                   <Route path="add-product" element={<AddEditProductPage />} />
                   <Route path="edit-product/:id" element={<AddEditProductPage />} />
                   <Route path="orders" element={<StaffOrders />} />
                   <Route path="stock" element={<StaffStock />} />
                   <Route path="coupons" element={<StaffCoupons />} />
-                  <Route index element={<Navigate to="dashboard" />} />
+                  <Route index element={<Navigate to="tasks" replace />} />
                 </Route>
 
                 {/* Manager Routes */}
                 <Route path="/manager/login" element={<ManagerLoginPage />} />
                 <Route path="/manager" element={<ManagerGuard><ManagerLayout /></ManagerGuard>}>
                   <Route path="dashboard" element={<ManagerDashboard />} />
+                  <Route path="tasks" element={<SupervisorTasks api={managerAPI} prefix="/manager/tasks" />} />
                   <Route path="staff" element={<ManagerStaff />} />
                   <Route path="customers" element={<ManagerCustomers />} />
                   <Route path="orders" element={<ManagerOrders />} />
@@ -113,7 +117,9 @@ export default function App() {
 
                 <Route path="/owner/login" element={<OwnerLoginPage />} />
                 <Route path="/owner" element={<OwnerLayout />}>
-                  <Route index element={<Navigate to="employees" replace />} />
+                  <Route index element={<Navigate to="overview" replace />} />
+                  <Route path="overview" element={<OwnerOverview />} />
+                  <Route path="tasks" element={<SupervisorTasks api={ownerAPI} prefix="/owner/tasks" />} />
                   <Route path="employees" element={<OwnerEmployeesPage />} />
                   <Route path="categories" element={<CategoriesPage />} />
                   <Route path="products" element={<StaffProducts api={ownerAPI} prefix="/owner/catalogue" portal="/owner" />} />

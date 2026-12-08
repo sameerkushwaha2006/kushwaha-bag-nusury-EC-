@@ -1,0 +1,15 @@
+.work-page { display: grid; gap: 20px; max-width: 960px; }
+.work-heading, .work-task header, .work-actions { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.work-list { display: grid; gap: 12px; }
+.work-task { display: grid; gap: 12px; padding: clamp(14px, 3vw, 24px); background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow-wrap: anywhere; }
+.work-task h2 { font-size: 1.18rem; }
+.work-status { color: var(--gold-light); }
+.work-meta { color: var(--text-muted); }
+.work-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 12px; }
+.work-form label { display: grid; gap: 5px; min-width: 0; }
+.work-wide { grid-column: 1 / -1; }
+.work-photo { display: block; max-width: min(100%, 320px); height: auto; border-radius: 8px; }
+@media (max-width: 560px) {
+  .work-form { grid-template-columns: minmax(0, 1fr); }
+  .work-form .btn, .work-task > .btn { min-height: 44px; }
+}

@@ -43,7 +43,12 @@ app.post(authPaths, authLimiter, (req, res, next) => {
 
 const { ownerRoutes, activationRoutes, ownerProtect } = require('./routes/owner');
 const { productRoutes, catalogueRoutes } = require('./routes/products');
-const { managerProtect, managerPermission } = require('./middleware/auth');
+const { managerProtect, managerPermission, staffProtect } = require('./middleware/auth');
+const { supervisorTasks, personalTasks } = require('./routes/workTasks');
+app.use('/api/owner/tasks', ownerProtect, supervisorTasks);
+app.use('/api/manager/tasks', managerProtect, managerPermission('tasks'), supervisorTasks);
+app.use('/api/staff/tasks', staffProtect, personalTasks);
+app.get('/api/owner/overview', ownerProtect, require('./controllers/analyticsController').getDashboard);
 app.use('/api/owner/catalogue', ownerProtect, catalogueRoutes);
 app.use('/api/manager/catalogue', managerProtect, managerPermission('catalogue'), catalogueRoutes);
 app.use('/api/owner', ownerRoutes);

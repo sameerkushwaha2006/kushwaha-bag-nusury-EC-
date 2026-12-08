@@ -4,11 +4,13 @@ import { ownerAPI } from '../../services/api';
 import EmployeeLayout from '../../components/employee/EmployeeLayout';
 
 const navigation = [
+  { to: '/owner/overview', icon: '📊', label: 'Overview' },
+  { to: '/owner/tasks', icon: '✓', label: 'Assignments' },
   { to: '/owner/employees', icon: '👥', label: 'Employees' },
   { to: '/owner/products', icon: '🪴', label: 'Products' },
   { to: '/owner/categories', icon: '🌿', label: 'Categories' },
 ];
-const managerPermissions = { reports: 'Reports', orders: 'Orders', customers: 'Customers', inventory: 'Inventory', notifications: 'Notifications', catalogue: 'Catalogue', pricing: 'Pricing' };
+const managerPermissions = { reports: 'Reports', orders: 'Orders', customers: 'Customers', inventory: 'Inventory', notifications: 'Notifications', catalogue: 'Catalogue', pricing: 'Pricing', tasks: 'Assignments' };
 const staffPermissions = { manageProducts: 'Products', manageOrders: 'Orders', manageStock: 'Stock', manageCoupons: 'Coupons' };
 
 export function OwnerLoginPage() {
@@ -24,7 +26,7 @@ export function OwnerLoginPage() {
     try {
       const { data } = await ownerAPI.post('/owner/login', fields);
       sessionStorage.setItem('ownerToken', data.token);
-      navigate('/owner/employees', { replace: true });
+      navigate('/owner/overview', { replace: true });
     } catch (err) {
       setError(err.response?.data?.message || 'Owner sign-in is unavailable.');
     } finally { setBusy(false); }

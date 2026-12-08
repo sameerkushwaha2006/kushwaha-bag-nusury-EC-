@@ -17,7 +17,7 @@ export function StaffLoginPage() {
 
   const submit = async e => {
     e.preventDefault(); setError(''); setLoading(true);
-    try { await login(form.email, form.password); navigate('/staff/dashboard'); }
+    try { await login(form.email, form.password); navigate('/staff/tasks'); }
     catch (err) { setError(err.response?.data?.message || 'Email ya password galat hai'); }
     finally { setLoading(false); }
   };
@@ -84,6 +84,7 @@ export function StaffLoginPage() {
 // NAV CONFIG
 // ─────────────────────────────────────
 const NAV_ITEMS = (perms) => [
+  { to: '/staff/tasks', icon: '✓', label: 'My work' },
   { to: '/staff/dashboard', icon: '📊', label: 'Dashboard' },
   ...(perms?.manageProducts ? [{ to: '/staff/products', icon: '🪴', label: 'Products' }] : []),
   ...(perms?.manageOrders   ? [{ to: '/staff/orders',   icon: '📦', label: 'Orders'   }] : []),
