@@ -1,6 +1,7 @@
+import EmployeeLayout from '../../components/employee/EmployeeLayout';
 import { useState } from 'react';
 import { staffAPI } from '../../services/api';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useStaffAuth } from '../../context/AuthContexts';
 
 // ─────────────────────────────────────
@@ -95,148 +96,7 @@ const NAV_ITEMS = (perms) => [
 // ─────────────────────────────────────
 export function StaffLayout() {
   const { staff, logout } = useStaffAuth();
-  const navigate = useNavigate();
-  // Hum is state ko desktop mein collapse aur mobile mein drawer toggle ke liye use karenge
-  const [collapsed, setCollapsed] = useState(false);
-  const doLogout = () => { logout(); navigate('/staff/login'); };
-  const navs = NAV_ITEMS(staff?.permissions);
-
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', background: 'var(--bg)' }}>
-      <style>{`
-        .staff-sidebar {
-          background: linear-gradient(180deg, #0d1f0f 0%, #0a1a0c 100%);
-          border-right: 1px solid rgba(201,168,76,0.15);
-          display: flex; flex-direction: column; position: fixed;
-          top: 0; left: 0; height: 100vh; z-index: 100;
-          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-          overflow: hidden;
-        }
-        .staff-main { flex: 1; transition: margin-left 0.3s ease; min-width: 0; }
-        .staff-mob-header { display: none; }
-        .staff-overlay { display: none; }
-
-        /* --- DESKTOP --- */
-        @media (min-width: 769px) {
-          .staff-sidebar { width: ${collapsed ? '64px' : '220px'}; }
-          .staff-main { margin-left: ${collapsed ? '64px' : '220px'}; padding: 28px; }
-          .staff-nav-text { opacity: ${collapsed ? 0 : 1}; display: ${collapsed ? 'none' : 'block'}; }
-          .staff-nav-link { padding: ${collapsed ? '12px 0' : '12px 20px'}; justify-content: ${collapsed ? 'center' : 'flex-start'}; }
-          .hide-on-desktop { display: none !important; }
-        }
-
-        /* --- MOBILE --- */
-        @media (max-width: 768px) {
-          .staff-sidebar {
-            width: 280px;
-            transform: translateX(${collapsed ? '0' : '-100%'});
-            box-shadow: ${collapsed ? '4px 0 24px rgba(0,0,0,0.6)' : 'none'};
-          }
-          .staff-main { margin-left: 0; padding: 16px; margin-top: 60px; }
-          .staff-mob-header {
-            display: flex; align-items: center; justify-content: space-between;
-            position: fixed; top: 0; left: 0; right: 0; height: 60px;
-            background: linear-gradient(180deg, #0d1f0f 0%, #0a1a0c 100%);
-            border-bottom: 1px solid rgba(201,168,76,0.15);
-            padding: 0 16px; z-index: 90;
-          }
-          .staff-overlay {
-            display: block; position: fixed; inset: 0; background: rgba(0,0,0,0.6);
-            backdrop-filter: blur(2px); z-index: 95;
-            opacity: ${collapsed ? 1 : 0}; pointer-events: ${collapsed ? 'auto' : 'none'};
-            transition: opacity 0.3s ease;
-          }
-          .hide-on-mobile { display: none !important; }
-          .staff-nav-text { display: block; opacity: 1; }
-          .staff-nav-link { padding: 14px 20px; justify-content: flex-start; }
-        }
-      `}</style>
-
-      {/* Mobile Top Header */}
-      <div className="staff-mob-header">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <button onClick={() => setCollapsed(!collapsed)} style={{ background: 'transparent', border: 'none', color: 'var(--gold)', fontSize: 24, padding: '4px', cursor: 'pointer' }}>
-            ☰
-          </button>
-          <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 18, fontWeight: 700, color: 'var(--text)' }}>🌿 Kushwaha Baag</div>
-        </div>
-        <div style={{ width: 32, height: 32, borderRadius: '50%', background: 'linear-gradient(135deg,#4caf50,#2d6a35)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, color: '#fff', fontSize: 13 }}>
-          {staff?.name?.charAt(0).toUpperCase()}
-        </div>
-      </div>
-
-      {/* Mobile Blur Overlay */}
-      <div className="staff-overlay" onClick={() => setCollapsed(false)} />
-
-      {/* Sidebar */}
-      <aside className="staff-sidebar">
-        {/* Logo Section */}
-        <div style={{ padding: '20px', borderBottom: '1px solid rgba(201,168,76,0.1)', flexShrink: 0, position: 'relative' }}>
-          <button className="hide-on-desktop" onClick={() => setCollapsed(false)} style={{ position: 'absolute', top: 16, right: 16, background: 'transparent', border: 'none', color: 'var(--text-muted)', fontSize: 20, cursor: 'pointer' }}>✕</button>
-          
-          <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <div className={collapsed ? 'hide-on-mobile' : ''} style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 17, fontWeight: 700, color: 'var(--text)', marginBottom: 2 }}>🌿 Kushwaha Baag</div>
-            <div className={collapsed ? 'hide-on-mobile' : ''} style={{ fontSize: 10, color: 'var(--gold)', letterSpacing: 2, textTransform: 'uppercase' }}>Staff Portal</div>
-            
-            <div style={{ marginTop: 10, display: 'flex', alignItems: 'center', gap: 10, justifyContent: collapsed ? 'center' : 'flex-start' }}>
-              <div style={{ width: 32, height: 32, borderRadius: '50%', background: 'linear-gradient(135deg,#4caf50,#2d6a35)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, color: '#fff', fontSize: 13, flexShrink: 0 }}>
-                {staff?.name?.charAt(0).toUpperCase()}
-              </div>
-              <div className="staff-nav-text" style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{staff?.name}</div>
-                <div style={{ fontSize: 10, color: '#4caf50' }}>Staff</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Nav Links */}
-        <nav style={{ flex: 1, padding: '16px 0', overflowY: 'auto' }}>
-          {navs.map(n => (
-            <NavLink key={n.to} to={n.to} title={n.label} 
-              onClick={() => { if(window.innerWidth <= 768) setCollapsed(false); }} 
-              style={({ isActive }) => ({
-                display: 'flex', alignItems: 'center', gap: 12,
-                color: isActive ? 'var(--gold)' : 'rgba(240,237,230,0.6)',
-                background: isActive ? 'rgba(201,168,76,0.1)' : 'transparent',
-                textDecoration: 'none', fontSize: 13, fontWeight: isActive ? 700 : 400,
-                borderLeft: `3px solid ${isActive ? 'var(--gold)' : 'transparent'}`,
-                transition: 'all .2s', whiteSpace: 'nowrap',
-              })}
-              className="staff-nav-link"
-            >
-              <span style={{ fontSize: 18, flexShrink: 0 }}>{n.icon}</span>
-              <span className="staff-nav-text">{n.label}</span>
-            </NavLink>
-          ))}
-        </nav>
-
-        {/* Footer Actions */}
-        <div style={{ padding: '12px', borderTop: '1px solid rgba(201,168,76,0.1)', flexShrink: 0 }}>
-          <button className="hide-on-mobile" onClick={() => setCollapsed(!collapsed)} style={{
-            width: '100%', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(201,168,76,0.15)',
-            borderRadius: 8, padding: '10px 8px', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 13, marginBottom: 8, transition: 'all .2s'
-          }} title="Toggle sidebar">
-            {collapsed ? '→' : '← Collapse'}
-          </button>
-          
-          <button onClick={doLogout} style={{
-            width: '100%', background: 'rgba(229,57,53,0.08)', border: '1px solid rgba(229,57,53,0.2)',
-            borderRadius: 8, padding: '10px 8px', color: '#ef9a9a', cursor: 'pointer', fontSize: 13, transition: 'all .2s',
-            display: 'flex', justifyContent: 'center', gap: 8
-          }}>
-            <span>🚪</span>
-            <span className="staff-nav-text">Logout</span>
-          </button>
-        </div>
-      </aside>
-
-      {/* Main Area */}
-      <main className="staff-main">
-        <Outlet />
-      </main>
-    </div>
-  );
+  return <EmployeeLayout title="Staff workspace" account={staff} links={NAV_ITEMS(staff?.permissions)} logout={logout} loginPath="/staff/login" />;
 }
 
 // ─────────────────────────────────────

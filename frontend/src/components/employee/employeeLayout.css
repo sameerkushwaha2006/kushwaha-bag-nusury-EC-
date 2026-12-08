@@ -1,0 +1,51 @@
+.employee-shell {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  align-items: start;
+  min-height: 100vh;
+}
+.employee-shell.employee-compact { grid-template-columns: 68px minmax(0, 1fr); }
+.employee-sidebar {
+  position: sticky;
+  top: 0;
+  max-height: 100dvh;
+  min-height: min(100vh, 100dvh);
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  color: #f8f5ec;
+  background: #163d2b;
+  border-right: 1px solid #748c69;
+}
+.employee-identity { display: grid; gap: 6px; padding: 20px; overflow-wrap: anywhere; }
+.employee-identity span { color: #d4e0cf; }
+.employee-sidebar nav { display: grid; gap: 4px; padding: 8px; }
+.employee-sidebar nav a, .employee-actions button, .employee-mobile-header button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font: inherit;
+  color: inherit;
+}
+.employee-sidebar nav a[aria-current="page"] { color: #202820; background: #f8f5ec; font-weight: 700; }
+.employee-actions { display: grid; gap: 8px; margin-top: auto; padding: 12px; }
+.employee-actions button, .employee-mobile-header button { background: transparent; border: 1px solid #a3b49d; cursor: pointer; }
+.employee-sidebar :focus-visible, .employee-mobile-header :focus-visible { outline: 2px solid #c3a16b; outline-offset: 2px; }
+.employee-content { min-width: 0; padding: clamp(14px, 3vw, 28px); }
+.employee-mobile-header { display: none; }
+.employee-skip { position: absolute; top: 8px; left: 8px; z-index: 120; padding: 10px; background: #f8f5ec; color: #202820; transform: translateY(-150%); }
+.employee-skip:focus { transform: none; }
+@media (min-width: 769px) {
+  .employee-compact .employee-identity, .employee-compact nav a span + span, .employee-compact .employee-actions button span + span { display: none; }
+  .employee-compact nav a, .employee-compact .employee-actions button { justify-content: center; }
+}
+@media (max-width: 768px) {
+  .employee-shell, .employee-shell.employee-compact { display: block; }
+  .employee-mobile-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 16px; background: #163d2b; color: #f8f5ec; }
+  .employee-sidebar { display: none; position: static; min-height: auto; max-height: none; }
+  .employee-sidebar.employee-open { display: flex; }
+  .employee-actions .employee-collapse { display: none; }
+}

@@ -7,7 +7,7 @@ Branch `development/nursery-platform` starts at f48557660f76851f6edfafe0744e75d0
 | 0 | VERIFIED | Read-only baseline within the recorded limits. |
 | 1 | IMPLEMENTED | AGENTS.md and project documentation established. See BUSINESS_REQUIREMENTS, ROADMAP, DECISIONS, PHASE_0_AUDIT_REPORT and KNOWN_ISSUES. |
 | 2 | VERIFIED | Local application hardening and checkout verification. Provider and rollout requirements remain tracked separately. |
-| 3 | IN PROGRESS | Storefront entry, catalogue and checkout accessibility implemented. Remaining store and dashboard design work below. |
+| 3 | VERIFIED | Core storefront and existing employee screens verified locally. Owner and assigned-work screens follow later modules. |
 | 4 | NOT STARTED | Four-role identity, Owner, employee activation and Google OIDC |
 | 5 | NOT STARTED | Dynamic catalogue, variants, SKU, imports |
 | 6 | NOT STARTED | Role-specific operations and assigned tasks |
@@ -70,3 +70,9 @@ Next: apply the storefront design to cart and customer account views, verify key
 ### Cart and account accessibility checkpoint
 
 Cart quantity and removal actions now have item-specific accessible names. Profile fields have associated labels and password autocomplete hints. Profile updates announce status. Chromium verified keyboard movement from the home search input to its submit control and verified mobile account field labels after signing in. Build and whitespace checks passed. Next unit is small-screen employee navigation and layout, followed by the Phase 3 regression sweep and Phase 4 role and account provisioning.
+
+### Employee mobile checkpoint
+
+Manager and Staff now share a responsive layout with separate desktop collapse and mobile menu state. The mobile menu closes on navigation or Escape, returns focus appropriately and keeps closed links out of the tab order. Desktop compact controls retain accessible names.
+
+Production build and six Chromium checks passed at 320px, 390px and 1280px using employee API fixtures. Phase 3 core UI is verified locally. Owner-specific and assigned-work screens follow the role and task modules. Phase 4 starts with Owner provisioning and employee invitations.
