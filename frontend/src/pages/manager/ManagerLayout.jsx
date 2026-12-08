@@ -95,6 +95,7 @@ const NAV = [
   { to: '/manager/staff', icon: '👷', label: 'Staff' },
   { to: '/manager/orders', icon: '📦', label: 'Orders', permissions: ['orders'] },
   { to: '/manager/customers', icon: '👥', label: 'Customers', permissions: ['customers'] },
+  { to: '/manager/demand', icon: '📈', label: 'Demand and restocking', permissions: ['reports'], explicit: true },
   { to: '/manager/analytics', icon: '📈', label: 'Analytics', permissions: ['reports', 'orders'] },
   { to: '/manager/inventory', icon: '📋', label: 'Inventory ledger', permissions: ['inventory'] },
   { to: '/manager/stock', icon: '📉', label: 'Stock', permissions: ['inventory'] },

@@ -82,6 +82,9 @@ app.use('/api/manager/support', managerProtect, requireBookingPermission('suppor
 const { plantCustomer, plantOwner } = require('./routes/plantIntelligence');
 app.use('/api/customer/plant-guide', customerProtect, plantCustomer);
 app.use('/api/owner/plant-guide', ownerProtect, plantOwner);
+const demandForecast = require('./routes/demandForecast');
+app.use('/api/owner/demand', ownerProtect, demandForecast);
+app.use('/api/manager/demand', managerProtect, requireBookingPermission('reports'), demandForecast);
 const operations = require('./controllers/orderController');
 app.get('/api/owner/orders', ownerProtect, operations.getAllOrders);
 app.put('/api/owner/orders/:id/status', ownerProtect, operations.updateOrderStatus);

@@ -232,3 +232,11 @@ The Plant Guide compares a customer photo against the nursery's Owner-verified r
 Recommendations filter the same reference library for suitable conditions and in-stock public products. Publishing requires real nursery reference photos. Model accuracy against a representative set of plant photos remains unmeasured, and this implementation is limited to the nursery reference set. No external model or paid service is used. The reference collection is additive.
 
 All 19 serial MongoDB tests and the frontend build passed. The plant guide test covers upload validation, Owner-only reference management, ambiguous matches, preliminary guidance, withholding internal costs, matching growing conditions, archived references and changed identities. Next: Phase 17 demand forecasting and business analytics.
+
+## Phase 17 demand forecasting and analytics
+
+Owner and reports-enabled Manager views compare online delivery and counter sales by complete India calendar week. Sandbox orders, cancelled orders and refunded transactions are excluded from demand. Current saleable inventory uses the same expiry rules as checkout. The dashboard compares two simple recent-sales baselines on the last four complete weeks and estimates restock quantities for the selected lead time.
+
+Restock quantities are withheld when there are fewer than 12 comparable weeks, fewer than six weeks with sales, no recent sales, or backtest error above 50 percent. The estimate uses recorded sales and does not infer unmet demand during stockouts. Annual seasonality is unverified. One additive delivery-date index supports the report. No backfill or live forecast claim.
+
+Both targeted forecast tests passed against the isolated replica set, including access controls, sales exclusions, IST week boundaries and batch stock. The frontend production build passed with a 500 kB entry-chunk warning. Next: Phase 18 end-to-end regression and hardening.

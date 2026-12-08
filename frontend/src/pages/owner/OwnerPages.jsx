@@ -13,6 +13,7 @@ const navigation = [
   { to: '/owner/garden-projects', icon: '♧', label: 'Garden projects' },
   { to: '/owner/plant-guide', icon: '♧', label: 'Plant references' },
   { to: '/owner/support', icon: '☏', label: 'Support' },
+  { to: '/owner/demand', icon: '📈', label: 'Demand and restocking' },
   { to: '/owner/accounting', icon: '₹', label: 'Accounting' },
   { to: '/owner/payments', icon: '₹', label: 'Sandbox payments' },
   { to: '/owner/bookings', icon: '♧', label: 'Mali bookings' },

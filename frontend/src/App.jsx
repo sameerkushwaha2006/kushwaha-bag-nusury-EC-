@@ -48,6 +48,7 @@ const Accounting = lazy(() => import('./components/employee/Accounting'));
 const Support = lazy(() => import('./components/employee/Support'));
 const CustomerPlantGuide = lazy(() => import('./components/employee/PlantGuide').then(module => ({ default: module.CustomerPlantGuide })));
 const OwnerPlantGuide = lazy(() => import('./components/employee/PlantGuide').then(module => ({ default: module.OwnerPlantGuide })));
+const DemandForecast = lazy(() => import('./components/employee/DemandForecast'));
 const StockLedger = lazy(() => import('./components/employee/StockLedger'));
 const PointOfSale = lazy(() => import('./components/employee/PointOfSale'));
 
@@ -143,6 +144,7 @@ export default function App() {
                   <Route path="garden-projects" element={<GardenProjects api={managerAPI} prefix="/manager/garden-projects" />} />
                   <Route path="accounting" element={<Accounting api={managerAPI} prefix="/manager/accounting" />} />
                   <Route path="support" element={<Support api={managerAPI} prefix="/manager/support" />} />
+                  <Route path="demand" element={<DemandForecast api={managerAPI} prefix="/manager/demand" />} />
                   <Route path="bookings" element={<SupervisorMaliBookings api={managerAPI} prefix="/manager/bookings" />} />
                   <Route path="tasks" element={<SupervisorTasks api={managerAPI} prefix="/manager/tasks" />} />
                   <Route path="staff" element={<ManagerStaff />} />
@@ -173,6 +175,7 @@ export default function App() {
                   <Route path="payments" element={<SandboxReconciliation />} />
                   <Route path="accounting" element={<Accounting api={ownerAPI} prefix="/owner/accounting" owner />} />
                   <Route path="support" element={<Support api={ownerAPI} prefix="/owner/support" owner />} />
+                  <Route path="demand" element={<DemandForecast api={ownerAPI} prefix="/owner/demand" />} />
                   <Route path="bookings" element={<SupervisorMaliBookings api={ownerAPI} prefix="/owner/bookings" owner />} />
                   <Route path="tasks" element={<SupervisorTasks api={ownerAPI} prefix="/owner/tasks" />} />
                   <Route path="employees" element={<OwnerEmployeesPage />} />

@@ -71,6 +71,7 @@ orderSchema.set('toJSON', { transform(_doc, result) {
 } });
 
 orderSchema.index({ customer: 1, couponId: 1 });
+orderSchema.index({ orderStatus: 1, deliveredAt: 1 });
 orderSchema.index({ collectedAt: 1 });
 orderSchema.index({ refundedAt: 1 });
 orderSchema.index({ customer: 1, checkoutKey: 1 }, { unique: true, partialFilterExpression: { checkoutKey: { $type: 'string' } } });
