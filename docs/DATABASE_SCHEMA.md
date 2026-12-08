@@ -268,3 +268,5 @@ Run `node scripts/checkCustomerEmails.js` from backend against an approved stagi
 ### Phase 5 category taxonomy
 
 `Category` stores an immutable unique slug, a display name, an optional immutable top-level parent slug, an active flag, and sort position. Existing plant-category slugs remain valid through virtual defaults. Editing a legacy category creates an override. Products and historical orders retain their current string category values, so catalogue deployment requires no category backfill. Each tree has at most two levels. Disabling a category removes it and its children from navigation and prevents new assignments. Existing listings and historical orders remain accessible. Product archiving controls item availability.
+
+Products support optional botanical names, normalized SKU and private purchase cost. The SKU unique partial index includes populated strings and leaves existing products without SKU valid. Purchase cost is omitted by default and exposed only in pricing-authorized administration.

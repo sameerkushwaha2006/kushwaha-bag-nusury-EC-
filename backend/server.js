@@ -41,7 +41,11 @@ app.post(authPaths, authLimiter, (req, res, next) => {
   next();
 }, require('./middleware/challengeLimits').challengeLimits);
 
-const { ownerRoutes, activationRoutes } = require('./routes/owner');
+const { ownerRoutes, activationRoutes, ownerProtect } = require('./routes/owner');
+const { productRoutes, catalogueRoutes } = require('./routes/products');
+const { managerProtect, managerPermission } = require('./middleware/auth');
+app.use('/api/owner/catalogue', ownerProtect, catalogueRoutes);
+app.use('/api/manager/catalogue', managerProtect, managerPermission('catalogue'), catalogueRoutes);
 app.use('/api/owner', ownerRoutes);
 app.use('/api/employees', activationRoutes);
 
@@ -50,7 +54,7 @@ app.use('/api/customer/auth', require('./routes/customerAuth'));
 app.use('/api/manager', require('./routes/manager'));
 app.use('/api/staff/auth', require('./routes/staffAuth'));
 app.use('/api/categories', require('./routes/categories').categoryRoutes);
-app.use('/api/products', require('./routes/products'));
+app.use('/api/products', productRoutes);
 app.use('/api/orders', require('./routes/orders'));
 app.use('/api/reviews', reviewRouter);
 app.use('/api/coupons', couponRouter);

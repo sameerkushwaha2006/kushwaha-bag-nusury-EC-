@@ -59,19 +59,28 @@ exports.getCategories = async (req, res) => {
   } catch (err) { res.status(err.status || 400).json({ success: false, message: err.status ? err.message : 'Product request failed' }); }
 };
 
+function canReadCost(req) {
+  return Boolean(req.owner || (req.manager && (!req.manager.permissions || req.manager.permissions.pricing === true)));
+}
+
 // STAFF: Get all products (including inactive)
 exports.staffGetProducts = async (req, res) => {
   try {
     const { search, category, stockAlert, page = 1, limit = 20 } = req.query;
     let query = { archivedAt: null };
     if (category) query.category = category;
-    if (search) query.$or = [{ name: new RegExp(search, 'i') }, { nameHindi: new RegExp(search, 'i') }];
+    if (typeof search === 'string' && search.trim()) {
+      const term = search.trim().slice(0, 120);
+      const pattern = new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+      query.$or = [{ name: pattern }, { nameHindi: pattern }, { botanicalName: pattern }, { sku: term.toUpperCase() }];
+    }
     if (stockAlert === 'low') query.$expr = { $and: [{ $gt: ['$stock', 0] }, { $lte: ['$stock', '$stockThreshold'] }] };
     if (stockAlert === 'out') query.stock = 0;
 
     const total = await Product.countDocuments(query);
-    const products = await Product.find(query).sort({ createdAt: -1 })
-      .skip((page - 1) * limit).limit(Number(limit));
+    const listing = Product.find(query).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(Number(limit));
+    if (canReadCost(req)) listing.select('+purchaseCost');
+    const products = await listing;
 
     res.json({ success: true, products, total, pages: Math.ceil(total / limit) });
   } catch (err) { res.status(err.status || 400).json({ success: false, message: err.status ? err.message : 'Product request failed' }); }
@@ -79,7 +88,9 @@ exports.staffGetProducts = async (req, res) => {
 
 exports.staffGetProduct = async (req, res, next) => {
   try {
-    const product = await Product.findOne({ _id: req.params.id, archivedAt: null });
+    const query = Product.findOne({ _id: req.params.id, archivedAt: null });
+    if (canReadCost(req)) query.select('+purchaseCost');
+    const product = await query;
     if (!product) return res.status(404).json({ success: false, message: 'Product unavailable' });
     res.json({ success: true, product });
   } catch (err) { next(err); }
@@ -87,19 +98,30 @@ exports.staffGetProduct = async (req, res, next) => {
 
 const { isRupeeAmount } = require('../utils/money');
 
-const editableFields = new Set(['name', 'nameHindi', 'category', 'description', 'price', 'discountPrice',
+const editableFields = new Set(['name', 'nameHindi', 'botanicalName', 'sku', 'purchaseCost', 'category', 'description', 'price', 'discountPrice',
   'stock', 'stockThreshold', 'tags', 'badge', 'isFeatured', 'isActive', 'careTips', 'specifications']);
 
 function productFields(req) {
   for (const key of Object.keys(req.body)) {
     if (!editableFields.has(key)) throw Object.assign(new Error('Unknown product field'), { status: 400 });
-    if (['stock', 'stockThreshold'].includes(key) && !req.staff.permissions.manageStock)
+    if (key === 'purchaseCost' && !canReadCost(req))
+      throw Object.assign(new Error('Cost access requires pricing permission'), { status: 403 });
+    if (req.manager?.permissions && ['price', 'discountPrice'].includes(key) && !req.manager.permissions.pricing)
+      throw Object.assign(new Error('Pricing permission required'), { status: 403 });
+    if (['stock', 'stockThreshold'].includes(key) && (req.staff ? !req.staff.permissions.manageStock
+      : req.manager?.permissions && !req.manager.permissions.inventory))
       throw Object.assign(new Error('Stock permission required'), { status: 403 });
   }
   const result = { ...req.body };
-  for (const field of ['price', 'discountPrice']) {
+  if (result.sku !== undefined) {
+    if (typeof result.sku !== 'string' || (result.sku.trim() && !/^[A-Z0-9][A-Z0-9_.-]{0,63}$/i.test(result.sku.trim())))
+      throw Object.assign(new Error('Invalid SKU'), { status: 400 });
+    result.sku = result.sku.trim().toUpperCase() || null;
+  }
+  for (const field of ['price', 'discountPrice', 'purchaseCost']) {
     if (result[field] === undefined) continue;
     const raw = result[field];
+    if (field === 'purchaseCost' && (raw === '' || raw === null)) { result[field] = null; continue; }
     const value = field === 'discountPrice' && raw === '' ? 0
       : typeof raw === 'string' && /^\d+(\.\d{1,2})?$/.test(raw) ? Number(raw) : raw;
     if (!isRupeeAmount(value)) throw Object.assign(new Error('Invalid product price'), { status: 400 });
@@ -127,7 +149,10 @@ exports.createProduct = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Discount price exceeds regular price' });
     const product = await Product.create(productData);
     res.status(201).json({ success: true, product });
-  } catch (err) { res.status(err.status || 400).json({ success: false, message: err.status ? err.message : 'Product request failed' }); }
+  } catch (err) {
+    if (err.code === 11000) return res.status(409).json({ success: false, message: 'SKU already in use' });
+    res.status(err.status || 400).json({ success: false, message: err.status ? err.message : 'Product request failed' });
+  }
 };
 
 // STAFF: Update product
@@ -158,7 +183,10 @@ exports.updateProduct = async (req, res) => {
     if (!product) return res.status(409).json({ success: false, message: 'Product changed. Reload and try again.' });
     checkStockAlerts();
     res.json({ success: true, product });
-  } catch (err) { res.status(err.status || 400).json({ success: false, message: err.status ? err.message : 'Product request failed' }); }
+  } catch (err) {
+    if (err.code === 11000) return res.status(409).json({ success: false, message: 'SKU already in use' });
+    res.status(err.status || 400).json({ success: false, message: err.status ? err.message : 'Product request failed' });
+  }
 };
 
 // STAFF: Delete product

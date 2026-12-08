@@ -1,4 +1,4 @@
-import { managerAPI } from './services/api';
+import { managerAPI, ownerAPI } from './services/api';
 import CategoriesPage from './pages/owner/CategoriesPage';
 import { OwnerLoginPage, OwnerLayout, OwnerEmployeesPage, EmployeeActivationPage } from './pages/owner/OwnerPages';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
@@ -51,6 +51,13 @@ function CustomerLayout({ children }) {
   return <><Navbar />{children}<Footer /></>;
 }
 
+function ManagerProductEditor() {
+  const { manager } = useManagerAuth();
+  return <AddEditProductPage api={managerAPI} prefix="/manager/catalogue" portal="/manager"
+    allowPricing={!manager?.permissions || manager.permissions.pricing === true}
+    allowStock={!manager?.permissions || manager.permissions.inventory === true} />;
+}
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -98,6 +105,9 @@ export default function App() {
                   <Route path="stock" element={<ManagerStock />} />
                   <Route path="notifications" element={<ManagerNotifications />} />
                   <Route path="categories" element={<CategoriesPage api={managerAPI} prefix="/manager/categories" />} />
+                  <Route path="products" element={<StaffProducts api={managerAPI} prefix="/manager/catalogue" portal="/manager" />} />
+                  <Route path="add-product" element={<ManagerProductEditor />} />
+                  <Route path="edit-product/:id" element={<ManagerProductEditor />} />
                   <Route index element={<Navigate to="dashboard" />} />
                 </Route>
 
@@ -106,6 +116,9 @@ export default function App() {
                   <Route index element={<Navigate to="employees" replace />} />
                   <Route path="employees" element={<OwnerEmployeesPage />} />
                   <Route path="categories" element={<CategoriesPage />} />
+                  <Route path="products" element={<StaffProducts api={ownerAPI} prefix="/owner/catalogue" portal="/owner" />} />
+                  <Route path="add-product" element={<AddEditProductPage api={ownerAPI} prefix="/owner/catalogue" portal="/owner" allowStock />} />
+                  <Route path="edit-product/:id" element={<AddEditProductPage api={ownerAPI} prefix="/owner/catalogue" portal="/owner" allowStock />} />
                 </Route>
                 <Route path="/employees/activate" element={<EmployeeActivationPage />} />
 

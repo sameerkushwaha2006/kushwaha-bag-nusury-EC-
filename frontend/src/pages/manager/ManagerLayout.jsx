@@ -89,6 +89,7 @@ const NAV = [
   { to: '/manager/customers', icon: '👥', label: 'Customers', permissions: ['customers'] },
   { to: '/manager/analytics', icon: '📈', label: 'Analytics', permissions: ['reports', 'orders'] },
   { to: '/manager/stock', icon: '📉', label: 'Stock', permissions: ['inventory'] },
+  { to: '/manager/products', icon: '🪴', label: 'Products', permissions: ['catalogue'] },
   { to: '/manager/categories', icon: '🌿', label: 'Categories', permissions: ['catalogue'] },
   { to: '/manager/notifications', icon: '🔔', label: 'Notifications', permissions: ['notifications'] },
 ];
@@ -101,7 +102,8 @@ export function ManagerLayout() {
   const { pathname } = useLocation();
   const links = NAV.filter(link => !manager?.permissions || !link.permissions ||
     link.permissions.every(permission => manager.permissions[permission] === true));
-  const selected = NAV.find(link => link.to === pathname);
+  const accessPath = /^\/manager\/(add-product|edit-product)(\/|$)/.test(pathname) ? '/manager/products' : pathname;
+  const selected = NAV.find(link => accessPath === link.to || accessPath.startsWith(link.to + '/'));
   const restricted = selected && !links.includes(selected);
   return <EmployeeLayout title="Manager workspace" account={manager} links={links} logout={logout} loginPath="/manager/login">
     {restricted && <p role="status">This workspace section requires permission from the Owner.</p>}

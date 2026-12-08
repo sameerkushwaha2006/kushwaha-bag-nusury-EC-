@@ -3,9 +3,12 @@ const mongoose = require('mongoose');
 const productSchema = new mongoose.Schema({
   name: { type: String, required: true, trim: true },
   nameHindi: { type: String, trim: true, default: '' },
+  sku: { type: String, trim: true, uppercase: true, maxlength: 64 },
+  botanicalName: { type: String, trim: true, maxlength: 120 },
   category: { type: String, required: true, match: /^[a-z0-9]+(?:-[a-z0-9]+)*$/, maxlength: 64 },
   description: { type: String, default: '' },
   price: { type: Number, required: true, min: 0 },
+  purchaseCost: { type: Number, min: 0, select: false },
   discountPrice: { type: Number, min: 0, default: 0 },
   images: [{ type: String }],
 
@@ -39,6 +42,8 @@ const productSchema = new mongoose.Schema({
   lowStockNotified: { type: Boolean, default: false },
   outOfStockNotified: { type: Boolean, default: false }
 }, { timestamps: true });
+
+productSchema.index({ sku: 1 }, { unique: true, partialFilterExpression: { sku: { $type: 'string' } } });
 
 productSchema.index({ name: 'text', nameHindi: 'text', tags: 'text', description: 'text' });
 

@@ -96,3 +96,9 @@ Next: Phase 5 catalogue category hierarchy and product assignment, while keeping
 Owner and authorized Managers can create top-level categories and subcategories, rename, reorder and hide them. Public navigation, category filters and the existing product editor now use the same taxonomy. New product assignments require active categories, and legacy products and order snapshots retain their category keys. Disabling a category affects navigation and assignment. Archive individual products to stop sales. No example inventory was added.
 
 Build passed. The MongoDB suite passed 11/11 with category scope, hierarchy, parent filtering, visibility and legacy-override assertions. Next: owner/manager product editing, SKU and variants, confidential costs, stock units, draft and publish controls and bulk import. Later phases remain pending.
+
+### Phase 5 product administration checkpoint
+
+Owner and delegated Managers can browse and maintain products through the same catalogue editor. Manager catalogue, pricing and stock changes have separate backend permission checks. New products in the Owner and Manager editor start unpublished. SKU is normalized and uniquely indexed when present. Botanical name is editable, and purchase cost is selected only in pricing-authorized administration. Existing Staff routes retain their delegated permissions.
+
+MongoDB checks passed for Owner product creation, SKU uniqueness, Manager pricing and stock denial, and cost visibility. Full suite 11/11 and production build passed. Next: atomic bulk catalogue import, then variant SKU and stock-unit design before checkout integration.

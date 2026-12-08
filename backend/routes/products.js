@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const catalogue = express.Router();
 const c = require('../controllers/productController');
 const { staffProtect, checkPermission } = require('../middleware/auth');
 const { parseImages, uploadPhotos } = require('../config/cloudinary');
@@ -17,4 +18,10 @@ router.put('/:id', staffProtect, checkPermission('manageProducts'), parseImages,
 router.delete('/:id', staffProtect, checkPermission('manageProducts'), c.deleteProduct);
 router.patch('/:id/stock', staffProtect, checkPermission('manageStock'), c.updateStock);
 
-module.exports = router;
+catalogue.get('/', c.staffGetProducts);
+catalogue.get('/:id', c.staffGetProduct);
+catalogue.post('/', parseImages, uploadPhotos, c.createProduct);
+catalogue.put('/:id', parseImages, uploadPhotos, c.updateProduct);
+catalogue.delete('/:id', c.deleteProduct);
+
+module.exports = { productRoutes: router, catalogueRoutes: catalogue };

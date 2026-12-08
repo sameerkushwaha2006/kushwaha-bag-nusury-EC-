@@ -3,12 +3,12 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useStaffAuth } from '../../context/AuthContexts';
 import { customerAPI, staffAPI } from '../../services/api';
 
-const EMPTY = { name:'',nameHindi:'',category:'',description:'',price:'',discountPrice:'',stock:'',stockThreshold:'10',tags:'',badge:'',isFeatured:false,isActive:true,careTips:{sunlight:'',water:'',soil:'',fertilizer:''},specifications:{height:'',potSize:'',difficulty:'Easy'} };
+const EMPTY = { name:'',nameHindi:'',botanicalName:'',sku:'',purchaseCost:'',category:'',description:'',price:'',discountPrice:'',stock:'',stockThreshold:'10',tags:'',badge:'',isFeatured:false,isActive:true,careTips:{sunlight:'',water:'',soil:'',fertilizer:''},specifications:{height:'',potSize:'',difficulty:'Easy'} };
 
 // ─────────────────────────────────────
 // PRODUCTS LIST
 // ─────────────────────────────────────
-export function StaffProducts() {
+export function StaffProducts({ api = staffAPI, prefix = '/products', portal = '/staff' }) {
   const [products, setProducts] = useState([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
@@ -16,17 +16,17 @@ export function StaffProducts() {
 
   const load = () => {
     setLoading(true);
-    staffAPI.get(`/products/staff/all?search=${search}&limit=50`).then(r => setProducts(r.data.products || [])).finally(() => setLoading(false));
+    api.get(portal === '/staff' ? '/products/staff/all' : prefix, { params: { search, limit: 50 } }).then(r => setProducts(r.data.products || [])).finally(() => setLoading(false));
   };
   useEffect(load, []);
 
   const toggleActive = async (id, val) => {
-    await staffAPI.put(`/products/${id}`, { isActive: val }); load();
+    await api.put(`${prefix}/${id}`, { isActive: val }); load();
   };
 
   const del = async id => {
     if (!window.confirm('Delete karna chahte ho?')) return;
-    await staffAPI.delete(`/products/${id}`); load();
+    await api.delete(`${prefix}/${id}`); load();
   };
 
   return (
@@ -37,7 +37,7 @@ export function StaffProducts() {
           <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 32, fontWeight: 700, marginBottom: 4 }}>🪴 Products</h1>
           <p style={{ color: 'var(--text-muted)', fontSize: 13 }}>{products.length} plants</p>
         </div>
-        <Link to="/staff/add-product" className="btn btn-primary" style={{ padding: '10px 20px', borderRadius: 8, fontWeight: 600 }}>
+        <Link to={portal + '/add-product'} className="btn btn-primary" style={{ padding: '10px 20px', borderRadius: 8, fontWeight: 600 }}>
           ➕ Naya Poudha Add karo
         </Link>
       </div>
@@ -89,7 +89,7 @@ export function StaffProducts() {
                     </td>
                     <td>
                       <div style={{ display: 'flex', gap: 8 }}>
-                        <button className="btn" style={{ background: 'var(--surface2)', border: '1px solid var(--border)', color: 'var(--text)', padding: '6px 14px', borderRadius: 6, fontSize: 13, fontWeight: 600 }} onClick={() => navigate(`/staff/edit-product/${p._id}`)}>Edit</button>
+                        <button className="btn" style={{ background: 'var(--surface2)', border: '1px solid var(--border)', color: 'var(--text)', padding: '6px 14px', borderRadius: 6, fontSize: 13, fontWeight: 600 }} onClick={() => navigate(`${portal}/edit-product/${p._id}`)}>Edit</button>
                         <button className="btn" style={{ background: 'rgba(229,57,53,0.1)', border: '1px solid rgba(229,57,53,0.2)', color: 'var(--danger)', padding: '6px 14px', borderRadius: 6, fontSize: 13, fontWeight: 600 }} onClick={() => del(p._id)}>Del</button>
                       </div>
                     </td>
@@ -137,7 +137,7 @@ const SectionCard = ({ children, title }) => (
 // ─────────────────────────────────────
 // ADD / EDIT PRODUCT
 // ─────────────────────────────────────
-export function AddEditProductPage() {
+export function AddEditProductPage({ api = staffAPI, prefix = '/products', portal = '/staff', allowPricing = true, allowStock }) {
   const { id } = useParams();
   const [categories, setCategories] = useState([]);
   useEffect(() => {
@@ -146,9 +146,10 @@ export function AddEditProductPage() {
     return () => controller.abort();
   }, []);
   const isEdit = !!id;
-  const canSetStock = !!useStaffAuth().staff?.permissions?.manageStock;
+  const staff = useStaffAuth().staff;
+  const canSetStock = allowStock ?? !!staff?.permissions?.manageStock;
   const [original, setOriginal] = useState(null);
-  const [form, setForm] = useState(EMPTY);
+  const [form, setForm] = useState(() => ({ ...EMPTY, isActive: portal === '/staff' }));
   const [files, setFiles] = useState([]);
   const [existingImages, setExistingImages] = useState([]);
   const [error, setError] = useState('');
@@ -157,7 +158,7 @@ export function AddEditProductPage() {
 
   useEffect(() => {
     if (isEdit) {
-      staffAPI.get(`/products/staff/${id}`).then(r => {
+      api.get(portal === '/staff' ? `/products/staff/${id}` : `${prefix}/${id}`).then(r => {
         const p = r.data.product;
         setOriginal(p);
         if (p) {
@@ -166,7 +167,7 @@ export function AddEditProductPage() {
         }
       }).catch(() => setError('Product details could not be loaded'));
     }
-  }, [id]);
+  }, [id, api, portal, prefix]);
 
   const handle = e => {
     const { name, value, type, checked } = e.target;
@@ -179,7 +180,12 @@ export function AddEditProductPage() {
     e.preventDefault(); setError(''); setLoading(true);
     try {
       const fd = new FormData();
-      ['name','nameHindi','category','description','price','discountPrice','tags','badge','isFeatured','isActive'].forEach(k => fd.append(k, form[k]));
+      ['name','nameHindi','botanicalName','sku','category','description','tags','badge','isFeatured','isActive'].forEach(k => fd.append(k, form[k]));
+      if (allowPricing) {
+        fd.append('price', form.price);
+        fd.append('discountPrice', form.discountPrice);
+        if (portal !== '/staff') fd.append('purchaseCost', form.purchaseCost ?? '');
+      }
       if (canSetStock) {
         for (const key of ['stock', 'stockThreshold']) {
           if (!isEdit || Number(form[key]) !== original?.[key]) fd.append(key, form[key]);
@@ -188,9 +194,9 @@ export function AddEditProductPage() {
       fd.append('careTips', JSON.stringify(form.careTips));
       fd.append('specifications', JSON.stringify(form.specifications));
       files.forEach(f => fd.append('images', f));
-      if (isEdit) await staffAPI.put(`/products/${id}`, fd, { headers: { 'Content-Type': 'multipart/form-data' } });
-      else await staffAPI.post('/products', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
-      navigate('/staff/products');
+      if (isEdit) await api.put(`${prefix}/${id}`, fd, { headers: { 'Content-Type': 'multipart/form-data' } });
+      else await api.post(prefix, fd, { headers: { 'Content-Type': 'multipart/form-data' } });
+      navigate(portal + '/products');
     } catch (err) { setError(err.response?.data?.message || 'Error aaya'); setLoading(false); }
   };
 
@@ -201,7 +207,7 @@ export function AddEditProductPage() {
           {isEdit ? '✏️ Product Edit Karo' : '➕ Naya Poudha Add Karo'}
         </h1>
         <p style={{ color: 'var(--text-muted)', fontSize: 14, fontWeight: 500 }}>
-          <span onClick={() => navigate('/staff/products')} style={{ cursor: 'pointer', color: 'var(--gold)', transition: 'color 0.2s' }}>← Products</span>
+          <Link to={portal + '/products'} style={{ color: 'var(--gold)' }}>← Products</Link>
           <span style={{ margin: '0 8px', opacity: 0.5 }}>/</span>
           {isEdit ? 'Edit Plant Details' : 'Add New Plant Details'}
         </p>
@@ -222,6 +228,8 @@ export function AddEditProductPage() {
                 <label className="form-label">Naam (Hindi)</label>
                 <input className="custom-input" name="nameHindi" value={form.nameHindi} onChange={handle} placeholder="हिंदी में (e.g. तुलसी)" />
               </div>
+              <label className="form-group">Botanical name<input className="custom-input" name="botanicalName" maxLength={120} value={form.botanicalName} onChange={handle} /></label>
+              <label className="form-group">SKU<input className="custom-input" name="sku" maxLength={64} value={form.sku ?? ''} onChange={handle} /></label>
               <div className="form-group" style={{ marginBottom: 16 }}>
                 <label className="form-label">Category <span style={{color: 'var(--danger)'}}>*</span></label>
                 <select className="custom-input" name="category" value={form.category} onChange={handle} required>
@@ -238,6 +246,10 @@ export function AddEditProductPage() {
                 <label className="form-label">Tags</label>
                 <input className="custom-input" name="tags" value={form.tags} onChange={handle} placeholder="indoor, easy care, air purifying (comma se alag karein)" />
               </div>
+              {portal !== '/staff' && allowPricing && <label className="form-group">Purchase cost (₹)
+                <input className="custom-input" type="number" name="purchaseCost" min={0} step="0.01"
+                  value={form.purchaseCost ?? ''} onChange={handle} />
+              </label>}
               <div className="form-grid-2">
                 <div className="form-group">
                   <label className="form-label">Badge</label>
@@ -266,11 +278,11 @@ export function AddEditProductPage() {
               <div className="form-grid-2">
                 <div className="form-group">
                   <label className="form-label">Price (₹) <span style={{color: 'var(--danger)'}}>*</span></label>
-                  <input className="custom-input" name="price" type="number" value={form.price} onChange={handle} required placeholder="e.g. 199" />
+                  <input className="custom-input" name="price" disabled={!allowPricing} type="number" value={form.price} onChange={handle} required placeholder="e.g. 199" />
                 </div>
                 <div className="form-group">
                   <label className="form-label">Discount Price (₹)</label>
-                  <input className="custom-input" name="discountPrice" type="number" value={form.discountPrice} onChange={handle} placeholder="e.g. 149" />
+                  <input className="custom-input" name="discountPrice" disabled={!allowPricing} type="number" value={form.discountPrice} onChange={handle} placeholder="e.g. 149" />
                 </div>
               </div>
               <div className="form-grid-2">
@@ -336,10 +348,10 @@ export function AddEditProductPage() {
 
         {/* Submit */}
         <div className="bottom-actions">
-          <button type="submit" className="btn btn-primary" disabled={loading || (isEdit && original?._id !== id)} style={{ padding: '16px 32px', fontSize: 16, fontWeight: 700, borderRadius: 8, boxShadow: '0 4px 12px rgba(201,168,76,0.3)', border: 'none' }}>
+          <button type="submit" className="btn btn-primary" disabled={loading || (!isEdit && !allowPricing) || (isEdit && original?._id !== id)} style={{ padding: '16px 32px', fontSize: 16, fontWeight: 700, borderRadius: 8, boxShadow: '0 4px 12px rgba(201,168,76,0.3)', border: 'none' }}>
             {loading ? '⏳ Save ho raha hai...' : isEdit ? '✓ Update Details' : '➕ Add Plant'}
           </button>
-          <button type="button" className="btn" onClick={() => navigate('/staff/products')} style={{ padding: '16px 32px', fontSize: 16, fontWeight: 700, borderRadius: 8, background: 'var(--surface2)', color: 'var(--text)', border: '1px solid var(--border)' }}>
+          <button type="button" className="btn" onClick={() => navigate(portal + '/products')} style={{ padding: '16px 32px', fontSize: 16, fontWeight: 700, borderRadius: 8, background: 'var(--surface2)', color: 'var(--text)', border: '1px solid var(--border)' }}>
             Cancel
           </button>
         </div>
