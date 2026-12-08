@@ -21,6 +21,9 @@ const staffSchema = new mongoose.Schema({
     manageCoupons: { type: Boolean, default: false }
   },
 
+  plantDoctor: { type: Boolean, default: false },
+  plantDoctorChangedBy: { type: mongoose.Schema.Types.ObjectId, select: false },
+  plantDoctorChangedAt: { type: Date, select: false },
   isActive: { type: Boolean, default: true },
   lastLogin: { type: Date }
 }, { timestamps: true, optimisticConcurrency: true });

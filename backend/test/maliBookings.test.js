@@ -26,7 +26,7 @@ test('Mali bookings enforce quote, payment, assignment, privacy and completion a
   const password = 'only-for-tests';
   const [owner, manager, limited, staff, customer, other] = await Promise.all([
     Owner.create({ name: 'Owner', email: 'owner@example.invalid', password }),
-    Manager.create({ name: 'Manager', email: 'ops@example.invalid', permissions: { bookings: true }, password }),
+    Manager.create({ name: 'Manager', email: 'ops@example.invalid', permissions: { bookings: true, plantDoctor: true }, password }),
     Manager.create({ name: 'Limited', email: 'limited@example.invalid', permissions: { tasks: true }, password }),
     Staff.create({ name: 'Mali', email: 'mali@example.invalid', password }),
     Customer.create({ name: 'Customer', phone: '1111111111', password }),
@@ -115,4 +115,59 @@ test('Mali bookings enforce quote, payment, assignment, privacy and completion a
   assert.equal(history.assignment, undefined);
   assert.equal(history.payments.reduce((sum, payment) => sum + payment.amount, 0), 50000);
   assert.equal(history.feedback.rating, 5);
+  const doctorCustomer = '/customer/consultations';
+  const doctorOwner = '/owner/consultations';
+  const doctorOps = '/manager/consultations';
+  const clinic = '/staff/consultations';
+  const employee = token(staff);
+  const symptoms = await request(doctorCustomer + '/preliminary?symptom=wilting', customerToken);
+  assert.match(symptoms.data.guidance.uncertainty, /uncertain/);
+  assert.equal((await request(doctorCustomer + '/preliminary?symptom=toString', customerToken)).status, 400);
+  assert.equal((await request(doctorOps, token(limited))).status, 403);
+  assert.equal((await request(clinic, employee)).status, 403);
+  assert.equal((await request(doctorOps + '/experts/' + staff.id, managerToken, 'PATCH', { qualified: true })).status, 403);
+  assert.equal((await request(doctorOwner + '/experts/' + staff.id, ownerToken, 'PATCH', { qualified: true })).status, 200);
+  const doctorService = await request(doctorOwner + '/services', ownerToken, 'POST', {
+    name: 'Plant consultation', consultationMode: 'phone', duration: 30, advancePercent: 100, travel: 0,
+  });
+  assert.equal(doctorService.status, 201);
+  const doctorId = doctorService.data.service._id;
+  assert.equal((await request(mine + '/services', customerToken)).data.services.some(item => item._id === doctorId), false);
+  const visitForm = new FormData();
+  const consultStart = day + 'T13:00';
+  const consultation = { serviceId: doctorId, contact: visit.contact, preferred: consultStart, requirements: 'Wilting', plantHistory: 'Repotted recently.' };
+  assert.equal((await request(mine, customerToken, 'POST', consultation)).status, 404);
+  for (const [key, value] of Object.entries(consultation)) visitForm.append(key, value);
+  visitForm.append('photo', new Blob([photo]), 'plant.png');
+  const asked = await request(doctorCustomer, customerToken, 'POST', visitForm);
+  assert.equal(asked.status, 201);
+  const casePath = '/' + asked.data.booking._id;
+  assert.equal((await request(ops + casePath + '/photo', managerToken)).status, 404);
+  const careQuote = await request(doctorOps + casePath + '/quote', managerToken, 'POST', {
+    start: consultStart, consultation: 110, treatment: 23.12, materials: 38.42,
+  });
+  assert.equal(careQuote.status, 200, JSON.stringify(careQuote));
+  assert.equal(careQuote.data.booking.quote.total, 17154);
+  assert.equal((await request(doctorCustomer + casePath + '/accept', customerToken, 'POST', { revision: careQuote.data.booking.quote.revision })).status, 200);
+  assert.equal((await request(doctorOps + casePath + '/payment', managerToken, 'POST', { kind: 'advance', reference: 'fixture' })).status, 200);
+  const assigned = await request(doctorOps + casePath + '/assign', managerToken, 'POST', { staffId: staff.id });
+  assert.equal(assigned.status, 200);
+  assert.equal((await request(clinic + casePath + '/photo', employee)).status, 200);
+  const care = { diagnosis: 'Roots checked during consultation.', treatment: 'Monitor drainage.' };
+  assert.equal((await request(clinic + casePath + '/verify', employee, 'POST', care)).status, 409);
+  const careTask = '/staff/tasks/' + assigned.data.booking.assignment.task + '/status';
+  assert.equal((await request(careTask, employee, 'PATCH', { status: 'started' })).status, 200);
+  assert.equal((await request(careTask, employee, 'PATCH', { status: 'completed' })).status, 200);
+  assert.equal((await request(doctorOps + casePath + '/complete', managerToken, 'POST')).status, 409);
+  assert.equal((await request(clinic + casePath + '/verify', employee, 'POST', care)).status, 200);
+  const finished = await request(doctorOps + casePath + '/complete', managerToken, 'POST');
+  assert.equal(finished.status, 200);
+  assert.equal(finished.data.booking.verifiedCare.treatment, care.treatment);
+  assert.equal(finished.data.booking.verifiedCare.verifiedBy, undefined);
+  const followUp = { ...consultation, followUpFor: asked.data.booking._id };
+  assert.equal((await request(doctorCustomer, token(other), 'POST', followUp)).status, 404);
+  assert.equal((await request(doctorCustomer, customerToken, 'POST', followUp)).status, 201);
+  assert.equal((await request(doctorOwner + '/experts/' + staff.id, ownerToken, 'PATCH', { qualified: false })).status, 200);
+  assert.equal((await request(clinic + casePath + '/photo', employee)).status, 403);
+
 });

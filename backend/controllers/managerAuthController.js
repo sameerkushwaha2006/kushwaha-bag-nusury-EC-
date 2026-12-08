@@ -100,7 +100,7 @@ exports.staffLogin = async (req, res) => {
     res.json({
       success: true,
       token: genToken(staff, 'staff'),
-      staff: { _id: staff._id, name: staff.name, email: staff.email, role: 'staff', permissions: staff.permissions }
+      staff: { _id: staff._id, name: staff.name, email: staff.email, role: 'staff', permissions: staff.permissions, plantDoctor: staff.plantDoctor }
     });
   } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };

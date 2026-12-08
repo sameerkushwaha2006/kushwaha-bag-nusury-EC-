@@ -40,11 +40,19 @@ function evidenceResponse(req, res) {
   res.type('image/webp').send(req.task.evidence);
 }
 
+function managerTaskScope(manager) {
+  const conditions = [];
+  if (manager.permissions?.bookings !== true)
+    conditions.push({ $or: [{ booking: { $exists: false } }, { consultation: true }] });
+  if (manager.permissions?.plantDoctor !== true) conditions.push({ consultation: { $ne: true } });
+  return conditions.length ? { $and: conditions } : {};
+}
+
 function evidenceScope(ownOnly) {
   return wrap(async (req, res, next) => {
     const filter = { _id: req.params.id };
     if (ownOnly) filter.assignedTo = req.staff._id;
-    if (req.manager && req.manager.permissions?.bookings !== true) filter.booking = { $exists: false };
+    if (req.manager) Object.assign(filter, managerTaskScope(req.manager));
     if (!mongoose.isObjectIdOrHexString(filter._id)) return fail(res, 404, 'Task unavailable');
     const task = await WorkTask.findOne(filter).select('+evidence');
     if (!task) return fail(res, 404, 'Task unavailable');
@@ -71,8 +79,7 @@ supervisors.get('/assignees', wrap(async (_req, res) => {
 supervisors.get('/', wrap(async (req, res) => {
   const day = req.query.day || today();
   if (!validDay(day)) return fail(res, 400, 'Use a valid assignment date');
-  const canReadBookings = req.owner || req.manager.permissions?.bookings === true;
-  const tasks = await WorkTask.find({ day, ...(!canReadBookings && { booking: { $exists: false } }) }).sort({ createdAt: -1 }).limit(200).populate('assignedTo', 'name').lean();
+  const tasks = await WorkTask.find({ day, ...(req.manager && managerTaskScope(req.manager)) }).sort({ createdAt: -1 }).limit(200).populate('assignedTo', 'name').lean();
   res.json({ success: true, day, tasks: tasks.map(publicTask) });
 }));
 

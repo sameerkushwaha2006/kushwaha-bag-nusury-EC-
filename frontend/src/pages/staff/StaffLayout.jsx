@@ -83,7 +83,8 @@ export function StaffLoginPage() {
 // ─────────────────────────────────────
 // NAV CONFIG
 // ─────────────────────────────────────
-const NAV_ITEMS = (perms) => [
+const NAV_ITEMS = (perms, plantDoctor) => [
+  ...(plantDoctor ? [{ to: '/staff/consultations', icon: '♧', label: 'Consultations' }] : []),
   { to: '/staff/tasks', icon: '✓', label: 'My work' },
   { to: '/staff/dashboard', icon: '📊', label: 'Dashboard' },
   ...(perms?.manageProducts ? [{ to: '/staff/products', icon: '🪴', label: 'Products' }] : []),
@@ -97,7 +98,7 @@ const NAV_ITEMS = (perms) => [
 // ─────────────────────────────────────
 export function StaffLayout() {
   const { staff, logout } = useStaffAuth();
-  return <EmployeeLayout title="Staff workspace" account={staff} links={NAV_ITEMS(staff?.permissions)} logout={logout} loginPath="/staff/login" />;
+  return <EmployeeLayout title="Staff workspace" account={staff} links={NAV_ITEMS(staff?.permissions, staff?.plantDoctor)} logout={logout} loginPath="/staff/login" />;
 }
 
 // ─────────────────────────────────────

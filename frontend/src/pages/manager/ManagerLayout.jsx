@@ -86,7 +86,8 @@ const NAV = [
   { to: '/manager/dashboard', icon: '📊', label: 'Dashboard', permissions: ['reports'] },
   { to: '/manager/coupons', icon: '🎁', label: 'Coupons', permissions: ['coupons'] },
   { to: '/manager/pos', icon: '₹', label: 'Point of sale', permissions: ['pos'] },
-  { to: '/manager/bookings', icon: '♧', label: 'Mali bookings', permissions: ['bookings'] },
+  { to: '/manager/consultations', icon: '♧', label: 'Plant Doctor', permissions: ['plantDoctor'], explicit: true },
+  { to: '/manager/bookings', icon: '♧', label: 'Mali bookings', permissions: ['bookings'], explicit: true },
   { to: '/manager/tasks', icon: '✓', label: 'Assignments', permissions: ['tasks'] },
   { to: '/manager/staff', icon: '👷', label: 'Staff' },
   { to: '/manager/orders', icon: '📦', label: 'Orders', permissions: ['orders'] },
@@ -105,8 +106,8 @@ const NAV = [
 export function ManagerLayout() {
   const { manager, logout } = useManagerAuth();
   const { pathname } = useLocation();
-  const links = NAV.filter(link => link.to === '/manager/bookings'
-    ? manager?.permissions?.bookings === true
+  const links = NAV.filter(link => link.explicit
+    ? link.permissions.every(permission => manager?.permissions?.[permission] === true)
     : !manager?.permissions || !link.permissions || link.permissions.every(permission => manager.permissions[permission] === true));
   const accessPath = /^\/manager\/(add-product|edit-product)(\/|$)/.test(pathname) ? '/manager/products' : pathname;
   const selected = NAV.find(link => accessPath === link.to || accessPath.startsWith(link.to + '/'));

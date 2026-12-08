@@ -45,14 +45,25 @@ const { ownerRoutes, activationRoutes, ownerProtect } = require('./routes/owner'
 const { productRoutes, catalogueRoutes } = require('./routes/products');
 const { customerProtect, managerProtect, managerPermission, staffProtect } = require('./middleware/auth');
 const { supervisorTasks, personalTasks } = require('./routes/workTasks');
-const { bookingCustomer, bookingOperations } = require('./routes/maliBookings');
+const { bookingCustomer, bookingOperations, bookingClinicians } = require('./routes/maliBookings');
+function requireBookingPermission(permission) {
+  return (req, res, next) => {
+    if (req.manager.permissions?.[permission] !== true)
+      return res.status(403).json({ success: false, message: 'Booking permission required' });
+    next();
+  };
+}
 app.use('/api/customer/bookings', customerProtect, bookingCustomer);
 app.use('/api/owner/bookings', ownerProtect, bookingOperations);
-app.use('/api/manager/bookings', managerProtect, (req, res, next) => {
-  if (req.manager.permissions?.bookings !== true)
-    return res.status(403).json({ success: false, message: 'Booking permission required' });
+app.use('/api/manager/bookings', managerProtect, requireBookingPermission('bookings'), bookingOperations);
+function consultation(req, _res, next) {
+  req.consultation = true;
   next();
-}, bookingOperations);
+}
+app.use('/api/customer/consultations', customerProtect, consultation, bookingCustomer);
+app.use('/api/owner/consultations', ownerProtect, consultation, bookingOperations);
+app.use('/api/manager/consultations', managerProtect, requireBookingPermission('plantDoctor'), consultation, bookingOperations);
+app.use('/api/staff/consultations', staffProtect, consultation, bookingClinicians);
 const operations = require('./controllers/orderController');
 app.get('/api/owner/orders', ownerProtect, operations.getAllOrders);
 app.put('/api/owner/orders/:id/status', ownerProtect, operations.updateOrderStatus);

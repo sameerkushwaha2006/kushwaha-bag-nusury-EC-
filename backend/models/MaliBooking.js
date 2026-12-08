@@ -8,6 +8,7 @@ const policy = {
 };
 const serviceSchema = new Schema({
   name: { type: String, required: true },
+  consultationMode: { type: String, enum: ['phone', 'video', 'home'] },
   ...policy,
   active: { type: Boolean, default: true },
 }, { timestamps: true });
@@ -18,10 +19,19 @@ const bookingSchema = new Schema({
     _id: { type: Schema.Types.ObjectId, required: true },
     name: { type: String, required: true },
     ...policy,
+    consultationMode: { type: String, enum: ['phone', 'video', 'home'] },
   },
   location: { type: String, required: true },
   contact: { type: String, required: true },
   requirements: String,
+  plantHistory: String,
+  followUpFor: { type: Schema.Types.ObjectId, ref: 'MaliBooking' },
+  verifiedCare: {
+    diagnosis: String,
+    treatment: String,
+    verifiedBy: { type: Schema.Types.ObjectId, ref: 'Staff' },
+    verifiedAt: Date,
+  },
   preferred: { type: Date, required: true },
   photo: { type: Buffer, select: false },
   hasPhoto: Boolean,
@@ -37,6 +47,7 @@ const bookingSchema = new Schema({
     total: Number,
     advance: Number,
     notes: String,
+    lineItems: { consultation: Number, treatment: Number, materials: Number },
   },
   payments: [{
     _id: false,
