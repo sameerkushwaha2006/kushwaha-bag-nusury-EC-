@@ -373,7 +373,10 @@ export function StaffCoupons({ api = staffAPI, prefix = '/coupons' }) {
   const [msg, setMsg] = useState('');
   const [msgType, setMsgType] = useState('success');
 
-  const load = () => api.get(prefix).then(r => setCoupons(r.data.coupons || []));
+  const load = () => api.get(prefix).then(r => setCoupons(r.data.coupons || [])).catch(error => {
+    setMsg(error.response?.data?.message || 'Could not load coupons.');
+    setMsgType('error');
+  });
   useEffect(() => { load(); }, []);
 
   const handle = e => {
@@ -392,8 +395,9 @@ export function StaffCoupons({ api = staffAPI, prefix = '/coupons' }) {
   };
 
   const del = async id => {
-    if (!window.confirm('Coupon delete karna chahte ho?')) return;
-    await api.delete(`${prefix}/${id}`); load();
+    if (!window.confirm('Disable this coupon?')) return;
+    try { await api.delete(`${prefix}/${id}`); load(); }
+    catch (error) { setMsg(error.response?.data?.message || 'Could not disable coupon.'); setMsgType('error'); }
   };
 
   const startEdit = c => {

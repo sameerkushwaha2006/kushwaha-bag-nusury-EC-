@@ -4,6 +4,7 @@ const { randomBytes, createHash } = require('node:crypto');
 const Owner = require('../models/Owner');
 const Manager = require('../models/Manager');
 const Staff = require('../models/Staff');
+const { isRupeeAmount } = require('../utils/money');
 const { ownerOtpStep } = require('../utils/ownerOtp');
 const { consume } = require('../middleware/challengeLimits');
 const { logout } = require('../middleware/auth');
@@ -15,6 +16,7 @@ const { staffPermissions, managerPermissions } = require('../utils/employeePermi
 const projectEmployee = employee => ({
   _id: employee.id, name: employee.name, email: employee.email, isActive: employee.isActive,
   pending: Boolean(employee.activationExpiry), permissions: employee.permissions,
+  ...(employee.couponLimits && { couponLimits: employee.couponLimits }),
 });
 const digest = token => createHash('sha256').update(token).digest('hex');
 const bad = (res, status, message) => res.status(status).json({ success: false, message });
@@ -54,7 +56,7 @@ router.post('/logout', logout('owner'));
 
 router.get('/employees', wrap(async (_req, res) => {
   const records = await Promise.all([...models].map(async ([role, model]) => {
-    const accounts = await model.find().select('name email isActive permissions activationExpiry').sort({ name: 1 }).limit(200);
+    const accounts = await model.find().select('name email isActive permissions couponLimits activationExpiry').sort({ name: 1 }).limit(200);
     return accounts.map(account => ({ ...projectEmployee(account), role }));
   }));
   res.json({ success: true, employees: records.flat() });
@@ -84,7 +86,7 @@ router.post('/employees', wrap(async (req, res) => {
 router.patch('/employees/:role/:id', wrap(async (req, res) => {
   const Model = models.get(req.params.role);
   if (!Model) return bad(res, 404, 'Employee unavailable');
-  const { isActive, permissions } = req.body;
+  const { isActive, permissions, couponLimits } = req.body;
   const changes = {};
   if (isActive !== undefined) {
     if (typeof isActive !== 'boolean') return bad(res, 400, 'Invalid account status');
@@ -102,12 +104,18 @@ router.patch('/employees/:role/:id', wrap(async (req, res) => {
       for (const [key, value] of Object.entries(permissions)) changes['permissions.' + key] = value;
     }
   }
+  if (couponLimits !== undefined) {
+    if (Model !== Manager || !couponLimits || !isRupeeAmount(couponLimits.maxAmount) ||
+        !isRupeeAmount(couponLimits.maxPercent) || couponLimits.maxPercent > 100)
+      return bad(res, 400, 'Invalid Manager coupon limits');
+    changes.couponLimits = { maxAmount: couponLimits.maxAmount, maxPercent: couponLimits.maxPercent };
+  }
   if (!Object.keys(changes).length) return bad(res, 400, 'No employee changes supplied');
   const query = { _id: req.params.id };
   if (isActive === true) query.activationExpiry = null;
   const update = { $set: changes, $inc: { sessionVersion: 1, __v: 1 } };
   const employee = await Model.findOneAndUpdate(query, update, { new: true, runValidators: true })
-    .select('name email isActive permissions activationExpiry');
+    .select('name email isActive permissions couponLimits activationExpiry');
   if (!employee) return bad(res, 404, 'Employee unavailable or activation pending');
   res.json({ success: true, employee: { ...projectEmployee(employee), role: req.params.role } });
 }));
@@ -120,7 +128,7 @@ router.post('/employees/:role/:id/invitation', wrap(async (req, res) => {
     $set: { isActive: false, activationDigest: digest(token), activationExpiry: new Date(Date.now() + 86400000) },
     $unset: { resetOtp: '', resetOtpExpiry: '' },
     $inc: { sessionVersion: 1, __v: 1 },
-  }, { new: true }).select('name email isActive permissions activationExpiry');
+  }, { new: true }).select('name email isActive permissions couponLimits activationExpiry');
   if (!employee) return bad(res, 404, 'Employee unavailable');
   res.set('Cache-Control', 'no-store');
   res.json({ success: true, employee: { ...projectEmployee(employee), role: req.params.role }, token });

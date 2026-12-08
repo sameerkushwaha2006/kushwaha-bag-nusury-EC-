@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const { createHash } = require('node:crypto');
+const { assertCouponAuthority } = require('./couponAuthority');
 const { moveStock } = require('./stockLedger');
 const Order = require('../models/Order');
 const Customer = require('../models/Customer');
@@ -85,6 +86,7 @@ async function checkout(customer, input, key) {
       let discount = 0;
       if (couponCode) {
         const coupon = await Coupon.findOne({ code: couponCode }).session(session);
+        await assertCouponAuthority(coupon, session);
         discount = discountPaise(coupon, subtotal);
         coupon.usedCount += 1;
         await coupon.save({ session });

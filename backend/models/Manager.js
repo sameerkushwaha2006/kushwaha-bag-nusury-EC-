@@ -14,6 +14,13 @@ const managerSchema = new mongoose.Schema({
     type: new mongoose.Schema(Object.fromEntries(managerPermissions.map(key => [key, Boolean])), { _id: false }),
     default: undefined,
   },
+  couponLimits: {
+    type: new mongoose.Schema({
+      maxAmount: { type: Number, min: 0, required: true },
+      maxPercent: { type: Number, min: 0, max: 100, required: true },
+    }, { _id: false }),
+    default: undefined,
+  },
   role: { type: String, default: 'manager' },
   isActive: { type: Boolean, default: true },
   lastLogin: { type: Date }

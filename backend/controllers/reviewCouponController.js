@@ -1,5 +1,6 @@
 const { Review, Coupon } = require('../models/Others');
 const Product = require('../models/Product');
+const { assertCouponAuthority, withinCouponLimits } = require('../services/couponAuthority');
 const Order = require('../models/Order');
 
 // Add review
@@ -38,6 +39,7 @@ exports.validateCoupon = async (req, res) => {
     if (typeof code !== 'string' || !Number.isFinite(cartTotal) || cartTotal < 0)
       return res.status(400).json({ success: false, message: 'Invalid coupon request' });
     const coupon = await Coupon.findOne({ code: code.trim().toUpperCase() });
+    await assertCouponAuthority(coupon);
     const discount = require('../services/checkout').discountPaise(coupon, Math.round(cartTotal * 100)) / 100;
     res.json({ success: true, discount, coupon: { code: coupon.code, discountType: coupon.discountType, discountValue: coupon.discountValue } });
   } catch (err) {
@@ -46,9 +48,11 @@ exports.validateCoupon = async (req, res) => {
 };
 
 // Staff: Coupon CRUD
+const couponScope = req => req.manager ? { createdByManager: req.manager._id } : {};
+
 exports.getCoupons = async (req, res) => {
   try {
-    const coupons = await Coupon.find().sort({ createdAt: -1 });
+    const coupons = await Coupon.find(couponScope(req)).sort({ createdAt: -1 });
     res.json({ success: true, coupons });
   } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };
@@ -59,7 +63,8 @@ const couponFields = ['code', 'discountType', 'discountValue', 'minOrderAmount',
 
 async function saveCoupon(req, res) {
   try {
-    const coupon = req.params.id ? await Coupon.findById(req.params.id) : new Coupon();
+    const scope = couponScope(req);
+    const coupon = req.params.id ? await Coupon.findOne({ _id: req.params.id, ...scope }) : new Coupon(scope);
     if (!coupon) return res.status(404).json({ success: false, message: 'Coupon unavailable' });
     for (const field of couponFields) {
       if (!Object.hasOwn(req.body, field)) continue;
@@ -67,6 +72,11 @@ async function saveCoupon(req, res) {
       if (value !== null && !['string', 'number', 'boolean'].includes(typeof value))
         return res.status(400).json({ success: false, message: 'Invalid coupon fields' });
       coupon.set(field, value === '' && ['maxDiscount', 'validUntil'].includes(field) ? undefined : value);
+    }
+    if (req.manager) {
+      if (coupon.discountType === 'percentage' && coupon.maxDiscount == null) coupon.maxDiscount = req.manager.couponLimits?.maxAmount;
+      if (!withinCouponLimits(coupon, req.manager.couponLimits))
+        return res.status(403).json({ success: false, message: 'The coupon exceeds the Owner-approved limits' });
     }
     const amount = coupon.discountValue;
     if (!isRupeeAmount(amount) || amount <= 0 || (coupon.discountType === 'percentage' && amount > 100) ||
@@ -88,7 +98,8 @@ exports.updateCoupon = saveCoupon;
 
 exports.deleteCoupon = async (req, res) => {
   try {
-    await Coupon.findByIdAndDelete(req.params.id);
-    res.json({ success: true, message: 'Coupon delete ho gaya' });
+    const coupon = await Coupon.findOneAndUpdate({ _id: req.params.id, ...couponScope(req) }, { isActive: false }, { new: true });
+    if (!coupon) return res.status(404).json({ success: false, message: 'Coupon unavailable' });
+    res.json({ success: true, message: 'Coupon disabled' });
   } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };

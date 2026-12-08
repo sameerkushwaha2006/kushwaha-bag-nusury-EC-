@@ -13,7 +13,7 @@ Branch `development/nursery-platform` starts at f48557660f76851f6edfafe0744e75d0
 | 6 | VERIFIED | Core role workspaces, assignments, fulfillment and Owner coupon controls verified. Later operating modules remain in their owning phases. |
 | 7 | VERIFIED | Customer commerce, delivery, pickup, receipts and return requests verified locally. Settlement is tracked in Phases 13 and 14. |
 | 8 | VERIFIED | Shared ledger, POS, closing, returns, measured sales and batch allocation verified locally. Service billing follows service modules. |
-| 9 | NOT STARTED | Scoped offers and delegated coupon limits |
+| 9 | IN PROGRESS | Owner-controlled Manager caps and coupon ownership verified. Eligibility and reporting remain. |
 | 10 | NOT STARTED | Service booking and conflict-safe scheduling |
 | 11 | NOT STARTED | Plant Doctor and consultations |
 | 12 | NOT STARTED | Garden projects and quotations |
@@ -162,3 +162,9 @@ An Owner or delegated catalogue Manager can enable batch tracking when creating 
 A fresh isolated MongoDB replica set was initialized on the test port after the previous container again exhausted file descriptors. The fresh test instance limits idle WiredTiger file handles. All 13 serial backend tests passed, including batch allocation, expired-stock denial, lot restoration and shared checkout. Production build passed. Mobile Chromium verified batch entry and expiry display with API fixtures.
 
 Phase 8 is locally verified for product POS, returns, stock ledgers, batch/expiry and daily reconciliation. Combined service billing will attach when paid service bookings are available. Next: Phase 9 coupon scope and Owner-delegated discount limits.
+
+## Phase 9 delegated discounts checkpoint
+
+The Owner can grant Manager coupon access and set independent percentage and rupee caps. Managers can manage only their own issued coupons and must keep percentage coupon caps within the Owner's monetary limit. Coupon redemption and preview recheck the issuing Manager's active status and current limits. Disabling a coupon keeps its history. The old staff coupon administration path is limited to legacy installations before Owner provisioning.
+
+The serial MongoDB suite passed 13/13, including limits, ownership isolation, authorized preview and denial after a limit reduction. The production build passed. Next: product/category eligibility, first-order and customer limits, free delivery, POS redemption and coupon usage reporting.

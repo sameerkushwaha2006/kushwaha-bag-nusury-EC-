@@ -80,7 +80,7 @@ test('Owner provisions and revokes employee access through one-time invitations'
   const firstManagerToken = await loginManager();
   assert.equal((await request('/manager/dashboard', 'GET', undefined, firstManagerToken)).status, 403);
   assert.equal((await request('/manager/staff', 'POST', staffIdentity, firstManagerToken)).status, 403);
-  const flags = { reports: true, orders: false, customers: false, inventory: false, notifications: false, catalogue: true, pricing: false, tasks: false, archiveProducts: false, pos: false, posReturns: false };
+  const flags = { reports: true, orders: false, customers: false, inventory: false, notifications: false, catalogue: true, pricing: false, tasks: false, archiveProducts: false, pos: false, posReturns: false, coupons: false };
   assert.equal((await request('/owner/employees/manager/' + manager.employee._id, 'PATCH', { permissions: flags }, token)).status, 200);
   assert.equal((await request('/manager/dashboard', 'GET', undefined, firstManagerToken)).status, 401);
   const allowedManager = await loginManager();
@@ -168,6 +168,26 @@ test('Owner provisions and revokes employee access through one-time invitations'
   assert.equal(visible.categories.some(({ slug }) => [category.slug, child.slug].includes(slug)), false);
   assert.equal((await (await request('/products?category=planters')).json()).products.length, 0);
   assert.equal((await request('/categories/indoor', 'PATCH', { name: 'Indoor collection' }, token)).status, 200);
+  const managerPath = '/owner/employees/manager/' + manager.employee._id;
+  const managerCoupons = '/manager/coupons';
+  assert.equal((await request(managerCoupons, 'GET', undefined, allowedManager)).status, 403);
+  assert.equal((await request(managerPath, 'PATCH', {
+    permissions: { ...flags, coupons: true }, couponLimits: { maxPercent: 15, maxAmount: 25 },
+  }, token)).status, 200);
+  const delegated = await loginManager();
+  const draftCoupon = { code: 'MGR-OFFER', discountType: 'percentage', discountValue: 30 };
+  assert.equal((await request(managerCoupons, 'POST', draftCoupon, delegated)).status, 403);
+  const issued = await request(managerCoupons, 'POST', { ...draftCoupon, discountValue: 10 }, delegated);
+  assert.equal(issued.status, 201);
+  const { coupon: bounded } = await issued.json();
+  assert.equal(bounded.maxDiscount, 25);
+  assert.equal((await request(managerCoupons + '/' + bounded._id, 'PUT', { maxDiscount: 40 }, delegated)).status, 403);
+  const { coupon: ownerControlled } = await newCoupon.json();
+  assert.equal((await request(managerCoupons + '/' + ownerControlled._id, 'PUT', { discountValue: 1 }, delegated)).status, 404);
+  const buyerToken = jwt.sign({ id: customer.id, role: 'customer', version: 0 }, process.env.JWT_SECRET);
+  assert.equal((await request('/coupons/validate', 'POST', { code: bounded.code, cartTotal: 100 }, buyerToken)).status, 200);
+  assert.equal((await request(managerPath, 'PATCH', { couponLimits: { maxPercent: 5, maxAmount: 25 } }, token)).status, 200);
+  assert.equal((await request('/coupons/validate', 'POST', { code: bounded.code, cartTotal: 100 }, buyerToken)).status, 400);
   assert.equal((await request('/owner/logout', 'POST', {}, token)).status, 200);
   assert.equal((await request('/owner/employees', 'GET', undefined, token)).status, 401);
 });

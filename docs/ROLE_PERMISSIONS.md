@@ -136,3 +136,5 @@ Staff must not access confidential financial records, supplier costs, administra
 Do not require the Mali to perform complicated administrative operations.
 
 Legacy Manager and Staff occupy different collections. Never implicitly promote either to Owner. Link employee assignment scope and customer ownership in backend queries.
+
+Managers need explicit Coupons permission and Owner-configured percentage and rupee caps. A Manager can list and edit only coupons they issued. Their coupons become unavailable on checkout if the Manager is deactivated, loses permission, or the coupon exceeds a newly reduced cap. Legacy staff coupon controls are limited to installations without an Owner account.

@@ -122,6 +122,7 @@ export default function App() {
                 <Route path="/manager" element={<ManagerGuard><ManagerLayout /></ManagerGuard>}>
                   <Route path="dashboard" element={<ManagerDashboard />} />
                   <Route path="pos" element={<ManagerPointOfSale />} />
+                  <Route path="coupons" element={<StaffCoupons api={managerAPI} prefix="/manager/coupons" />} />
                   <Route path="inventory" element={<StockLedger api={managerAPI} prefix="/manager/inventory" />} />
                   <Route path="tasks" element={<SupervisorTasks api={managerAPI} prefix="/manager/tasks" />} />
                   <Route path="staff" element={<ManagerStaff />} />

@@ -49,7 +49,13 @@ const operations = require('./controllers/orderController');
 app.get('/api/owner/orders', ownerProtect, operations.getAllOrders);
 app.put('/api/owner/orders/:id/status', ownerProtect, operations.updateOrderStatus);
 app.put('/api/manager/orders/:id/status', managerProtect, managerPermission('orders'), operations.updateOrderStatus);
-app.use('/api/owner/coupons', ownerProtect, require('./routes/reviewsCoupons').couponManagement);
+const { couponManagement } = require('./routes/reviewsCoupons');
+app.use('/api/owner/coupons', ownerProtect, couponManagement);
+app.use('/api/manager/coupons', managerProtect, managerPermission('coupons'), (req, res, next) => {
+  if (req.manager.permissions?.coupons !== true || !req.manager.couponLimits)
+    return res.status(403).json({ success: false, message: 'Owner-approved coupon limits are required' });
+  next();
+}, couponManagement);
 const stockLedger = require('./routes/stockLedger');
 app.use('/api/owner/inventory', ownerProtect, stockLedger);
 app.use('/api/manager/inventory', managerProtect, managerPermission('inventory'), stockLedger);

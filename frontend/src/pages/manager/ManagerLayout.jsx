@@ -84,6 +84,7 @@ export function ManagerLoginPage() {
 // ─────────────────────────────────────
 const NAV = [
   { to: '/manager/dashboard', icon: '📊', label: 'Dashboard', permissions: ['reports'] },
+  { to: '/manager/coupons', icon: '🎁', label: 'Coupons', permissions: ['coupons'] },
   { to: '/manager/pos', icon: '₹', label: 'Point of sale', permissions: ['pos'] },
   { to: '/manager/tasks', icon: '✓', label: 'Assignments', permissions: ['tasks'] },
   { to: '/manager/staff', icon: '👷', label: 'Staff' },

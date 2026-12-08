@@ -15,7 +15,7 @@ const navigation = [
   { to: '/owner/products', icon: '🪴', label: 'Products' },
   { to: '/owner/categories', icon: '🌿', label: 'Categories' },
 ];
-const managerPermissions = { reports: 'Reports', orders: 'Orders', customers: 'Customers', inventory: 'Inventory', notifications: 'Notifications', catalogue: 'Catalogue', pricing: 'Pricing', tasks: 'Assignments', archiveProducts: 'Archive products', pos: 'Point of sale', posReturns: 'POS returns' };
+const managerPermissions = { reports: 'Reports', orders: 'Orders', customers: 'Customers', inventory: 'Inventory', notifications: 'Notifications', catalogue: 'Catalogue', pricing: 'Pricing', tasks: 'Assignments', archiveProducts: 'Archive products', pos: 'Point of sale', posReturns: 'POS returns', coupons: 'Coupons' };
 const staffPermissions = { manageProducts: 'Products', manageOrders: 'Orders', manageStock: 'Stock', manageCoupons: 'Coupons' };
 
 export function OwnerLoginPage() {
@@ -182,6 +182,20 @@ export function OwnerEmployeesPage() {
                   : { ...Object.fromEntries(Object.keys(managerPermissions).map(permission => [permission, record.permissions ? Boolean(record.permissions[permission]) : true])), [key]: event.target.checked } })} /> {label}
             </label>)}
           </fieldset>}
+          {record.role === 'manager' && <details style={{ marginTop: 12 }}>
+            <summary>Coupon limits</summary>
+            <form className="work-form" onSubmit={event => {
+              event.preventDefault();
+              const values = new FormData(event.currentTarget);
+              void updateEmployee(record, { couponLimits: { maxPercent: Number(values.get('percent')), maxAmount: Number(values.get('amount')) } });
+            }}>
+              <label>Maximum percentage<input className="form-control" name="percent" type="number" min="0" max="100" step="0.01"
+                defaultValue={record.couponLimits?.maxPercent ?? ''} required /></label>
+              <label>Maximum discount (₹)<input className="form-control" name="amount" type="number" min="0" step="0.01"
+                defaultValue={record.couponLimits?.maxAmount ?? ''} required /></label>
+              <button className="btn btn-outline" disabled={busy}>Save coupon limits</button>
+            </form>
+          </details>}
         </article>
       ))}
     </>
