@@ -15,4 +15,10 @@ r2.post('/', staffProtect, checkPermission('manageCoupons'), rc.createCoupon);
 r2.put('/:id', staffProtect, checkPermission('manageCoupons'), rc.updateCoupon);
 r2.delete('/:id', staffProtect, checkPermission('manageCoupons'), rc.deleteCoupon);
 
-module.exports = { reviewRouter: r1, couponRouter: r2 };
+const couponManagement = express.Router();
+couponManagement.get('/', rc.getCoupons);
+couponManagement.post('/', rc.createCoupon);
+couponManagement.put('/:id', rc.updateCoupon);
+couponManagement.delete('/:id', rc.deleteCoupon);
+
+module.exports = { reviewRouter: r1, couponRouter: r2, couponManagement };

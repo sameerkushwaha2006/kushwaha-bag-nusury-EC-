@@ -10,7 +10,7 @@ Branch `development/nursery-platform` starts at f48557660f76851f6edfafe0744e75d0
 | 3 | VERIFIED | Core storefront and existing employee screens verified locally. Owner and assigned-work screens follow later modules. |
 | 4 | VERIFIED | Owner and employee lifecycle tested locally. Google linking and signup verified with provider mocks. Live Google setup pending. |
 | 5 | VERIFIED | Catalogue roles, categories, variants, SKU, CSV and XLSX import, and duplication passed local verification. Cross-module fields follow their owning phases. |
-| 6 | IN PROGRESS | Owner overview and staff assignments verified. Additional operational screens under way. |
+| 6 | VERIFIED | Core role workspaces, assignments, fulfillment and Owner coupon controls verified. Later operating modules remain in their owning phases. |
 | 7 | NOT STARTED | Complete customer commerce, delivery, pickup and invoices |
 | 8 | NOT STARTED | Shared stock ledger, POS and closing |
 | 9 | NOT STARTED | Scoped offers and delegated coupon limits |
@@ -126,3 +126,9 @@ The MongoDB suite passed 11/11 including multipart XLSX import, malformed workbo
 Owner and Managers with the Assignments permission can assign daily work and resolve stock-condition reports. Staff land on a mobile-first English/Hindi workspace that lists assigned and overdue work, with start/completion actions and damage reporting. Optional photos are re-encoded and stored privately. Only the assigned worker and authorized supervisors can fetch them. Status transitions write actor and time history. The Owner overview shows current orders, recognized online revenue and low-stock counts from live database queries. Bookings and other specialist workspaces will connect through their owning modules.
 
 All 12 backend tests and the production build passed. The new database test covers role and cross-worker denial, completion order, private photo retrieval and report resolution. Headless mobile Chromium verified start, language switch and completion with API fixtures. Next: add authorized Owner and Manager order and coupon operations, then customer pickup, delivery rules and invoice work.
+
+### Phase 6 core operations closeout
+
+The Owner can manage orders and coupons alongside employees, catalogue and assignments. Managers with Orders access can progress fulfillment through the same lifecycle as the Owner. Product archival is a separate Manager permission. Database regression coverage verified unauthorized Manager order updates and archive attempts, Owner order transitions and Owner-only coupon administration. All 12 backend tests and the frontend build passed.
+
+Phase 6 core workspaces are locally verified. POS, services, quotations, accounting, support, provider refunds and AI panels will be attached when their workflows exist. Phase 7 starts with pickup, local delivery settings and address selection.

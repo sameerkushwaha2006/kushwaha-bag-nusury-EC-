@@ -80,7 +80,7 @@ test('Owner provisions and revokes employee access through one-time invitations'
   const firstManagerToken = await loginManager();
   assert.equal((await request('/manager/dashboard', 'GET', undefined, firstManagerToken)).status, 403);
   assert.equal((await request('/manager/staff', 'POST', staffIdentity, firstManagerToken)).status, 403);
-  const flags = { reports: true, orders: false, customers: false, inventory: false, notifications: false, catalogue: true, pricing: false, tasks: false };
+  const flags = { reports: true, orders: false, customers: false, inventory: false, notifications: false, catalogue: true, pricing: false, tasks: false, archiveProducts: false };
   assert.equal((await request('/owner/employees/manager/' + manager.employee._id, 'PATCH', { permissions: flags }, token)).status, 200);
   assert.equal((await request('/manager/dashboard', 'GET', undefined, firstManagerToken)).status, 401);
   const allowedManager = await loginManager();
@@ -131,10 +131,16 @@ test('Owner provisions and revokes employee access through one-time invitations'
     items: [{ product: variant._id, quantity: 1 }], phone: customer.phone,
     deliveryAddress: { street: 'Test lane', city: 'Ghazipur', pincode: '233001' },
   }, 'variant-checkout');
+  assert.equal((await request('/manager/orders/' + order._id + '/status', 'PUT', { status: 'confirmed' }, allowedManager)).status, 403);
+  assert.equal((await request('/owner/orders/' + order._id + '/status', 'PUT', { status: 'confirmed' }, token)).status, 200);
   assert.equal(order.items[0].stockUnit, 'pot');
   assert.equal(order.items[0].variantLabel, 'Large');
   assert.equal((await Product.findById(variant._id)).stock, 2);
   assert.equal((await Product.findById(product._id)).stock, 2);
+  assert.equal((await request('/manager/catalogue/' + product._id, 'DELETE', undefined, allowedManager)).status, 403);
+  const newCoupon = await request('/owner/coupons', 'POST', { code: 'OWNER-QA', discountValue: 10, discountType: 'percentage' }, token);
+  assert.equal(newCoupon.status, 201);
+  assert.equal((await request('/owner/coupons', 'GET', undefined, allowedManager)).status, 403);
   const workbook = require('node:fs').readFileSync(require('node:path').join(__dirname, 'fixtures/catalogue.xlsx'));
   const uploadWorkbook = async bytes => {
     const form = new FormData();

@@ -45,6 +45,11 @@ const { ownerRoutes, activationRoutes, ownerProtect } = require('./routes/owner'
 const { productRoutes, catalogueRoutes } = require('./routes/products');
 const { managerProtect, managerPermission, staffProtect } = require('./middleware/auth');
 const { supervisorTasks, personalTasks } = require('./routes/workTasks');
+const operations = require('./controllers/orderController');
+app.get('/api/owner/orders', ownerProtect, operations.getAllOrders);
+app.put('/api/owner/orders/:id/status', ownerProtect, operations.updateOrderStatus);
+app.put('/api/manager/orders/:id/status', managerProtect, managerPermission('orders'), operations.updateOrderStatus);
+app.use('/api/owner/coupons', ownerProtect, require('./routes/reviewsCoupons').couponManagement);
 app.use('/api/owner/tasks', ownerProtect, supervisorTasks);
 app.use('/api/manager/tasks', managerProtect, managerPermission('tasks'), supervisorTasks);
 app.use('/api/staff/tasks', staffProtect, personalTasks);

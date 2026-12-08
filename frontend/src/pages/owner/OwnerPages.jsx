@@ -5,12 +5,14 @@ import EmployeeLayout from '../../components/employee/EmployeeLayout';
 
 const navigation = [
   { to: '/owner/overview', icon: '📊', label: 'Overview' },
+  { to: '/owner/orders', icon: '📦', label: 'Orders' },
+  { to: '/owner/coupons', icon: '🎁', label: 'Coupons' },
   { to: '/owner/tasks', icon: '✓', label: 'Assignments' },
   { to: '/owner/employees', icon: '👥', label: 'Employees' },
   { to: '/owner/products', icon: '🪴', label: 'Products' },
   { to: '/owner/categories', icon: '🌿', label: 'Categories' },
 ];
-const managerPermissions = { reports: 'Reports', orders: 'Orders', customers: 'Customers', inventory: 'Inventory', notifications: 'Notifications', catalogue: 'Catalogue', pricing: 'Pricing', tasks: 'Assignments' };
+const managerPermissions = { reports: 'Reports', orders: 'Orders', customers: 'Customers', inventory: 'Inventory', notifications: 'Notifications', catalogue: 'Catalogue', pricing: 'Pricing', tasks: 'Assignments', archiveProducts: 'Archive products' };
 const staffPermissions = { manageProducts: 'Products', manageOrders: 'Orders', manageStock: 'Stock', manageCoupons: 'Coupons' };
 
 export function OwnerLoginPage() {

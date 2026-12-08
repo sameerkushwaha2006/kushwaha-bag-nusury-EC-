@@ -72,7 +72,7 @@ exports.getAllOrders = async (req, res) => {
 exports.updateOrderStatus = async (req, res) => {
   try {
     const { status, note } = req.body;
-    const { order, changed } = await transitionOrder(req.params.id, status, req.staff.name, note, undefined, req.body.collected === true);
+    const { order, changed } = await transitionOrder(req.params.id, status, (req.staff || req.manager || req.owner).name, note, undefined, req.body.collected === true);
     if (changed && status === 'delivered') {
       const customer = await require('../models/Customer').findById(order.customer).select('email name');
       if (customer) sendOrderDeliveredEmail(order, customer.email, customer.name);

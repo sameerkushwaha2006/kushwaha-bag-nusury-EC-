@@ -118,7 +118,7 @@ export function StaffDashboard() {
 // ─────────────────────────────────────
 // ORDERS
 // ─────────────────────────────────────
-export function StaffOrders() {
+export function StaffOrders({ api = staffAPI, listPath = '/orders/all', detailPrefix = '/orders' }) {
   const [orders, setOrders] = useState([]);
   const [filter, setFilter] = useState('');
   const [updating, setUpdating] = useState('');
@@ -126,9 +126,11 @@ export function StaffOrders() {
 
   const load = () => {
     setLoading(true);
-    staffAPI.get(`/orders/all?status=${filter}&limit=50`).then(r => setOrders(r.data.orders || [])).finally(() => setLoading(false));
+    api.get(listPath, { params: { status: filter, limit: 50 } }).then(r => setOrders(r.data.orders || []))
+      .catch(err => setStatusError(err.response?.data?.message || 'Orders could not be loaded.'))
+      .finally(() => setLoading(false));
   };
-  useEffect(load, [filter]);
+  useEffect(load, [filter, api, listPath]);
 
   const [statusError, setStatusError] = useState('');
   const updateStatus = async (id, status) => {
@@ -137,7 +139,7 @@ export function StaffOrders() {
     if (collected && !window.confirm('Confirm delivery and cash collection?')) return;
     setUpdating(id);
     try {
-      await staffAPI.put(`/orders/${id}/status`, { status, collected });
+      await api.put(`${detailPrefix}/${id}/status`, { status, collected });
       load();
     } catch (error) {
       setStatusError(error.response?.data?.message || 'Order update failed');
@@ -358,14 +360,14 @@ export function StaffStock() {
 // ─────────────────────────────────────
 const EMPTY_C = { code:'', discountType:'percentage', discountValue:'', minOrderAmount:'', maxDiscount:'', usageLimit:'100', validUntil:'', description:'', isActive:true };
 
-export function StaffCoupons() {
+export function StaffCoupons({ api = staffAPI, prefix = '/coupons' }) {
   const [coupons, setCoupons] = useState([]);
   const [form, setForm] = useState(EMPTY_C);
   const [editing, setEditing] = useState(null);
   const [msg, setMsg] = useState('');
   const [msgType, setMsgType] = useState('success');
 
-  const load = () => staffAPI.get('/coupons').then(r => setCoupons(r.data.coupons || []));
+  const load = () => api.get(prefix).then(r => setCoupons(r.data.coupons || []));
   useEffect(() => { load(); }, []);
 
   const handle = e => {
@@ -376,8 +378,8 @@ export function StaffCoupons() {
   const submit = async e => {
     e.preventDefault();
     try {
-      if (editing) await staffAPI.put(`/coupons/${editing}`, form);
-      else await staffAPI.post('/coupons', form);
+      if (editing) await api.put(`${prefix}/${editing}`, form);
+      else await api.post(prefix, form);
       setMsg(editing ? '✅ Coupon update ho gaya!' : '✅ Naya coupon ban gaya!');
       setMsgType('success'); setForm(EMPTY_C); setEditing(null); load();
     } catch (err) { setMsg(err.response?.data?.message || 'Error'); setMsgType('error'); }
@@ -385,7 +387,7 @@ export function StaffCoupons() {
 
   const del = async id => {
     if (!window.confirm('Coupon delete karna chahte ho?')) return;
-    await staffAPI.delete(`/coupons/${id}`); load();
+    await api.delete(`${prefix}/${id}`); load();
   };
 
   const startEdit = c => {

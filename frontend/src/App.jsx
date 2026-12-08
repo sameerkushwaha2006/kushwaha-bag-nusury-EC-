@@ -28,7 +28,7 @@ import { StaffProducts, AddEditProductPage } from './pages/staff/StaffProducts';
 // Manager
 import { ManagerLoginPage, ManagerLayout } from './pages/manager/ManagerLayout';
 import { ManagerDashboard, ManagerAnalytics, ManagerStaff } from './pages/manager/ManagerPages1';
-import { ManagerCustomers, ManagerOrders, ManagerStock, ManagerNotifications } from './pages/manager/ManagerPages2';
+import { ManagerCustomers, ManagerStock, ManagerNotifications } from './pages/manager/ManagerPages2';
 
 // Guards
 const CustomerGuard = ({ children }) => {
@@ -104,7 +104,7 @@ export default function App() {
                   <Route path="tasks" element={<SupervisorTasks api={managerAPI} prefix="/manager/tasks" />} />
                   <Route path="staff" element={<ManagerStaff />} />
                   <Route path="customers" element={<ManagerCustomers />} />
-                  <Route path="orders" element={<ManagerOrders />} />
+                  <Route path="orders" element={<StaffOrders api={managerAPI} listPath="/orders/manager/all" detailPrefix="/manager/orders" />} />
                   <Route path="analytics" element={<ManagerAnalytics />} />
                   <Route path="stock" element={<ManagerStock />} />
                   <Route path="notifications" element={<ManagerNotifications />} />
@@ -119,6 +119,8 @@ export default function App() {
                 <Route path="/owner" element={<OwnerLayout />}>
                   <Route index element={<Navigate to="overview" replace />} />
                   <Route path="overview" element={<OwnerOverview />} />
+                  <Route path="orders" element={<StaffOrders api={ownerAPI} listPath="/owner/orders" detailPrefix="/owner/orders" />} />
+                  <Route path="coupons" element={<StaffCoupons api={ownerAPI} prefix="/owner/coupons" />} />
                   <Route path="tasks" element={<SupervisorTasks api={ownerAPI} prefix="/owner/tasks" />} />
                   <Route path="employees" element={<OwnerEmployeesPage />} />
                   <Route path="categories" element={<CategoriesPage />} />

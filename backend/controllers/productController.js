@@ -209,6 +209,8 @@ exports.updateProduct = async (req, res) => {
 
 // STAFF: Delete product
 exports.deleteProduct = async (req, res) => {
+  if (req.manager?.permissions && !req.manager.permissions.archiveProducts)
+    return res.status(403).json({ success: false, message: 'Product archive permission required' });
   try {
     const product = await Product.findOneAndUpdate({ _id: req.params.id, archivedAt: null }, { isActive: false, archivedAt: new Date() });
     if (!product) return res.status(404).json({ success: false, message: "Product unavailable" });
