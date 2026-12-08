@@ -98,3 +98,19 @@ router.get('/me', staffProtect, getStaffProfile);
 * Staff order listing and status writes require manageOrders. Status changes follow the fulfillment sequence. Set collected=true when confirming COD payment on delivery.
 * POST /api/orders accepts Idempotency-Key. Reusing a key and identical request returns the prior order. Reusing the key for another payload returns 409. The storefront supplies keys. Legacy clients omitting keys retain prior retry semantics.
 * A cancellation restores stock transactionally once. Coupon uses count accepted orders even if subsequently cancelled, pending Owner policy on reinstatement.
+
+### Owner and employee provisioning
+
+Owner routes below use `/api/owner`. Login requires email, password and the current authenticator `code`. The role uses an expiring Owner bearer token.
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | /login | Verify credentials and authenticator code. |
+| GET | /me | Read current Owner identity. |
+| POST | /logout | Revoke issued Owner sessions. |
+| GET | /employees | Read Manager and Staff roster and permissions. |
+| POST | /employees | Create pending Manager or Staff with denied operational permissions. Return one-time activation token. |
+| PATCH | /employees/:role/:id | Set active status or permissions. Send the complete Manager permission set. |
+| POST | /employees/:role/:id/invitation | Deactivate and replace password activation link. |
+
+`POST /api/employees/activate` consumes a valid invitation for the assigned role and sets the employee's chosen password. Send `token` and `password`. There is no employee role selection on activation.

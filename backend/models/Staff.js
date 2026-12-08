@@ -8,6 +8,8 @@ const staffSchema = new mongoose.Schema({
   resetOtpExpiry: { type: Date },
   password: { type: String, required: true },
   phone: { type: String, default: '' },
+  activationDigest: { type: String, select: false },
+  activationExpiry: Date,
   sessionVersion: { type: Number, default: 0 },
   role: { type: String, default: 'staff' },
   createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'Manager' },

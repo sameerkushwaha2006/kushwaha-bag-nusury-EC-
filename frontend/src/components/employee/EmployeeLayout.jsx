@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import './employeeLayout.css';
 
-export default function EmployeeLayout({ title, account, links, logout, loginPath }) {
+export default function EmployeeLayout({ title, account, links, logout, loginPath, children }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [compact, setCompact] = useState(false);
   const menuButton = useRef(null);
@@ -55,7 +55,7 @@ export default function EmployeeLayout({ title, account, links, logout, loginPat
         </div>
       </aside>
       <main id="employee-content" className="employee-content" ref={main} tabIndex={-1}>
-        <Outlet />
+        {children || <Outlet />}
       </main>
     </div>
   );

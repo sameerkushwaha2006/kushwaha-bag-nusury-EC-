@@ -21,6 +21,7 @@ const { rateLimit } = require('express-rate-limit');
 const authPaths = [
   '/api/customer/auth/register', '/api/customer/auth/verify-reg-otp', '/api/customer/auth/login',
   '/api/customer/auth/forgot-password', '/api/customer/auth/verify-otp', '/api/customer/auth/reset-password',
+  '/api/owner/login', '/api/employees/activate',
   '/api/manager/login', '/api/staff/auth/login', '/api/staff/auth/forgot-password',
   '/api/staff/auth/verify-otp', '/api/staff/auth/reset-password',
 ];
@@ -37,6 +38,10 @@ app.post(authPaths, authLimiter, (req, res, next) => {
     return res.status(400).json({ success: false, message: 'Invalid authentication request' });
   next();
 }, require('./middleware/challengeLimits').challengeLimits);
+
+const { ownerRoutes, activationRoutes } = require('./routes/owner');
+app.use('/api/owner', ownerRoutes);
+app.use('/api/employees', activationRoutes);
 
 // Routes
 app.use('/api/customer/auth', require('./routes/customerAuth'));

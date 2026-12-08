@@ -37,3 +37,9 @@ managerAPI.interceptors.response.use(r => r, err => {
   if (err.response?.status === 401) { localStorage.removeItem('managerToken'); if (window.location.pathname !== '/manager/login') window.location.href = '/manager/login'; }
   return Promise.reject(err);
 });
+export const ownerAPI = axios.create({ baseURL: BASE });
+ownerAPI.interceptors.request.use(config => {
+  const token = sessionStorage.getItem('ownerToken');
+  if (token && !config.headers.Authorization) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});

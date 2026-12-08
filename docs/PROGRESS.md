@@ -8,7 +8,7 @@ Branch `development/nursery-platform` starts at f48557660f76851f6edfafe0744e75d0
 | 1 | IMPLEMENTED | AGENTS.md and project documentation established. See BUSINESS_REQUIREMENTS, ROADMAP, DECISIONS, PHASE_0_AUDIT_REPORT and KNOWN_ISSUES. |
 | 2 | VERIFIED | Local application hardening and checkout verification. Provider and rollout requirements remain tracked separately. |
 | 3 | VERIFIED | Core storefront and existing employee screens verified locally. Owner and assigned-work screens follow later modules. |
-| 4 | NOT STARTED | Four-role identity, Owner, employee activation and Google OIDC |
+| 4 | IN PROGRESS | Owner and employee lifecycle verified locally. Customer Google OIDC and account linking pending. |
 | 5 | NOT STARTED | Dynamic catalogue, variants, SKU, imports |
 | 6 | NOT STARTED | Role-specific operations and assigned tasks |
 | 7 | NOT STARTED | Complete customer commerce, delivery, pickup and invoices |
@@ -76,3 +76,9 @@ Cart quantity and removal actions now have item-specific accessible names. Profi
 Manager and Staff now share a responsive layout with separate desktop collapse and mobile menu state. The mobile menu closes on navigation or Escape, returns focus appropriately and keeps closed links out of the tab order. Desktop compact controls retain accessible names.
 
 Production build and six Chromium checks passed at 320px, 390px and 1280px using employee API fixtures. Phase 3 core UI is verified locally. Owner-specific and assigned-work screens follow the role and task modules. Phase 4 starts with Owner provisioning and employee invitations.
+
+## Phase 4 Owner and employee checkpoint
+
+Implemented offline Owner provisioning, password plus TOTP sign-in, OTP replay prevention, role-scoped Owner sessions, and Owner-controlled Manager and Staff invitations, password setup, reset, deactivation and permission grants. Existing Manager accounts retain prior operational permissions until reviewed. New employees begin with no delegated permissions. Manager staff mutations are restricted once the Owner account exists. The Owner workspace supports invitation and permission changes, with a separate activation page using a private one-time link.
+
+Build passed. MongoDB-backed suite passed 10/10, including the TOTP vector, replay rejection, Manager/Owner separation, concurrent activation, reset and session invalidation, and Manager report permission enforcement. No live mail, production migration or Owner provisioning performed. Next: customer Google OIDC and safe account linking, then Phase 4 regression and catalogue design.

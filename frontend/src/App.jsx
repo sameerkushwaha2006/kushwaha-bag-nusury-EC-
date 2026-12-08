@@ -1,3 +1,4 @@
+import { OwnerLoginPage, OwnerLayout, OwnerEmployeesPage, EmployeeActivationPage } from './pages/owner/OwnerPages';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import '../src/styles/global.css';
 
@@ -96,6 +97,13 @@ export default function App() {
                   <Route path="notifications" element={<ManagerNotifications />} />
                   <Route index element={<Navigate to="dashboard" />} />
                 </Route>
+
+                <Route path="/owner/login" element={<OwnerLoginPage />} />
+                <Route path="/owner" element={<OwnerLayout />}>
+                  <Route index element={<Navigate to="employees" replace />} />
+                  <Route path="employees" element={<OwnerEmployeesPage />} />
+                </Route>
+                <Route path="/employees/activate" element={<EmployeeActivationPage />} />
 
                 <Route path="*" element={<Navigate to="/" />} />
               </Routes>

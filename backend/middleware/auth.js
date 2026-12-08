@@ -87,4 +87,12 @@ function logout(role) {
   };
 }
 
-module.exports = { logout, customerProtect, managerProtect, staffProtect, checkPermission };
+function managerPermission(permission) {
+  return (req, res, next) => {
+    if (req.manager.permissions && req.manager.permissions[permission] !== true)
+      return res.status(403).json({ success: false, message: 'Manager permission required' });
+    next();
+  };
+}
+
+module.exports = { managerPermission, logout, customerProtect, managerProtect, staffProtect, checkPermission };

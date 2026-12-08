@@ -1,6 +1,6 @@
 import EmployeeLayout from '../../components/employee/EmployeeLayout';
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useManagerAuth } from '../../context/AuthContexts';
 
 // ─────────────────────────────────────
@@ -83,13 +83,13 @@ export function ManagerLoginPage() {
 // NAV CONFIG
 // ─────────────────────────────────────
 const NAV = [
-  { to: '/manager/dashboard', icon: '📊', label: 'Dashboard' },
+  { to: '/manager/dashboard', icon: '📊', label: 'Dashboard', permissions: ['reports'] },
   { to: '/manager/staff', icon: '👷', label: 'Staff' },
-  { to: '/manager/orders', icon: '📦', label: 'Orders' },
-  { to: '/manager/customers', icon: '👥', label: 'Customers' },
-  { to: '/manager/analytics', icon: '📈', label: 'Analytics' },
-  { to: '/manager/stock', icon: '📉', label: 'Stock' },
-  { to: '/manager/notifications', icon: '🔔', label: 'Notifications' },
+  { to: '/manager/orders', icon: '📦', label: 'Orders', permissions: ['orders'] },
+  { to: '/manager/customers', icon: '👥', label: 'Customers', permissions: ['customers'] },
+  { to: '/manager/analytics', icon: '📈', label: 'Analytics', permissions: ['reports', 'orders'] },
+  { to: '/manager/stock', icon: '📉', label: 'Stock', permissions: ['inventory'] },
+  { to: '/manager/notifications', icon: '🔔', label: 'Notifications', permissions: ['notifications'] },
 ];
 
 // ─────────────────────────────────────
@@ -97,5 +97,12 @@ const NAV = [
 // ─────────────────────────────────────
 export function ManagerLayout() {
   const { manager, logout } = useManagerAuth();
-  return <EmployeeLayout title="Manager workspace" account={manager} links={NAV} logout={logout} loginPath="/manager/login" />;
+  const { pathname } = useLocation();
+  const links = NAV.filter(link => !manager?.permissions || !link.permissions ||
+    link.permissions.every(permission => manager.permissions[permission] === true));
+  const selected = NAV.find(link => link.to === pathname);
+  const restricted = selected && !links.includes(selected);
+  return <EmployeeLayout title="Manager workspace" account={manager} links={links} logout={logout} loginPath="/manager/login">
+    {restricted && <p role="status">This workspace section requires permission from the Owner.</p>}
+  </EmployeeLayout>;
 }

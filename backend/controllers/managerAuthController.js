@@ -19,7 +19,7 @@ exports.managerLogin = async (req, res) => {
     res.json({
       success: true,
       token: genToken(manager, 'manager'),
-      manager: { _id: manager._id, name: manager.name, email: manager.email, role: 'manager' }
+      manager: { _id: manager._id, name: manager.name, email: manager.email, role: 'manager', permissions: manager.permissions }
     });
   } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }
 };
@@ -114,7 +114,7 @@ exports.getStaffProfile = async (req, res) => {
 exports.staffForgotPassword = async (req, res) => {
   try {
     const { email } = req.body;
-    const staff = await Staff.findOne({ email: email.toLowerCase() });
+    const staff = await Staff.findOne({ email: email.toLowerCase(), isActive: true });
     if (!staff) return res.status(404).json({ success: false, message: 'Is email se koi staff account nahi hai' });
     const otp = require('node:crypto').randomInt(100000, 1000000).toString();
     staff.resetOtp = hashOtp(otp);
@@ -128,7 +128,7 @@ exports.staffForgotPassword = async (req, res) => {
 exports.staffVerifyOtp = async (req, res) => {
   try {
     const { email, otp } = req.body;
-    const staff = await Staff.findOne({ email: email.toLowerCase() });
+    const staff = await Staff.findOne({ email: email.toLowerCase(), isActive: true });
     if (!staff || !otpMatches(staff.resetOtp, staff.resetOtpExpiry, otp))
       return res.status(400).json({ success: false, message: 'OTP galat hai' });
     if (staff.resetOtpExpiry < Date.now())
@@ -140,7 +140,7 @@ exports.staffVerifyOtp = async (req, res) => {
 exports.staffResetPassword = async (req, res) => {
   try {
     const { email, otp, newPassword } = req.body;
-    const staff = await Staff.findOne({ email: email.toLowerCase() });
+    const staff = await Staff.findOne({ email: email.toLowerCase(), isActive: true });
     if (!staff || !otpMatches(staff.resetOtp, staff.resetOtpExpiry, otp))
       return res.status(400).json({ success: false, message: 'OTP galat hai' });
     if (staff.resetOtpExpiry < Date.now())
