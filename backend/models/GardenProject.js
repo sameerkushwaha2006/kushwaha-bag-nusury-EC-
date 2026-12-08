@@ -43,5 +43,7 @@ const projectSchema = new Schema({
   invoice: { number: String, issuedAt: Date },
   history: [{ _id: false, action: String, actor: Schema.Types.ObjectId, recordedAt: Date }],
 }, { timestamps: true });
+projectSchema.index({ 'payments.recordedAt': 1 });
+projectSchema.index({ 'payments.refundedAt': 1 });
 projectSchema.index({ customer: 1, _id: -1 });
 module.exports = model('GardenProject', projectSchema);

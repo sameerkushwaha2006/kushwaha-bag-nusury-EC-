@@ -88,6 +88,7 @@ const NAV = [
   { to: '/manager/pos', icon: '₹', label: 'Point of sale', permissions: ['pos'] },
   { to: '/manager/consultations', icon: '♧', label: 'Plant Doctor', permissions: ['plantDoctor'], explicit: true },
   { to: '/manager/garden-projects', icon: '♧', label: 'Garden projects', permissions: ['gardenProjects'], explicit: true },
+  { to: '/manager/accounting', icon: '₹', label: 'Accounting', permissions: ['accounting'], explicit: true },
   { to: '/manager/bookings', icon: '♧', label: 'Mali bookings', permissions: ['bookings'], explicit: true },
   { to: '/manager/tasks', icon: '✓', label: 'Assignments', permissions: ['tasks'] },
   { to: '/manager/staff', icon: '👷', label: 'Staff' },

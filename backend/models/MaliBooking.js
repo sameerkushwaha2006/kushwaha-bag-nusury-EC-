@@ -69,6 +69,8 @@ const bookingSchema = new Schema({
   feedback: { rating: Number, comment: String },
 }, { timestamps: true });
 
+bookingSchema.index({ 'payments.recordedAt': 1 });
+bookingSchema.index({ 'payments.refundedAt': 1 });
 bookingSchema.index({ customer: 1, _id: -1 });
 bookingSchema.index({ 'assignment.staff': 1, 'quote.day': 1, status: 1, 'assignment.from': 1 });
 

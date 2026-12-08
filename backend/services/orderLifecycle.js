@@ -6,9 +6,10 @@ const Customer = require('../models/Customer');
 const nextStatus = { placed: 'confirmed', confirmed: 'packing', packing: 'shipped', shipped: 'out_for_delivery', out_for_delivery: 'delivered' };
 function fail(status, message) { throw Object.assign(new Error(message), { status }); }
 
-async function transitionOrder(id, status, actor, note = '', customerId, collected = false) {
+async function transitionOrder(id, status, actor, note = '', customerId, collected = false, collectedMethod = 'cash') {
   if (!mongoose.isObjectIdOrHexString(id)) fail(404, 'Order unavailable');
   if (typeof note !== 'string' || note.length > 2000) fail(400, 'Invalid note');
+  if (!['cash', 'offline_upi'].includes(collectedMethod)) fail(400, 'Invalid collection method');
   return mongoose.connection.transaction(async session => {
     const query = customerId ? { _id: id, customer: customerId } : { _id: id };
     const order = await Order.findOne(query).session(session);
@@ -34,6 +35,7 @@ async function transitionOrder(id, status, actor, note = '', customerId, collect
         if (order.paymentMethod === 'cod' && collected === true) {
           order.paymentStatus = 'paid';
           order.collectedAt = order.deliveredAt;
+          order.collectedMethod = collectedMethod;
         }
       }
     }

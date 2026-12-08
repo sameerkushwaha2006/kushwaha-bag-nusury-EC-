@@ -75,7 +75,7 @@ exports.getAllOrders = async (req, res) => {
 exports.updateOrderStatus = async (req, res) => {
   try {
     const { status, note } = req.body;
-    const { order, changed } = await transitionOrder(req.params.id, status, (req.staff || req.manager || req.owner).name, note, undefined, req.body.collected === true);
+    const { order, changed } = await transitionOrder(req.params.id, status, (req.staff || req.manager || req.owner).name, note, undefined, req.body.collected === true, req.body.collectedMethod);
     if (changed && ['delivered', 'ready_for_pickup'].includes(status)) {
       const customer = await Customer.findById(order.customer).select('email name');
       if (customer && order.fulfillment === 'pickup') sendPickupStatusEmail(order, customer.email);

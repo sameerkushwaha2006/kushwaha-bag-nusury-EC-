@@ -34,6 +34,7 @@ schema.index({ actor: 1, idempotencyKey: 1 }, { unique: true });
 schema.index({ reference: 1 }, { unique: true, partialFilterExpression: { reference: { $type: 'string' } } });
 schema.index({ refundReference: 1 }, { unique: true, partialFilterExpression: { refundReference: { $type: 'string' } } });
 schema.index({ createdAt: -1 });
+schema.index({ returnedAt: 1 });
 schema.set('toJSON', { transform(_doc, output) {
   delete output.idempotencyKey;
   delete output.fingerprint;

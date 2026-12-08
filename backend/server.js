@@ -72,6 +72,9 @@ const { projectCustomer, projectOperations } = require('./routes/gardenProjects'
 app.use('/api/customer/garden-projects', customerProtect, projectCustomer);
 app.use('/api/owner/garden-projects', ownerProtect, projectOperations);
 app.use('/api/manager/garden-projects', managerProtect, requireBookingPermission('gardenProjects'), projectOperations);
+const accounting = require('./routes/accounting');
+app.use('/api/owner/accounting', ownerProtect, accounting);
+app.use('/api/manager/accounting', managerProtect, requireBookingPermission('accounting'), accounting);
 const operations = require('./controllers/orderController');
 app.get('/api/owner/orders', ownerProtect, operations.getAllOrders);
 app.put('/api/owner/orders/:id/status', ownerProtect, operations.updateOrderStatus);

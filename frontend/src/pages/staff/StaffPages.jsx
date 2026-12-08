@@ -123,6 +123,7 @@ export function StaffOrders({ api = staffAPI, listPath = '/orders/all', detailPr
   const [orders, setOrders] = useState([]);
   const [filter, setFilter] = useState('');
   const [updating, setUpdating] = useState('');
+  const [tenders, setTenders] = useState({});
   const [loading, setLoading] = useState(true);
 
   const load = () => {
@@ -137,10 +138,11 @@ export function StaffOrders({ api = staffAPI, listPath = '/orders/all', detailPr
   const updateStatus = async (order, status) => {
     setStatusError('');
     const collected = status === 'delivered' && order.paymentMethod === 'cod';
-    if (collected && !window.confirm(order.fulfillment === 'pickup' ? 'Confirm pickup and cash collection?' : 'Confirm delivery and cash collection?')) return;
+    const collectedMethod = tenders[order._id] || 'cash';
+    if (collected && !window.confirm('Confirm receipt of payment by ' + (collectedMethod === 'cash' ? 'cash' : 'offline UPI') + '?')) return;
     setUpdating(order._id);
     try {
-      await api.put(`${detailPrefix}/${order._id}/status`, { status, collected });
+      await api.put(`${detailPrefix}/${order._id}/status`, { status, collected, collectedMethod });
       load();
     } catch (error) {
       setStatusError(error.response?.data?.message || 'Order update failed');
@@ -216,6 +218,10 @@ export function StaffOrders({ api = staffAPI, listPath = '/orders/all', detailPr
                     </td>
                     <td style={{ padding: '14px 16px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                        {o.paymentMethod === 'cod' && allowedStatuses(o)[1] === 'delivered' && <select aria-label="Payment collected by" value={tenders[o._id] || 'cash'}
+                          disabled={updating === o._id} onChange={event => setTenders({ ...tenders, [o._id]: event.target.value })}>
+                          <option value="cash">Cash</option><option value="offline_upi">Offline UPI</option>
+                        </select>}
                         {!['delivered', 'cancelled'].includes(o.orderStatus) ? (
                           <select className="form-control" style={{ fontSize: 13, padding: '8px 12px', width: 170, borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg)', color: 'var(--text)', cursor: 'pointer' }}
                             value={o.orderStatus}
