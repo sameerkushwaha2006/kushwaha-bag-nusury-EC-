@@ -24,7 +24,7 @@ export function LoginPage() {
 
   const { state } = useLocation();
   const destination = typeof state?.returnTo === 'string' &&
-    /^\/(checkout|support|garden-projects|consultations|bookings|orders(?:\/[a-f0-9]{24}\/receipt)?|profile|wishlist|order-success\/[a-f0-9]{24})$/.test(state.returnTo)
+    /^\/(checkout|plant-guide|support|garden-projects|consultations|bookings|orders(?:\/[a-f0-9]{24}\/receipt)?|profile|wishlist|order-success\/[a-f0-9]{24})$/.test(state.returnTo)
     ? state.returnTo : '/';
 
   const handleSubmit = async (e) => {

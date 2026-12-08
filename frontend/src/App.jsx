@@ -46,6 +46,8 @@ const GardenProjects = lazy(() => import('./components/employee/GardenProjects')
 const SandboxReconciliation = lazy(() => import('./pages/owner/SandboxReconciliation'));
 const Accounting = lazy(() => import('./components/employee/Accounting'));
 const Support = lazy(() => import('./components/employee/Support'));
+const CustomerPlantGuide = lazy(() => import('./components/employee/PlantGuide').then(module => ({ default: module.CustomerPlantGuide })));
+const OwnerPlantGuide = lazy(() => import('./components/employee/PlantGuide').then(module => ({ default: module.OwnerPlantGuide })));
 const StockLedger = lazy(() => import('./components/employee/StockLedger'));
 const PointOfSale = lazy(() => import('./components/employee/PointOfSale'));
 
@@ -107,6 +109,7 @@ export default function App() {
                 <Route path="/orders/:id/receipt" element={<CustomerLayout><CustomerGuard><OrderReceipt /></CustomerGuard></CustomerLayout>} />
                 <Route path="/orders" element={<CustomerLayout><CustomerGuard><OrdersPage /></CustomerGuard></CustomerLayout>} />
                 <Route path="/profile" element={<CustomerLayout><CustomerGuard><ProfilePage /></CustomerGuard></CustomerLayout>} />
+                <Route path="/plant-guide" element={<CustomerLayout><CustomerGuard><CustomerPlantGuide /></CustomerGuard></CustomerLayout>} />
                 <Route path="/consultations" element={<CustomerLayout><CustomerGuard><CustomerMaliBookings key="consultations" doctor /></CustomerGuard></CustomerLayout>} />
                 <Route path="/garden-projects" element={<CustomerLayout><CustomerGuard><GardenProjects /></CustomerGuard></CustomerLayout>} />
                 <Route path="/support" element={<CustomerLayout><CustomerGuard><Support /></CustomerGuard></CustomerLayout>} />
@@ -166,6 +169,7 @@ export default function App() {
                   <Route path="inventory" element={<StockLedger api={ownerAPI} prefix="/owner/inventory" />} />
                   <Route path="consultations" element={<SupervisorMaliBookings key="consultations" api={ownerAPI} prefix="/owner/consultations" doctor owner />} />
                   <Route path="garden-projects" element={<GardenProjects api={ownerAPI} prefix="/owner/garden-projects" />} />
+                  <Route path="plant-guide" element={<OwnerPlantGuide />} />
                   <Route path="payments" element={<SandboxReconciliation />} />
                   <Route path="accounting" element={<Accounting api={ownerAPI} prefix="/owner/accounting" owner />} />
                   <Route path="support" element={<Support api={ownerAPI} prefix="/owner/support" owner />} />

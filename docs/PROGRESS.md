@@ -224,3 +224,11 @@ Support answers retrieve current delivery settings, active service records, publ
 Ticket and reply email notifications use the existing Brevo transport when `SUPPORT_EMAIL_ENABLED=true` and a Brevo key is available. `SUPPORT_RECIPIENT` can override the Owner recipient. Customer notices require a verified email address. Emails contain the ticket reference and omit the private conversation. Notification failures preserve the ticket and can be retried from the Owner dashboard. No live messages were sent during development.
 
 All 18 serial MongoDB tests and the frontend build passed. The support test covers grounded answers, exclusion of internal costs and archived products, refusal to act on private records, role boundaries, request replay, account isolation, replies, notification recipients, read status and resolution. Additive ticket collection, no backfill. Next: Phase 16 plant identification and care recommendations.
+
+## Phase 16 plant photo matching and recommendations
+
+The Plant Guide compares a customer photo against the nursery's Owner-verified reference library. The Owner assigns light, space and maintenance preferences to a published plant with a botanical name and verifies its reference photo. The system retains small reference descriptors rather than storing the uploads. Customer images are processed locally and discarded. Ambiguous, low-detail and distant comparisons return no result. Matches are visual candidates and never confirm species or disease. Optional symptom checks are preliminary and can lead to a Plant Doctor consultation.
+
+Recommendations filter the same reference library for suitable conditions and in-stock public products. Publishing requires real nursery reference photos. Model accuracy against a representative set of plant photos remains unmeasured, and this implementation is limited to the nursery reference set. No external model or paid service is used. The reference collection is additive.
+
+All 19 serial MongoDB tests and the frontend build passed. The plant guide test covers upload validation, Owner-only reference management, ambiguous matches, preliminary guidance, withholding internal costs, matching growing conditions, archived references and changed identities. Next: Phase 17 demand forecasting and business analytics.

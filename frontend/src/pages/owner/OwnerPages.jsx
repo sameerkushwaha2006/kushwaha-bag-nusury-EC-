@@ -11,6 +11,7 @@ const navigation = [
   { to: '/owner/coupons', icon: '🎁', label: 'Coupons' },
   { to: '/owner/consultations', icon: '♧', label: 'Plant Doctor' },
   { to: '/owner/garden-projects', icon: '♧', label: 'Garden projects' },
+  { to: '/owner/plant-guide', icon: '♧', label: 'Plant references' },
   { to: '/owner/support', icon: '☏', label: 'Support' },
   { to: '/owner/accounting', icon: '₹', label: 'Accounting' },
   { to: '/owner/payments', icon: '₹', label: 'Sandbox payments' },

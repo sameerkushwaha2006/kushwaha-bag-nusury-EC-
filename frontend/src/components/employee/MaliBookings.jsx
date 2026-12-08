@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import SandboxPayment from '../common/SandboxPayment';
 import { useSandboxPayments } from '../../services/sandboxPayments';
 import { useCallback, useEffect, useState } from 'react';
@@ -173,6 +174,7 @@ export function CustomerMaliBookings({ doctor = false }) {
   return <main className="container booking-page">
     <h1>{doctor ? 'Plant Doctor' : 'Book a Mali'}</h1>
     {error && <p role="alert">{error}</p>}
+    {doctor && <Link to="/plant-guide">Compare a plant photo or find plants for your space</Link>}
     {doctor && <PreliminaryCare prefix={prefix} run={run} busy={busy} />}
     <section id="request-appointment"><BookingForm {...model} doctor={doctor} followUp={followUp} clearFollowUp={() => setFollowUp(null)} /></section>
     <h2>{doctor ? 'Consultation history' : 'Your bookings'}</h2>
