@@ -43,6 +43,7 @@ const productSchema = new mongoose.Schema({
 
   tags: [String],
   badge: { type: String, enum: ['new', 'bestseller', 'offer', 'limited', 'trending', ''], default: '' },
+  pickupOnly: { type: Boolean, default: false },
   isFeatured: { type: Boolean, default: false },
   isActive: { type: Boolean, default: true },
 

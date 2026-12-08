@@ -25,7 +25,10 @@ async function transitionOrder(id, status, actor, note = '', customerId, collect
       order.cancelledAt = new Date();
       order.cancelReason = note;
     } else {
-      if (customerId || nextStatus[order.orderStatus] !== status) fail(409, 'Invalid order transition');
+      const next = order.fulfillment === 'pickup' && order.orderStatus === 'packing' ? 'ready_for_pickup'
+        : order.fulfillment === 'pickup' && order.orderStatus === 'ready_for_pickup' ? 'delivered'
+        : nextStatus[order.orderStatus];
+      if (customerId || next !== status) fail(409, 'Invalid order transition');
       if (status === 'delivered') {
         order.deliveredAt = new Date();
         if (order.paymentMethod === 'cod' && collected === true) {

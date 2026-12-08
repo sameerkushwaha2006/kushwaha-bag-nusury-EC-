@@ -11,7 +11,7 @@ Branch `development/nursery-platform` starts at f48557660f76851f6edfafe0744e75d0
 | 4 | VERIFIED | Owner and employee lifecycle tested locally. Google linking and signup verified with provider mocks. Live Google setup pending. |
 | 5 | VERIFIED | Catalogue roles, categories, variants, SKU, CSV and XLSX import, and duplication passed local verification. Cross-module fields follow their owning phases. |
 | 6 | VERIFIED | Core role workspaces, assignments, fulfillment and Owner coupon controls verified. Later operating modules remain in their owning phases. |
-| 7 | NOT STARTED | Complete customer commerce, delivery, pickup and invoices |
+| 7 | VERIFIED | Customer commerce, delivery, pickup, receipts and return requests verified locally. Settlement is tracked in Phases 13 and 14. |
 | 8 | NOT STARTED | Shared stock ledger, POS and closing |
 | 9 | NOT STARTED | Scoped offers and delegated coupon limits |
 | 10 | NOT STARTED | Service booking and conflict-safe scheduling |
@@ -132,3 +132,11 @@ All 12 backend tests and the production build passed. The new database test cove
 The Owner can manage orders and coupons alongside employees, catalogue and assignments. Managers with Orders access can progress fulfillment through the same lifecycle as the Owner. Product archival is a separate Manager permission. Database regression coverage verified unauthorized Manager order updates and archive attempts, Owner order transitions and Owner-only coupon administration. All 12 backend tests and the frontend build passed.
 
 Phase 6 core workspaces are locally verified. POS, services, quotations, accounting, support, provider refunds and AI panels will be attached when their workflows exist. Phase 7 starts with pickup, local delivery settings and address selection.
+
+## Phase 7 commerce checkpoint
+
+Owner-configured local delivery pincodes, fees, free-delivery threshold and optional store pickup now drive checkout. Products can require pickup. The server rejects incompatible fulfillment and snapshots the pickup address or delivery address. Pickup has a ready-for-collection state and confirms collection before recognizing cash. Customers can save and reuse delivery addresses, track orders, print summaries and paid receipts, and submit one return or refund request per received order. Approval, money movement and statutory tax invoices remain in the payment and accounting phases.
+
+The MongoDB suite passed 12/12, including postcode filtering, pickup-only rollback, custom paise fees, pickup state transitions, and return-request ownership and retries. Mobile Chromium verified pickup checkout, confirmation and print mode with API fixtures. Production build passed, with employee workspaces split into separate chunks. Brevo templates were connected but live sending remains unverified.
+
+Next: Phase 8 stock movement journal, POS checkout and reconciliation.

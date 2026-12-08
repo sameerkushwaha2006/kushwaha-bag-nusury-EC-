@@ -19,6 +19,8 @@ const orderSchema = new mongoose.Schema({
   }],
 
   phone: { type: String, required: true },
+  fulfillment: { type: String, enum: ['delivery', 'pickup'], default: 'delivery' },
+  pickupLocation: String,
   deliveryAddress: {
     name: String, street: String, city: String,
     state: String, pincode: String, landmark: String
@@ -35,7 +37,7 @@ const orderSchema = new mongoose.Schema({
 
   orderStatus: {
     type: String,
-    enum: ['placed', 'confirmed', 'packing', 'shipped', 'out_for_delivery', 'delivered', 'cancelled'],
+    enum: ['placed', 'confirmed', 'packing', 'shipped', 'out_for_delivery', 'ready_for_pickup', 'delivered', 'cancelled'],
     default: 'placed'
   },
 
@@ -48,6 +50,11 @@ const orderSchema = new mongoose.Schema({
 
   notes: { type: String, default: '' },
   cancelReason: { type: String, default: '' },
+  returnRequest: {
+    reason: { type: String, maxlength: 1000 },
+    requestedAt: Date,
+    status: { type: String, enum: ['requested', 'approved', 'declined', 'refunded'] },
+  },
   deliveredAt: Date,
   collectedAt: Date,
   cancelledAt: Date

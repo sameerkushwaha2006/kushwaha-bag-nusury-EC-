@@ -44,4 +44,45 @@ test('replica set checkout, redemption, retries and cancellation', { skip: proce
   assert.equal((await Customer.findById(customer)).totalSpent, 0);
   await assert.rejects(checkout(customer, input, 'attempt_3'), { status: 400 });
   assert.equal((await Product.findById(p)).stock, 1);
+  const { DeliverySettings } = require('../models/DeliverySettings');
+  await DeliverySettings.create({ _id: 'store', pickupEnabled: true, pickupLocation: 'Test shop',
+    deliveryFee: 35.25, freeDeliveryAt: null, pincodes: ['233001'] });
+  const regular = { ...input, couponCode: '' };
+  await assert.rejects(checkout(customer, regular, 'outside_zone'), { status: 400 });
+  assert.equal((await Product.findById(p)).stock, 1);
+  const withinZone = { ...regular, deliveryAddress: { ...regular.deliveryAddress, pincode: '233001' } };
+  const delivery = (await checkout(customer, withinZone, 'within_zone')).order;
+  assert.equal(delivery.totalAmount, 134.25);
+  await transitionOrder(delivery.id, 'cancelled', 'fixture', '', customer.id);
+  await Product.findByIdAndUpdate(p, { pickupOnly: true });
+  await assert.rejects(checkout(customer, withinZone, 'pickup_only'), { status: 400 });
+  const { order: pickup } = await checkout(customer, { ...withinZone, fulfillment: 'pickup' }, 'pickup_one');
+  assert.equal(pickup.deliveryCharge, 0);
+  assert.equal(pickup.pickupLocation, 'Test shop');
+  assert.equal(pickup.deliveryAddress.street, undefined);
+  await transitionOrder(pickup.id, 'confirmed', 'fixture');
+  await transitionOrder(pickup.id, 'packing', 'fixture');
+  await assert.rejects(transitionOrder(pickup.id, 'shipped', 'fixture'), { status: 409 });
+  await transitionOrder(pickup.id, 'ready_for_pickup', 'fixture');
+  const collected = await transitionOrder(pickup.id, 'delivered', 'fixture', '', undefined, true);
+  assert.equal(collected.order.paymentStatus, 'paid');
+  process.env.JWT_SECRET = randomUUID();
+  const jwt = require('jsonwebtoken');
+  const guest = await Customer.create({ name: 'Other shopper', phone: '0000000001', password: randomUUID() });
+  const server = require('../server').listen(0, '127.0.0.1');
+  await new Promise(resolve => server.once('listening', resolve));
+  try {
+    const requestReturn = (id, account) => fetch(`http://127.0.0.1:${server.address().port}/api/orders/${id}/return-request`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' +
+        jwt.sign({ role: 'customer', id: account.id, version: 0 }, process.env.JWT_SECRET) },
+      body: JSON.stringify({ reason: 'Damaged after transport' }),
+    });
+    assert.equal((await requestReturn(pickup.id, guest)).status, 404);
+    assert.equal((await requestReturn(delivery.id, customer)).status, 409);
+    assert.equal((await requestReturn(pickup.id, customer)).status, 201);
+    assert.equal((await requestReturn(pickup.id, customer)).status, 200);
+    const returned = await Order.findById(pickup.id);
+    assert.equal(returned.returnRequest.status, 'requested');
+    assert.equal(returned.paymentStatus, 'paid');
+  } finally { await new Promise(resolve => server.close(resolve)); }
 });

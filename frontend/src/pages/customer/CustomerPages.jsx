@@ -1,6 +1,6 @@
 import GoogleCustomerSignIn from './GoogleCustomerSignIn';
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { useCustomerAuth } from '../../context/AuthContexts';
 import { customerAPI } from '../../services/api';
 
@@ -39,35 +39,37 @@ export function ProductCardWishlist({ product: p }) {
 // ORDER SUCCESS
 // ──────────────────────────────
 export function OrderSuccessPage() {
-  return (
-    <div style={{
-      minHeight: '80vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
-      background: 'radial-gradient(ellipse at 50% 50%, rgba(76,175,80,0.08) 0%, transparent 70%), var(--bg)',
-      padding: '20px',
-    }}>
-      <div style={{ textAlign: 'center', maxWidth: 480, background: 'var(--surface)', padding: '40px 20px', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border)', boxShadow: '0 10px 30px rgba(0,0,0,0.05)' }}>
-        <div style={{ fontSize: 'clamp(60px, 15vw, 80px)', marginBottom: 20, animation: 'bounceIn .6s ease' }}>🎉</div>
-        <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(32px, 8vw, 40px)', fontWeight: 700, marginBottom: 12, color: '#81c784' }}>
-          Order Ho Gaya!
-        </h1>
-        <p style={{ color: 'var(--text-muted)', fontSize: 'clamp(14px, 4vw, 16px)', marginBottom: 12, lineHeight: 1.6 }}>
-          Aapka order successfully place ho gaya hai! Jaldi hi aapke poudhe pohunch jayenge. 🌱
-        </p>
-        <p style={{ color: 'var(--gold)', fontSize: 13, marginBottom: 32, fontWeight: 600 }}>
-          📧 Confirmation email check karo (spam bhi check karo!)
-        </p>
-        <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-          <Link to="/orders" className="btn btn-primary" style={{ padding: '12px 24px', borderRadius: 8, fontWeight: 700, flex: '1 1 auto', textAlign: 'center' }}>📦 Mere Orders</Link>
-          <Link to="/shop" className="btn btn-outline" style={{ padding: '12px 24px', borderRadius: 8, fontWeight: 700, flex: '1 1 auto', textAlign: 'center' }}>🌿 Aur Kharido</Link>
-        </div>
-      </div>
-      <style>{`@keyframes bounceIn{0%{transform:scale(0)}60%{transform:scale(1.1)}100%{transform:scale(1)}}`}</style>
+  const { id } = useParams();
+  const [order, setOrder] = useState(null);
+  const [error, setError] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    customerAPI.get(`/orders/${id}`, { signal: controller.signal }).then(({ data }) => setOrder(data.order))
+      .catch(() => { if (!controller.signal.aborted) setError(true); });
+    return () => controller.abort();
+  }, [id]);
+
+  return <main className="container page-wrap">
+    {error ? <p role="alert">Order details could not load. Check your order history.</p> : !order
+      ? <p role="status">Loading your order…</p>
+      : <>
+        <h1>Order received</h1>
+        <p>Order {order.orderNumber}</p>
+        {order.fulfillment === 'pickup'
+          ? <p>Pickup at {order.pickupLocation}. Check your order status before collecting it.</p>
+          : <p>We’ll prepare your order for local delivery.</p>}
+        <Link className="btn btn-outline" to={`/orders/${id}/receipt`}>View order summary</Link>
+      </>}
+    <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 16 }}>
+      <Link to="/orders" className="btn btn-primary">My orders</Link>
+      <Link to="/shop" className="btn btn-outline">Continue shopping</Link>
     </div>
-  );
+  </main>;
 }
 
 const STATUS_STEPS = ['placed','confirmed','packing','shipped','out_for_delivery','delivered'];
-const STATUS_LABELS = { placed:'Placed', confirmed:'Confirmed', packing:'Packing', shipped:'Shipped', out_for_delivery:'Out for Delivery', delivered:'Delivered', cancelled:'Cancelled' };
+const PICKUP_STEPS = ['placed', 'confirmed', 'packing', 'ready_for_pickup', 'delivered'];
+const STATUS_LABELS = { placed:'Placed', confirmed:'Confirmed', packing:'Packing', shipped:'Shipped', out_for_delivery:'Out for Delivery', ready_for_pickup:'Ready for pickup', delivered:'Delivered', cancelled:'Cancelled' };
 
 // ──────────────────────────────
 // ORDERS PAGE
@@ -77,6 +79,10 @@ export function OrdersPage() {
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState(null);
   const [cancelling, setCancelling] = useState(false);
+  const [returnMessage, setReturnMessage] = useState('');
+  const [sendingReturn, setSendingReturn] = useState(false);
+  const steps = selected?.fulfillment === 'pickup' ? PICKUP_STEPS : STATUS_STEPS;
+  const statusLabel = (order, status) => order.fulfillment === 'pickup' && status === 'delivered' ? 'Collected' : STATUS_LABELS[status];
 
   useEffect(() => {
     customerAPI.get('/orders/my').then(r => setOrders(r.data.orders || [])).finally(() => setLoading(false));
@@ -91,6 +97,22 @@ export function OrdersPage() {
     setSelected(null);
     setCancelling(false);
   };
+
+  async function requestReturn(event) {
+    event.preventDefault();
+    setSendingReturn(true);
+    setReturnMessage('');
+    const id = selected._id;
+    try {
+      const { data } = await customerAPI.post(`/orders/${id}/return-request`, {
+        reason: new FormData(event.currentTarget).get('reason'),
+      });
+      const apply = order => order?._id === id ? { ...order, returnRequest: data.returnRequest } : order;
+      setOrders(orders => orders.map(apply));
+      setSelected(apply);
+    } catch (error) { setReturnMessage(error.response?.data?.message || 'Request could not be submitted.'); }
+    finally { setSendingReturn(false); }
+  }
 
   if (loading) return <div className="spinner-wrap" style={{ display: 'flex', justifyContent: 'center', padding: 40 }}><div className="spinner" /></div>;
 
@@ -136,7 +158,7 @@ export function OrdersPage() {
                   </div>
                   <div style={{ textAlign: 'right', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 8 }}>
                     <span className={`status-badge status-${order.orderStatus}`} style={{ padding: '4px 10px', borderRadius: 20, fontSize: 12, fontWeight: 600, background: 'var(--surface2)' }}>
-                      {STATUS_LABELS[order.orderStatus]}
+                      {statusLabel(order, order.orderStatus)}
                     </span>
                     <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(18px, 4vw, 22px)', fontWeight: 700, color: 'var(--gold-light)' }}>
                       ₹{order.totalAmount}
@@ -159,8 +181,8 @@ export function OrdersPage() {
               {selected.orderStatus !== 'cancelled' && (
                 <div style={{ marginBottom: 24, overflowX: 'auto', paddingBottom: 8 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', minWidth: 280 }}>
-                    {STATUS_STEPS.map((s, i) => {
-                      const currentIdx = STATUS_STEPS.indexOf(selected.orderStatus);
+                    {steps.map((s, i) => {
+                      const currentIdx = steps.indexOf(selected.orderStatus);
                       const done = i <= currentIdx;
                       return (
                         <div key={s} style={{ textAlign: 'center', flex: 1, position: 'relative' }}>
@@ -173,7 +195,7 @@ export function OrdersPage() {
                             transition: 'all .3s', position: 'relative', zIndex: 2
                           }}>{done ? '✓' : i+1}</div>
                           <div style={{ fontSize: 10, color: done ? 'var(--gold)' : 'var(--text-dim)', textAlign: 'center', fontWeight: done ? 600 : 400 }}>
-                            {STATUS_LABELS[s].split(' ')[0]}
+                            {statusLabel(selected, s)}
                           </div>
                         </div>
                       );
@@ -214,10 +236,24 @@ export function OrdersPage() {
 
               {/* Address */}
               <div style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 20, lineHeight: 1.6, background: 'var(--bg)', padding: 12, borderRadius: 8, border: '1px solid var(--border)' }}>
-                <strong style={{ color: 'var(--text)', display: 'block', marginBottom: 4 }}>📍 Delivery Address</strong>
-                {selected.deliveryAddress?.name}<br/>
-                {selected.deliveryAddress?.street}, {selected.deliveryAddress?.city} - {selected.deliveryAddress?.pincode}
+                <strong style={{ color: 'var(--text)', display: 'block', marginBottom: 4 }}>{selected.fulfillment === 'pickup' ? 'Pickup location' : 'Delivery address'}</strong>
+                {selected.fulfillment === 'pickup' ? selected.pickupLocation : <>
+                  {selected.deliveryAddress?.name}<br />
+                  {selected.deliveryAddress?.street}, {selected.deliveryAddress?.city} - {selected.deliveryAddress?.pincode}
+                </>}
               </div>
+
+              <Link className="btn btn-outline" to={`/orders/${selected._id}/receipt`}>Printable order summary</Link>
+
+              {selected.returnRequest?.status ? <p role="status">Return or refund request: {selected.returnRequest.status}</p>
+                : selected.orderStatus === 'delivered' && <details style={{ marginBlock: 12 }}>
+                  <summary>Request a return or refund</summary>
+                  <form onSubmit={requestReturn}>
+                    <label className="form-group">Reason<textarea className="form-control" name="reason" maxLength={1000} required /></label>
+                    {returnMessage && <p role="alert">{returnMessage}</p>}
+                    <button className="btn btn-outline" disabled={sendingReturn}>Send request</button>
+                  </form>
+                </details>}
 
               {/* Cancel */}
               {['placed', 'confirmed'].includes(selected.orderStatus) && (

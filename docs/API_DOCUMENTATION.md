@@ -126,3 +126,7 @@ Catalogue import accepts the previous JSON CSV contract or a multipart `file` co
 ### Phase 6 work assignments
 
 Owner and delegated Managers use `/api/owner/tasks` and `/api/manager/tasks`. List by `day` in India local date format, list `/assignees`, create tasks, resolve reports or cancel assignments at `/:id/status`, and read authenticated evidence at `/:id/photo`. Staff use `/api/staff/tasks` for their own today and overdue list, progress updates and `/stock-issues` reports. Completion and reporting accept optional multipart `photo`. Task photo payloads are private and are absent from list responses.
+
+### Phase 7 fulfillment, receipts and returns
+
+`GET /api/delivery` returns current fulfillment settings. `PUT /api/delivery` requires the Owner role. Checkout accepts `fulfillment` as `delivery` or `pickup`. Older clients default to delivery. The checkout transaction reads the configured fees and pincodes and enforces pickup-only products. Pickup status progresses through `ready_for_pickup` and then `delivered` on collection. Customers retrieve their order summary or paid receipt through the existing ownership-scoped order endpoint and can submit a reason at `POST /api/orders/:id/return-request` for delivered orders. This records a request for review.

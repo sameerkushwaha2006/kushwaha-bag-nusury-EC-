@@ -1,10 +1,11 @@
+const { isObjectIdOrHexString } = require('mongoose');
 const { transitionOrder } = require('../services/orderLifecycle');
 const Order = require('../models/Order');
 const Product = require('../models/Product');
 const Customer = require('../models/Customer');
 const { Coupon, Notification } = require('../models/Others');
 const { checkStockAlerts } = require('../utils/stockChecker');
-const { sendOrderPlacedEmail, sendOrderDeliveredEmail } = require('../utils/emailService');
+const { sendOrderPlacedEmail, sendOrderDeliveredEmail, sendPickupStatusEmail } = require('../utils/emailService');
 
 const { checkout } = require('../services/checkout');
 
@@ -13,7 +14,8 @@ exports.placeOrder = async (req, res) => {
     const { order, created } = await checkout(req.customer, req.body, req.get('Idempotency-Key'));
     if (created) {
       checkStockAlerts();
-      sendOrderPlacedEmail(order, req.customer.email, req.customer.name);
+      if (order.fulfillment === 'pickup') sendPickupStatusEmail(order, req.customer.email);
+      else sendOrderPlacedEmail(order, req.customer.email, req.customer.name);
     }
     res.status(created ? 201 : 200).json({ success: true, order });
   } catch (err) {
@@ -73,12 +75,33 @@ exports.updateOrderStatus = async (req, res) => {
   try {
     const { status, note } = req.body;
     const { order, changed } = await transitionOrder(req.params.id, status, (req.staff || req.manager || req.owner).name, note, undefined, req.body.collected === true);
-    if (changed && status === 'delivered') {
-      const customer = await require('../models/Customer').findById(order.customer).select('email name');
-      if (customer) sendOrderDeliveredEmail(order, customer.email, customer.name);
+    if (changed && ['delivered', 'ready_for_pickup'].includes(status)) {
+      const customer = await Customer.findById(order.customer).select('email name');
+      if (customer && order.fulfillment === 'pickup') sendPickupStatusEmail(order, customer.email);
+      else if (customer) sendOrderDeliveredEmail(order, customer.email, customer.name);
     }
     res.json({ success: true, order });
   } catch (err) {
     res.status(err.status || 500).json({ success: false, message: err.status ? err.message : 'Order update unavailable' });
   }
+};
+
+
+exports.requestReturn = async (req, res, next) => {
+  const { reason } = req.body || {};
+  if (!isObjectIdOrHexString(req.params.id)) return res.status(404).json({ success: false, message: 'Order unavailable' });
+  if (typeof reason !== 'string' || !reason.trim() || reason.length > 1000)
+    return res.status(400).json({ success: false, message: 'Enter a reason for the request' });
+  try {
+    const target = { _id: req.params.id, customer: req.customer._id };
+    const existing = await Order.findOne(target).select('orderStatus returnRequest').lean();
+    if (!existing) return res.status(404).json({ success: false, message: 'Order unavailable' });
+    if (existing.orderStatus !== 'delivered') return res.status(409).json({ success: false, message: 'The order must be received first' });
+    if (existing.returnRequest?.status) return res.json({ success: true, returnRequest: existing.returnRequest });
+    const returnRequest = { reason: reason.trim(), requestedAt: new Date(), status: 'requested' };
+    const order = await Order.findOneAndUpdate({ ...target, orderStatus: 'delivered', 'returnRequest.status': null },
+      { $set: { returnRequest } }, { new: true });
+    if (!order) return res.status(409).json({ success: false, message: 'Order changed. Reload and try again.' });
+    res.status(201).json({ success: true, returnRequest: order.returnRequest });
+  } catch (err) { next(err); }
 };

@@ -152,8 +152,14 @@ exports.changePassword = async (req, res) => {
 exports.addAddress = async (req, res) => {
   try {
     const customer = await Customer.findById(req.customer._id);
-    if (req.body.isDefault) customer.addresses.forEach(a => (a.isDefault = false));
-    customer.addresses.push(req.body);
+    const { street, city, pincode, state = '', landmark = '', label = 'Home', isDefault = false } = req.body || {};
+    if ([street, city, pincode, state, landmark, label].some(value => typeof value !== 'string' || value.length > 500) ||
+        !street.trim() || !city.trim() || !/^\d{6}$/.test(pincode) || typeof isDefault !== 'boolean')
+      return res.status(400).json({ success: false, message: 'Check your delivery address and six-digit pincode' });
+    if (customer.addresses.length >= 20)
+      return res.status(409).json({ success: false, message: 'Address book is full' });
+    if (isDefault) customer.addresses.forEach(address => (address.isDefault = false));
+    customer.addresses.push({ street, city, pincode, state, landmark, label, isDefault });
     await customer.save();
     res.json({ success: true, addresses: customer.addresses });
   } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }

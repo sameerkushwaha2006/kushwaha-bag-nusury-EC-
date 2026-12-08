@@ -3,6 +3,7 @@ const { createHash } = require('node:crypto');
 const Product = require('../models/Product');
 const Order = require('../models/Order');
 const Customer = require('../models/Customer');
+const { deliverySettings } = require('../models/DeliverySettings');
 const { Coupon, Notification } = require('../models/Others');
 
 function reject(message, status = 400) {
@@ -37,18 +38,24 @@ async function checkout(customer, input, key) {
   const lines = cartLines(input.items);
   if (key !== undefined && (typeof key !== 'string' || !/^[a-zA-Z0-9_-]{8,100}$/.test(key))) reject('Invalid checkout key');
   if (typeof input.phone !== 'string' || !/^\d{10}$/.test(input.phone)) reject('Invalid phone');
+  const fulfillment = input.fulfillment === undefined ? 'delivery' : input.fulfillment;
+  if (!['delivery', 'pickup'].includes(fulfillment)) reject('Invalid fulfillment method');
   const address = {};
-  for (const field of ['name', 'street', 'city', 'state', 'pincode', 'landmark']) {
-    const value = input.deliveryAddress?.[field] ?? '';
-    if (typeof value !== 'string' || value.length > 500) reject('Invalid address');
-    address[field] = value.trim();
+  if (fulfillment === 'delivery') {
+    for (const field of ['name', 'street', 'city', 'state', 'pincode', 'landmark']) {
+      const value = input.deliveryAddress?.[field] ?? '';
+      if (typeof value !== 'string' || value.length > 500) reject('Invalid address');
+      address[field] = value.trim();
+    }
+    if (!address.street || !address.city || !address.pincode) reject('Incomplete address');
   }
-  if (!address.street || !address.city || !address.pincode) reject('Incomplete address');
   const code = input.couponCode ?? '';
   const notes = input.notes ?? '';
   if (typeof code !== 'string' || typeof notes !== 'string' || notes.length > 2000) reject('Invalid checkout details');
   const couponCode = code.trim().toUpperCase();
-  const fingerprint = createHash('sha256').update(JSON.stringify([lines, address, input.phone, couponCode, notes])).digest('hex');
+  const checkoutIdentity = [lines, address, input.phone, couponCode, notes];
+  if (fulfillment === 'pickup') checkoutIdentity.push('pickup');
+  const fingerprint = createHash('sha256').update(JSON.stringify(checkoutIdentity)).digest('hex');
   async function previous(session) {
     if (!key) return null;
     const order = await Order.findOne({ customer: customer._id, checkoutKey: key }).session(session);
@@ -59,12 +66,17 @@ async function checkout(customer, input, key) {
     return await mongoose.connection.transaction(async session => {
       const replay = await previous(session);
       if (replay) return replay;
+      const settings = await deliverySettings(session);
+      if (fulfillment === 'pickup' && !settings.pickupEnabled) reject('Store pickup is unavailable', 409);
+      if (fulfillment === 'delivery' && settings.pincodes.length && !settings.pincodes.includes(address.pincode))
+        reject('Local delivery is unavailable for this pincode');
       let subtotal = 0;
       const items = [];
       for (const [id, quantity] of lines) {
         const p = await Product.findOneAndUpdate({ _id: id, isActive: true, stock: { $gte: quantity } },
           { $inc: { stock: -quantity, sold: quantity } }, { session });
         if (!p) reject('Insufficient stock or unavailable product', 409);
+        if (p.pickupOnly && fulfillment !== 'pickup') reject(`${p.name} is available for store pickup only`);
         const price = p.discountPrice > 0 ? p.discountPrice : p.price;
         const paise = Math.round(price * 100);
         subtotal += paise * quantity;
@@ -78,9 +90,11 @@ async function checkout(customer, input, key) {
         coupon.usedCount += 1;
         await coupon.save({ session });
       }
-      const deliveryCharge = subtotal >= 50000 ? 0 : 50;
-      const totalAmount = (subtotal - discount + deliveryCharge * 100) / 100;
-      const order = new Order({ customer: customer._id, items, phone: input.phone, deliveryAddress: address,
+      const freeThreshold = settings.freeDeliveryAt === null ? Infinity : Math.round(settings.freeDeliveryAt * 100);
+      const deliveryCharge = fulfillment === 'pickup' || subtotal >= freeThreshold ? 0 : settings.deliveryFee;
+      const totalAmount = (subtotal - discount + Math.round(deliveryCharge * 100)) / 100;
+      const order = new Order({ customer: customer._id, items, phone: input.phone, fulfillment,
+        ...(fulfillment === 'pickup' ? { pickupLocation: settings.pickupLocation } : { deliveryAddress: address }),
         notes, couponCode, subtotal: subtotal / 100, discount: discount / 100, deliveryCharge, totalAmount,
         checkoutKey: key, checkoutFingerprint: key ? fingerprint : undefined,
         statusHistory: [{ status: 'placed', updatedBy: customer.name }] });

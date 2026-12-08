@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { staffAPI } from '../../services/api';
-import './workTasks.css';
 
 const kinds = {
   watering: ['Watering', 'सिंचाई'],

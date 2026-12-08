@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useStaffAuth } from '../../context/AuthContexts';
 import { customerAPI, staffAPI } from '../../services/api';
 
-const EMPTY = { name:'',nameHindi:'',botanicalName:'',sku:'',purchaseCost:'',variantLabel:'',stockUnit:'piece',category:'',description:'',price:'',discountPrice:'',stock:'',stockThreshold:'10',tags:'',badge:'',isFeatured:false,isActive:true,careTips:{sunlight:'',water:'',soil:'',fertilizer:''},specifications:{height:'',potSize:'',difficulty:'Easy'} };
+const EMPTY = { name:'',nameHindi:'',botanicalName:'',sku:'',purchaseCost:'',variantLabel:'',stockUnit:'piece',category:'',description:'',price:'',discountPrice:'',stock:'',stockThreshold:'10',tags:'',badge:'',pickupOnly:false,isFeatured:false,isActive:true,careTips:{sunlight:'',water:'',soil:'',fertilizer:''},specifications:{height:'',potSize:'',difficulty:'Easy'} };
 
 // ─────────────────────────────────────
 // PRODUCTS LIST
@@ -241,7 +241,7 @@ export function AddEditProductPage({ api = staffAPI, prefix = '/products', porta
     e.preventDefault(); setError(''); setLoading(true);
     try {
       const fd = new FormData();
-      ['name','nameHindi','botanicalName','sku','variantLabel','stockUnit','category','description','tags','badge','isFeatured','isActive'].forEach(k => fd.append(k, form[k]));
+      ['name','nameHindi','botanicalName','sku','variantLabel','stockUnit','category','description','tags','badge','pickupOnly','isFeatured','isActive'].forEach(k => fd.append(k, form[k]));
       if (variantOf) fd.append('variantOf', variantOf);
       if (allowPricing) {
         fd.append('price', form.price);
@@ -334,6 +334,7 @@ export function AddEditProductPage({ api = staffAPI, prefix = '/products', porta
                   <input type="checkbox" name="isActive" checked={form.isActive} onChange={handle} style={{ accentColor: 'var(--success)', width: 18, height: 18, cursor: 'pointer' }} />
                   ✅ Active
                 </label>
+                <label><input type="checkbox" name="pickupOnly" checked={form.pickupOnly} onChange={handle} /> Store pickup only</label>
               </div>
             </SectionCard>
           </div>

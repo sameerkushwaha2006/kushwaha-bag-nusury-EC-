@@ -272,3 +272,22 @@ exports.sendRegistrationOtp = async (email, otp, name) => {
     console.log(`📧 Registration OTP email sent to ${email}`);
   } catch (err) { console.error('❌ Registration OTP email error:', err.message, err.code); throw err; }
 };
+exports.sendPickupStatusEmail = async (order, customerEmail) => {
+  if (!customerEmail) return;
+  const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  })[char]);
+  const status = {
+    placed: 'Order received',
+    ready_for_pickup: 'Ready for pickup',
+    delivered: 'Order collected',
+  }[order.orderStatus];
+  if (!status) return;
+  try {
+    await sendEmail({
+      to: customerEmail,
+      subject: `${status} · ${order.orderNumber} | Kushwaha Baag Nursery`,
+      html: `<h1>${status}</h1><p>Order ${escape(order.orderNumber)}</p><p>Pickup location: ${escape(order.pickupLocation)}</p><p>Total: ₹${escape(order.totalAmount)}</p>`,
+    });
+  } catch { console.error('Pickup email could not be sent'); }
+};

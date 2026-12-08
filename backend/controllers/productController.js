@@ -103,7 +103,7 @@ exports.staffGetProduct = async (req, res, next) => {
 const { isRupeeAmount } = require('../utils/money');
 
 const editableFields = new Set(['name', 'nameHindi', 'botanicalName', 'sku', 'variantOf', 'variantLabel', 'stockUnit', 'purchaseCost', 'category', 'description', 'price', 'discountPrice',
-  'stock', 'stockThreshold', 'tags', 'badge', 'isFeatured', 'isActive', 'careTips', 'specifications']);
+  'stock', 'stockThreshold', 'tags', 'badge', 'isFeatured', 'isActive', 'pickupOnly', 'careTips', 'specifications']);
 
 function productFields(req) {
   for (const key of Object.keys(req.body)) {
@@ -243,7 +243,7 @@ exports.duplicateProduct = async (req, res, next) => {
     const original = await Product.findOne({ _id: req.params.id, archivedAt: null }).select('+purchaseCost');
     if (!original) return res.status(404).json({ success: false, message: 'Product unavailable' });
     const fields = ['nameHindi', 'botanicalName', 'category', 'description', 'price', 'purchaseCost', 'discountPrice',
-      'stockUnit', 'stockThreshold', 'careTips', 'specifications', 'tags', 'images'];
+      'stockUnit', 'stockThreshold', 'pickupOnly', 'careTips', 'specifications', 'tags', 'images'];
     const copy = Object.fromEntries(fields.map(field => [field, original[field]]));
     const product = await Product.create({ ...copy, name: original.name + ' (copy)', isActive: false });
     res.status(201).json({ success: true, product });

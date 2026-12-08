@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { customerAPI } from '../../services/api';
 import ProductCard from '../../components/product/ProductCard';
 import './HomePage.css';
+import { useDeliverySettings } from './useDeliverySettings';
 
 const shelves = [
   { title: 'Featured plants', query: 'featured=true' },
@@ -11,6 +12,7 @@ const shelves = [
 ];
 
 export default function HomePage() {
+  const { settings } = useDeliverySettings();
   const [catalogue, setCatalogue] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const [search, setSearch] = useState('');
@@ -64,7 +66,7 @@ export default function HomePage() {
           </Link>
         )}
       </div>
-      <div className="nursery-delivery">Cash on delivery · Free delivery on orders of ₹500 or more</div>
+      <div className="nursery-delivery">Cash on delivery{settings?.pickupEnabled && ' · Store pickup'}{settings?.freeDeliveryAt != null && ` · Free delivery from ₹${settings.freeDeliveryAt}`}</div>
       <div className="nursery-shelves">
         {!catalogue && <div role="status" className="nursery-loading">Loading plants…<div aria-hidden="true" /></div>}
         {failed && <div role="alert" className="nursery-message">Some plants could not load. <button onClick={() => { setCatalogue(null); setAttempt(attempt + 1); }}>Try again</button></div>}

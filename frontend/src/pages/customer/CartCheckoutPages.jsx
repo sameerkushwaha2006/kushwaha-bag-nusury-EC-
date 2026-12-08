@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { deliveryFee, useDeliverySettings } from './useDeliverySettings';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
 import { useCustomerAuth } from '../../context/AuthContexts';
@@ -16,8 +17,9 @@ export function CartPage() {
     const p = Number(item.discountPrice) > 0 ? Number(item.discountPrice) : Number(item.price);
     return isNaN(p) ? 0 : p;
   };
-  const delivery = cartTotal >= 500 ? 0 : 50;
-  const total = cartTotal + delivery;
+  const { settings } = useDeliverySettings();
+  const delivery = deliveryFee(settings, cartTotal);
+  const total = delivery === null ? null : cartTotal + delivery;
 
   if (cart.length === 0) return (
     <div className="container page-wrap">
@@ -107,16 +109,16 @@ export function CartPage() {
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16, fontSize: 15 }}>
             <span style={{ color: 'var(--text-muted)' }}>Delivery</span>
             <span style={{ color: delivery === 0 ? 'var(--success)' : 'var(--text)', fontWeight: 700, background: delivery === 0 ? 'rgba(76,175,80,0.1)' : 'transparent', padding: delivery === 0 ? '2px 8px' : '0', borderRadius: 4 }}>
-              {delivery === 0 ? '🎉 FREE' : `₹${delivery}`}
+              {delivery === null ? 'Calculated at checkout' : delivery === 0 ? 'Free' : `₹${delivery}`}
             </span>
           </div>
 
-          {delivery > 0 && (
+          {delivery > 0 && settings?.freeDeliveryAt != null && (
             <div style={{
               background: 'rgba(201,168,76,0.08)', border: '1px solid rgba(201,168,76,0.2)',
               borderRadius: 8, padding: '12px', marginBottom: 20, fontSize: 13, color: 'var(--gold-dark)', fontWeight: 600, textAlign: 'center'
             }}>
-              ₹{500 - cartTotal} aur kharido — <span style={{color: 'var(--success)'}}>FREE delivery</span> milegi! 🚀
+              ₹{settings.freeDeliveryAt - cartTotal} aur kharido — <span style={{color: 'var(--success)'}}>FREE delivery</span> milegi! 🚀
             </div>
           )}
 
@@ -125,7 +127,7 @@ export function CartPage() {
             borderTop: '2px dashed var(--border)', paddingTop: 16, marginBottom: 24,
           }}>
             <span style={{ fontWeight: 800, fontSize: 18 }}>Total</span>
-            <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 28, fontWeight: 800, color: 'var(--gold-light)' }}>₹{total}</span>
+            <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 28, fontWeight: 800, color: 'var(--gold-light)' }}>{total === null ? `₹${cartTotal} + delivery` : `₹${total}`}</span>
           </div>
 
           {user ? (
@@ -133,7 +135,7 @@ export function CartPage() {
               Checkout Karo →
             </button>
           ) : (
-            <Link to="/login" className="btn btn-primary btn-block" style={{ textAlign: 'center', display: 'block', width: '100%', padding: '14px', fontSize: 15, borderRadius: 8, textDecoration: 'none' }}>
+            <Link to="/checkout" className="btn btn-primary btn-block" style={{ textAlign: 'center', display: 'block', width: '100%', padding: '14px', fontSize: 15, borderRadius: 8, textDecoration: 'none' }}>
               Login Karke Checkout Karo
             </Link>
           )}
@@ -178,9 +180,16 @@ export function CheckoutPage() {
   const [couponData, setCouponData] = useState(null);
   const [couponError, setCouponError] = useState('');
   
-  const delivery = cartTotal >= 500 ? 0 : 50;
+  const { settings, error: deliveryError, retry } = useDeliverySettings();
+  const [requested, setRequested] = useState(null);
+  const [addresses, setAddresses] = useState([]);
+  const [addressStatus, setAddressStatus] = useState('');
+  const pickupOnly = cart.some(item => item.pickupOnly);
+  const fulfillment = requested === 'pickup' && settings?.pickupEnabled ? 'pickup'
+    : !requested && pickupOnly && settings?.pickupEnabled ? 'pickup' : 'delivery';
+  const delivery = deliveryFee(settings, cartTotal, fulfillment);
   const discount = couponData?.discount || 0;
-  const total = cartTotal + delivery - discount;
+  const total = delivery === null ? null : cartTotal + delivery - discount;
 
   const [addr, setAddr] = useState({
     name: user?.name || '', phone: user?.phone || '',
@@ -188,6 +197,30 @@ export function CheckoutPage() {
     state: 'Uttar Pradesh', landmark: '',
   });
   const set = (k) => (e) => setAddr(p => ({ ...p, [k]: e.target.value }));
+
+  useEffect(() => {
+    const controller = new AbortController();
+    customerAPI.get('/customer/auth/me', { signal: controller.signal })
+      .then(({ data }) => setAddresses(data.customer.addresses || [])).catch(() => {});
+    return () => controller.abort();
+  }, []);
+
+  function selectAddress(id) {
+    const stored = addresses.find(address => address._id === id);
+    if (!stored) return;
+    const { street, city, pincode, state, landmark } = stored;
+    setAddr(previous => ({ ...previous, street, city, pincode, state, landmark: landmark || '' }));
+  }
+
+  async function saveAddress() {
+    setAddressStatus('');
+    try {
+      const { street, city, pincode, state, landmark } = addr;
+      const { data } = await customerAPI.post('/customer/auth/address', { street, city, pincode, state, landmark });
+      setAddresses(data.addresses);
+      setAddressStatus('Address saved.');
+    } catch (err) { setAddressStatus(err.response?.data?.message || 'Address could not be saved.'); }
+  }
 
   const applyCoupon = async () => {
     if (!coupon.trim()) return;
@@ -200,11 +233,16 @@ export function CheckoutPage() {
   };
 
   const placeOrder = async () => {
-    if (!addr.street || !addr.city || !addr.pincode) return setError('Puri address bharo!');
+    if (!settings || !cart.length) return;
+    if (fulfillment === 'delivery' && (!addr.street || !addr.city || !addr.pincode)) return setError('Enter the full delivery address.');
+    if (fulfillment === 'delivery' && pickupOnly) return setError('Your cart contains a pickup-only product.');
+    if (fulfillment === 'delivery' && settings.pincodes.length && !settings.pincodes.includes(addr.pincode.trim()))
+      return setError('Local delivery is unavailable for this pincode.');
+    if (!/^\d{10}$/.test(addr.phone)) return setError('Enter a ten-digit phone number.');
     setLoading(true); setError('');
     try {
-      const items = cart.map(i => ({ product: i._id, quantity: i.cartQty, price: Number(i.discountPrice) > 0 ? Number(i.discountPrice) : Number(i.price), name: i.name }));
-      const payload = { items, phone: addr.phone, deliveryAddress: addr, couponCode: couponData?.code };
+      const items = cart.map(i => ({ product: i._id, quantity: i.cartQty }));
+      const payload = { items, fulfillment, phone: addr.phone, ...(fulfillment === 'delivery' && { deliveryAddress: addr }), couponCode: couponData?.code };
       const signature = JSON.stringify([user._id, payload]);
       let attempt = JSON.parse(sessionStorage.getItem('checkoutAttempt') || 'null');
       if (attempt?.signature !== signature) {
@@ -231,9 +269,27 @@ export function CheckoutPage() {
         <div>
           {/* Address */}
           <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: 24, marginBottom: 20, boxShadow: '0 4px 12px rgba(0,0,0,0.02)' }}>
-            <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 22, marginBottom: 20, color: 'var(--gold)', fontWeight: 700 }}>📍 Delivery Address</h3>
-            {error && <div role="alert" style={{ background: 'rgba(229,57,53,0.1)', color: 'var(--danger)', padding: '12px 16px', borderRadius: 8, marginBottom: 20, fontSize: 14, fontWeight: 600 }}>{error}</div>}
-            
+            <h3>Delivery or pickup</h3>
+            {error && <p role="alert">{error}</p>}
+            {deliveryError && <p role="alert">Delivery settings could not load. <button type="button" className="btn btn-outline" onClick={retry}>Try again</button></p>}
+            {!settings && !deliveryError && <p role="status">Loading fulfillment options…</p>}
+            <label className="form-group">Fulfillment
+              <select className="form-control" value={fulfillment} onChange={event => setRequested(event.target.value)}>
+                <option value="delivery">Local delivery</option>
+                {settings?.pickupEnabled && <option value="pickup">Store pickup</option>}
+              </select>
+            </label>
+            {pickupOnly && <p>One or more products in your cart require store pickup.</p>}
+            {fulfillment === 'pickup' ? <>
+              <p>{settings?.pickupLocation}</p>
+              <label className="form-group">Phone<input className="form-control" type="tel" value={addr.phone} onChange={set('phone')} /></label>
+            </> : <>
+              {addresses.length > 0 && <label className="form-group">Saved address
+                <select className="form-control" defaultValue="" onChange={event => selectAddress(event.target.value)}>
+                  <option value="">Enter an address</option>
+                  {addresses.map(address => <option key={address._id} value={address._id}>{address.label} · {address.street}</option>)}
+                </select>
+              </label>}
             <div className="form-row">
               <div className="form-group">
                 <label htmlFor="checkout-name">Naam *</label>
@@ -271,6 +327,9 @@ export function CheckoutPage() {
                 <input id="checkout-landmark" className="custom-input" value={addr.landmark} onChange={set('landmark')} placeholder="Jaise: School/mandir ke paas" />
               </div>
             </div>
+            <button type="button" className="btn btn-outline" onClick={saveAddress}>Save address</button>
+            {addressStatus && <p role="status">{addressStatus}</p>}
+            </>}
           </div>
 
           {/* Payment */}
@@ -283,8 +342,8 @@ export function CheckoutPage() {
             }}>
               <span style={{ fontSize: 28, background: 'var(--surface)', padding: 8, borderRadius: 8, boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}>💵</span>
               <div style={{ flex: 1 }}>
-                <div style={{ fontWeight: 800, fontSize: 16, color: 'var(--text)' }}>Cash on Delivery (COD)</div>
-                <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 2 }}>Delivery ke time cash dena hoga</div>
+                <div style={{ fontWeight: 800, fontSize: 16, color: 'var(--text)' }}>{fulfillment === 'pickup' ? 'Pay at pickup' : 'Cash on delivery'}</div>
+                <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 2 }}>{fulfillment === 'pickup' ? 'Pay when collecting your order.' : 'Pay when your order arrives.'}</div>
               </div>
               <div style={{ width: 24, height: 24, borderRadius: '50%', background: 'var(--success)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 800 }}>✓</div>
             </div>
@@ -336,15 +395,15 @@ export function CheckoutPage() {
           
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 20, fontSize: 15 }}>
             <span style={{ color: 'var(--text-muted)' }}>Delivery</span>
-            <span style={{ color: delivery === 0 ? 'var(--success)' : 'var(--text)', fontWeight: 700 }}>{delivery === 0 ? '🎉 FREE' : `₹${delivery}`}</span>
+            <span style={{ color: delivery === 0 ? 'var(--success)' : 'var(--text)', fontWeight: 700 }}>{delivery === null ? '—' : delivery === 0 ? 'Free' : `₹${delivery}`}</span>
           </div>
           
           <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '2px solid var(--border)', paddingTop: 16, marginBottom: 24, alignItems: 'center' }}>
             <span style={{ fontWeight: 800, fontSize: 18 }}>Aapko Dena Hai</span>
-            <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 32, fontWeight: 800, color: 'var(--gold-light)' }}>₹{total}</span>
+            <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 32, fontWeight: 800, color: 'var(--gold-light)' }}>{total === null ? '—' : `₹${total}`}</span>
           </div>
           
-          <button onClick={placeOrder} className="btn btn-primary" style={{ width: '100%', padding: '16px', fontSize: 16, fontWeight: 700, borderRadius: 8, background: 'linear-gradient(135deg, var(--gold), var(--gold-dark))', border: 'none', color: '#fff', boxShadow: '0 4px 12px rgba(201,168,76,0.3)', cursor: 'pointer', transition: 'all 0.2s' }} disabled={loading}>
+          <button onClick={placeOrder} className="btn btn-primary" style={{ width: '100%', padding: '16px', fontSize: 16, fontWeight: 700, borderRadius: 8, background: 'linear-gradient(135deg, var(--gold), var(--gold-dark))', border: 'none', color: '#fff', boxShadow: '0 4px 12px rgba(201,168,76,0.3)', cursor: 'pointer', transition: 'all 0.2s' }} disabled={loading || !settings || !cart.length || (pickupOnly && fulfillment !== 'pickup')}>
             {loading ? '⏳ Order lag raha hai...' : '🌿 Order Place Karo'}
           </button>
           

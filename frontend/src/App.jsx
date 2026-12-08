@@ -1,8 +1,10 @@
+import './components/employee/workTasks.css';
+import { lazy, Suspense } from 'react';
+import OrderReceipt from './pages/customer/OrderReceipt';
+import DeliverySettings from './pages/owner/DeliverySettings';
 import OwnerOverview from './pages/owner/OwnerOverview';
-import { StaffTasks, SupervisorTasks } from './components/employee/WorkTasks';
 import { managerAPI, ownerAPI } from './services/api';
 import CategoriesPage from './pages/owner/CategoriesPage';
-import { OwnerLoginPage, OwnerLayout, OwnerEmployeesPage, EmployeeActivationPage } from './pages/owner/OwnerPages';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import '../src/styles/global.css';
 
@@ -29,6 +31,13 @@ import { StaffProducts, AddEditProductPage } from './pages/staff/StaffProducts';
 import { ManagerLoginPage, ManagerLayout } from './pages/manager/ManagerLayout';
 import { ManagerDashboard, ManagerAnalytics, ManagerStaff } from './pages/manager/ManagerPages1';
 import { ManagerCustomers, ManagerStock, ManagerNotifications } from './pages/manager/ManagerPages2';
+
+const OwnerLoginPage = lazy(() => import('./pages/owner/OwnerPages').then(module => ({ default: module.OwnerLoginPage })));
+const OwnerLayout = lazy(() => import('./pages/owner/OwnerPages').then(module => ({ default: module.OwnerLayout })));
+const OwnerEmployeesPage = lazy(() => import('./pages/owner/OwnerPages').then(module => ({ default: module.OwnerEmployeesPage })));
+const EmployeeActivationPage = lazy(() => import('./pages/owner/OwnerPages').then(module => ({ default: module.EmployeeActivationPage })));
+const StaffTasks = lazy(() => import('./components/employee/WorkTasks').then(module => ({ default: module.StaffTasks })));
+const SupervisorTasks = lazy(() => import('./components/employee/WorkTasks').then(module => ({ default: module.SupervisorTasks })));
 
 // Guards
 const CustomerGuard = ({ children }) => {
@@ -67,6 +76,7 @@ export default function App() {
         <StaffAuthProvider>
           <ManagerAuthProvider>
             <CartProvider>
+              <Suspense fallback={<p role="status">Loading page…</p>}>
               <Routes>
                 {/* Customer Routes */}
                 <Route path="/" element={<CustomerLayout><HomePage /></CustomerLayout>} />
@@ -78,6 +88,7 @@ export default function App() {
                 <Route path="/forgot-password" element={<CustomerLayout><ForgotPasswordPage /></CustomerLayout>} />
                 <Route path="/checkout" element={<CustomerLayout><CustomerGuard><CheckoutPage /></CustomerGuard></CustomerLayout>} />
                 <Route path="/order-success/:id" element={<CustomerLayout><CustomerGuard><OrderSuccessPage /></CustomerGuard></CustomerLayout>} />
+                <Route path="/orders/:id/receipt" element={<CustomerLayout><CustomerGuard><OrderReceipt /></CustomerGuard></CustomerLayout>} />
                 <Route path="/orders" element={<CustomerLayout><CustomerGuard><OrdersPage /></CustomerGuard></CustomerLayout>} />
                 <Route path="/profile" element={<CustomerLayout><CustomerGuard><ProfilePage /></CustomerGuard></CustomerLayout>} />
                 <Route path="/wishlist" element={<CustomerLayout><CustomerGuard><WishlistPage /></CustomerGuard></CustomerLayout>} />
@@ -119,6 +130,7 @@ export default function App() {
                 <Route path="/owner" element={<OwnerLayout />}>
                   <Route index element={<Navigate to="overview" replace />} />
                   <Route path="overview" element={<OwnerOverview />} />
+                  <Route path="delivery" element={<DeliverySettings />} />
                   <Route path="orders" element={<StaffOrders api={ownerAPI} listPath="/owner/orders" detailPrefix="/owner/orders" />} />
                   <Route path="coupons" element={<StaffCoupons api={ownerAPI} prefix="/owner/coupons" />} />
                   <Route path="tasks" element={<SupervisorTasks api={ownerAPI} prefix="/owner/tasks" />} />
@@ -132,6 +144,7 @@ export default function App() {
 
                 <Route path="*" element={<Navigate to="/" />} />
               </Routes>
+              </Suspense>
             </CartProvider>
           </ManagerAuthProvider>
         </StaffAuthProvider>

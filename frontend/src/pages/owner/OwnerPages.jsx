@@ -5,6 +5,7 @@ import EmployeeLayout from '../../components/employee/EmployeeLayout';
 
 const navigation = [
   { to: '/owner/overview', icon: '📊', label: 'Overview' },
+  { to: '/owner/delivery', icon: '⇄', label: 'Delivery & pickup' },
   { to: '/owner/orders', icon: '📦', label: 'Orders' },
   { to: '/owner/coupons', icon: '🎁', label: 'Coupons' },
   { to: '/owner/tasks', icon: '✓', label: 'Assignments' },

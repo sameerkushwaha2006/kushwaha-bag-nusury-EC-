@@ -4,7 +4,7 @@ import { staffAPI } from '../../services/api';
 import { useStaffAuth } from '../../context/AuthContexts';
 
 const STATUSES = ['placed','confirmed','packing','shipped','out_for_delivery','delivered','cancelled'];
-const STATUS_LABEL = { placed:'Placed', confirmed:'Confirmed', packing:'Packing', shipped:'Shipped', out_for_delivery:'Out for Delivery', delivered:'Delivered', cancelled:'Cancelled' };
+const STATUS_LABEL = { placed:'Placed', confirmed:'Confirmed', packing:'Packing', shipped:'Shipped', out_for_delivery:'Out for Delivery', ready_for_pickup:'Ready for pickup', delivered:'Delivered', cancelled:'Cancelled' };
 const PERM_LABELS = { manageProducts:'🪴 Products', manageOrders:'📦 Orders', manageStock:'📉 Stock', manageCoupons:'🎁 Coupons' };
 
 // ─────────────────────────────────────
@@ -103,7 +103,8 @@ export function StaffDashboard() {
                     <td style={{ padding: '14px 16px', fontSize: 14 }}>{o.customer?.name}</td>
                     <td style={{ padding: '14px 16px', color: 'var(--text-muted)', fontSize: 13 }}>{o.items?.length} items</td>
                     <td style={{ padding: '14px 16px' }}><strong style={{ color: 'var(--gold-light)', fontSize: 15 }}>₹{o.totalAmount}</strong></td>
-                    <td style={{ padding: '14px 16px' }}><span className={`status-badge status-${o.orderStatus}`} style={{ padding: '4px 10px', borderRadius: 20, fontSize: 12, fontWeight: 600 }}>{STATUS_LABEL[o.orderStatus]}</span></td>
+                    <td style={{ padding: '14px 16px' }}><span className={`status-badge status-${o.orderStatus}`} style={{ padding: '4px 10px', borderRadius: 20, fontSize: 12, fontWeight: 600 }}>{o.fulfillment === 'pickup' && o.orderStatus === 'delivered' ? 'Collected' : STATUS_LABEL[o.orderStatus]}</span>
+                      {api !== staffAPI && o.returnRequest?.status && <p style={{ marginTop: 8 }}>Return request: {o.returnRequest.status}</p>}</td>
                   </tr>
                 ))}
               </tbody>
@@ -133,13 +134,13 @@ export function StaffOrders({ api = staffAPI, listPath = '/orders/all', detailPr
   useEffect(load, [filter, api, listPath]);
 
   const [statusError, setStatusError] = useState('');
-  const updateStatus = async (id, status) => {
+  const updateStatus = async (order, status) => {
     setStatusError('');
     const collected = status === 'delivered';
-    if (collected && !window.confirm('Confirm delivery and cash collection?')) return;
-    setUpdating(id);
+    if (collected && !window.confirm(order.fulfillment === 'pickup' ? 'Confirm pickup and cash collection?' : 'Confirm delivery and cash collection?')) return;
+    setUpdating(order._id);
     try {
-      await api.put(`${detailPrefix}/${id}/status`, { status, collected });
+      await api.put(`${detailPrefix}/${order._id}/status`, { status, collected });
       load();
     } catch (error) {
       setStatusError(error.response?.data?.message || 'Order update failed');
@@ -148,7 +149,12 @@ export function StaffOrders({ api = staffAPI, listPath = '/orders/all', detailPr
     }
   };
 
-  const ALL_FILTERS = ['', ...STATUSES];
+  const ALL_FILTERS = ['', ...STATUSES, 'ready_for_pickup'];
+  const allowedStatuses = order => {
+    const path = order.fulfillment === 'pickup' ? ['placed', 'confirmed', 'packing', 'ready_for_pickup', 'delivered'] : STATUSES;
+    const index = path.indexOf(order.orderStatus);
+    return path.slice(index, index + 2);
+  };
 
   return (
     <div style={{ padding: '0 8px' }}>
@@ -213,9 +219,9 @@ export function StaffOrders({ api = staffAPI, listPath = '/orders/all', detailPr
                         {!['delivered', 'cancelled'].includes(o.orderStatus) ? (
                           <select className="form-control" style={{ fontSize: 13, padding: '8px 12px', width: 170, borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg)', color: 'var(--text)', cursor: 'pointer' }}
                             value={o.orderStatus}
-                            onChange={e => updateStatus(o._id, e.target.value)}
+                            onChange={e => updateStatus(o, e.target.value)}
                             disabled={updating === o._id}>
-                            {STATUSES.slice(STATUSES.indexOf(o.orderStatus), STATUSES.indexOf(o.orderStatus) + 2).map(s => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
+                            {allowedStatuses(o).map(s => <option key={s} value={s}>{o.fulfillment === 'pickup' && s === 'delivered' ? 'Collected' : STATUS_LABEL[s]}</option>)}
                             {['placed', 'confirmed'].includes(o.orderStatus) && <option value="cancelled">❌ Cancel karo</option>}
                           </select>
                         ) : (
