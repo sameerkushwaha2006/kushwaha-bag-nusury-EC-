@@ -3,11 +3,9 @@ import { useSearchParams } from 'react-router-dom';
 import { customerAPI } from '../../services/api';
 import ProductCard from '../../components/product/ProductCard';
 
-const CATS = ['indoor','outdoor','medicinal','seasonal','flowering','fruit','vegetable','succulents','bonsai','herb'];
-const CAT_ICONS = { indoor:'🪴', outdoor:'🌳', medicinal:'🌿', seasonal:'🍂', flowering:'🌸', fruit:'🍋', vegetable:'🥬', succulents:'🌵', bonsai:'🎋', herb:'🌱' };
-
 export default function ShopPage() {
   const [searchParams] = useSearchParams();
+  const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -64,8 +62,19 @@ export default function ShopPage() {
   const apply = (key, val) => { setFilters(prev => ({ ...prev, [key]: val })); setPage(1); };
   const clear = () => { setFilters({ category:'', sort:'', minPrice:'', maxPrice:'', search:'', featured:'' }); setPage(1); };
 
+  useEffect(() => {
+    const controller = new AbortController();
+    customerAPI.get('/categories', { signal: controller.signal }).then(({ data }) => setCategories(data.categories || [])).catch(() => {});
+    return () => controller.abort();
+  }, []);
+
+  const categoryTitle = categories.find(category => category.slug === filters.category)?.name || filters.category;
+  const categoryOrder = categories.filter(category => !category.parent).flatMap(root => [
+    root, ...categories.filter(category => category.parent === root.slug),
+  ]);
+
   const title = filters.search ? `"${filters.search}" results`
-    : filters.category ? `${filters.category.charAt(0).toUpperCase() + filters.category.slice(1)} Plants`
+    : filters.category ? categoryTitle
     : filters.featured ? 'Featured Plants' : 'Sabhi Poudhe';
 
   return (
@@ -115,7 +124,7 @@ export default function ShopPage() {
                   borderRadius: 8, padding: '10px 12px', fontSize: 14, color: !filters.category ? 'var(--gold)' : 'var(--text)',
                   cursor: 'pointer', marginBottom: 6, fontWeight: 600, transition: 'all .2s', display: 'flex', alignItems: 'center', gap: 8
                 }}>🌿 All Plants</button>
-              {CATS.map(c => (
+              {categoryOrder.map(({ slug: c, name, parent }) => (
                 <button key={c} onClick={() => apply('category', c)} style={{
                   width: '100%', textAlign: 'left',
                   background: filters.category === c ? 'rgba(201,168,76,0.1)' : 'transparent',
@@ -127,7 +136,7 @@ export default function ShopPage() {
                 }}
                 onMouseEnter={e => { if (filters.category !== c) e.currentTarget.style.background = 'var(--surface2)'; }}
                 onMouseLeave={e => { if (filters.category !== c) e.currentTarget.style.background = 'transparent'; }}
-                >{CAT_ICONS[c] || '🌱'} {c}</button>
+                > {parent && <span aria-hidden="true">↳</span>} {name}</button>
               ))}
             </div>
 
@@ -157,7 +166,7 @@ export default function ShopPage() {
               flexWrap: 'wrap', gap: 14, boxShadow: '0 4px 12px rgba(0,0,0,0.02)'
             }}>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', flex: 1 }}>
-                {filters.category && <span className="gold-tag" style={{ background: 'rgba(201,168,76,0.1)', color: 'var(--gold)', padding: '6px 12px', borderRadius: 20, fontSize: 13, fontWeight: 600, border: '1px solid rgba(201,168,76,0.3)', textTransform: 'capitalize' }}>{CAT_ICONS[filters.category]} {filters.category}</span>}
+                {filters.category && <span className="gold-tag" style={{ background: 'rgba(201,168,76,0.1)', color: 'var(--gold)', padding: '6px 12px', borderRadius: 20, fontSize: 13, fontWeight: 600, border: '1px solid rgba(201,168,76,0.3)', textTransform: 'capitalize' }}>{categoryTitle}</span>}
                 {filters.search && <span className="gold-tag" style={{ background: 'rgba(201,168,76,0.1)', color: 'var(--gold)', padding: '6px 12px', borderRadius: 20, fontSize: 13, fontWeight: 600, border: '1px solid rgba(201,168,76,0.3)' }}>🔍 "{filters.search}"</span>}
                 {filters.featured && <span className="gold-tag" style={{ background: 'rgba(201,168,76,0.1)', color: 'var(--gold)', padding: '6px 12px', borderRadius: 20, fontSize: 13, fontWeight: 600, border: '1px solid rgba(201,168,76,0.3)' }}>⭐ Featured</span>}
                 {!filters.category && !filters.search && !filters.featured && <span style={{ color: 'var(--text-muted)', fontSize: 14, fontWeight: 500 }}>Sabhi Poudhe dikh rahe hain</span>}

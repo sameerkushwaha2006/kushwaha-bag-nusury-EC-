@@ -1,3 +1,5 @@
+import { managerAPI } from './services/api';
+import CategoriesPage from './pages/owner/CategoriesPage';
 import { OwnerLoginPage, OwnerLayout, OwnerEmployeesPage, EmployeeActivationPage } from './pages/owner/OwnerPages';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import '../src/styles/global.css';
@@ -95,6 +97,7 @@ export default function App() {
                   <Route path="analytics" element={<ManagerAnalytics />} />
                   <Route path="stock" element={<ManagerStock />} />
                   <Route path="notifications" element={<ManagerNotifications />} />
+                  <Route path="categories" element={<CategoriesPage api={managerAPI} prefix="/manager/categories" />} />
                   <Route index element={<Navigate to="dashboard" />} />
                 </Route>
 
@@ -102,6 +105,7 @@ export default function App() {
                 <Route path="/owner" element={<OwnerLayout />}>
                   <Route index element={<Navigate to="employees" replace />} />
                   <Route path="employees" element={<OwnerEmployeesPage />} />
+                  <Route path="categories" element={<CategoriesPage />} />
                 </Route>
                 <Route path="/employees/activate" element={<EmployeeActivationPage />} />
 

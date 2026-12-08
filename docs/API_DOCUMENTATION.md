@@ -114,3 +114,7 @@ Owner routes below use `/api/owner`. Login requires email, password and the curr
 | POST | /employees/:role/:id/invitation | Deactivate and replace password activation link. |
 
 `POST /api/employees/activate` consumes a valid invitation for the assigned role and sets the employee's chosen password. Send `token` and `password`. There is no employee role selection on activation.
+
+### Phase 5 category endpoints
+
+Public `GET /api/categories` lists active categories. `GET /api/products/categories` includes display name and parent for populated categories. A parent category filter includes its active children. Owners manage metadata under `/api/categories`, and Managers with `catalogue` permission use `/api/manager/categories`. On either prefix, use `GET /manage` for active and inactive categories, `POST /` to create and `PATCH /:slug` to rename, reorder or change visibility.

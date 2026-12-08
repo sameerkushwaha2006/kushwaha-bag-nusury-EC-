@@ -3,8 +3,11 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { ownerAPI } from '../../services/api';
 import EmployeeLayout from '../../components/employee/EmployeeLayout';
 
-const navigation = [{ to: '/owner/employees', icon: '👥', label: 'Employees' }];
-const managerPermissions = { reports: 'Reports', orders: 'Orders', customers: 'Customers', inventory: 'Inventory', notifications: 'Notifications' };
+const navigation = [
+  { to: '/owner/employees', icon: '👥', label: 'Employees' },
+  { to: '/owner/categories', icon: '🌿', label: 'Categories' },
+];
+const managerPermissions = { reports: 'Reports', orders: 'Orders', customers: 'Customers', inventory: 'Inventory', notifications: 'Notifications', catalogue: 'Catalogue' };
 const staffPermissions = { manageProducts: 'Products', manageOrders: 'Orders', manageStock: 'Stock', manageCoupons: 'Coupons' };
 
 export function OwnerLoginPage() {

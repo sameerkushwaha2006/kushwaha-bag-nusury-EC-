@@ -3,10 +3,7 @@ const mongoose = require('mongoose');
 const productSchema = new mongoose.Schema({
   name: { type: String, required: true, trim: true },
   nameHindi: { type: String, trim: true, default: '' },
-  category: {
-    type: String, required: true,
-    enum: ['indoor', 'outdoor', 'medicinal', 'seasonal', 'flowering', 'fruit', 'vegetable', 'succulents', 'bonsai', 'herb']
-  },
+  category: { type: String, required: true, match: /^[a-z0-9]+(?:-[a-z0-9]+)*$/, maxlength: 64 },
   description: { type: String, default: '' },
   price: { type: Number, required: true, min: 0 },
   discountPrice: { type: Number, min: 0, default: 0 },

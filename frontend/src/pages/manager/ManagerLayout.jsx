@@ -89,6 +89,7 @@ const NAV = [
   { to: '/manager/customers', icon: '👥', label: 'Customers', permissions: ['customers'] },
   { to: '/manager/analytics', icon: '📈', label: 'Analytics', permissions: ['reports', 'orders'] },
   { to: '/manager/stock', icon: '📉', label: 'Stock', permissions: ['inventory'] },
+  { to: '/manager/categories', icon: '🌿', label: 'Categories', permissions: ['catalogue'] },
   { to: '/manager/notifications', icon: '🔔', label: 'Notifications', permissions: ['notifications'] },
 ];
 

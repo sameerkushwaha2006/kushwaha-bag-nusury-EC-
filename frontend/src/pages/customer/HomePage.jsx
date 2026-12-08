@@ -10,12 +10,6 @@ const shelves = [
   { title: 'New arrivals', query: '' },
 ];
 
-const categoryNames = {
-  indoor: 'Indoor plants', outdoor: 'Outdoor plants', medicinal: 'Medicinal plants',
-  flowering: 'Flowering plants', fruit: 'Fruit trees', vegetable: 'Vegetable plants',
-  succulents: 'Succulents', bonsai: 'Bonsai', seasonal: 'Seasonal plants', herb: 'Herbs',
-};
-
 export default function HomePage() {
   const [catalogue, setCatalogue] = useState(null);
   const [attempt, setAttempt] = useState(0);
@@ -80,7 +74,7 @@ export default function HomePage() {
             <h2>Browse by category</h2>
             <ul className="nursery-categories">
               {categories.map(category => (
-                <li key={category._id}><Link to={`/shop?category=${encodeURIComponent(category._id)}`}>{categoryNames[category._id] || category._id} <span aria-hidden="true">→</span></Link></li>
+                <li key={category._id}><Link to={`/shop?category=${encodeURIComponent(category._id)}`}>{category.name || category._id} <span aria-hidden="true">→</span></Link></li>
               ))}
             </ul>
           </section>

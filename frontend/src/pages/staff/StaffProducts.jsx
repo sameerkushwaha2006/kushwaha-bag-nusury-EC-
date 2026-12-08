@@ -1,10 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useStaffAuth } from '../../context/AuthContexts';
-import { staffAPI } from '../../services/api';
+import { customerAPI, staffAPI } from '../../services/api';
 
-const CATS = ['indoor','outdoor','medicinal','seasonal','flowering','fruit','vegetable','succulents','bonsai','herb'];
-const EMPTY = { name:'',nameHindi:'',category:'indoor',description:'',price:'',discountPrice:'',stock:'',stockThreshold:'10',tags:'',badge:'',isFeatured:false,isActive:true,careTips:{sunlight:'',water:'',soil:'',fertilizer:''},specifications:{height:'',potSize:'',difficulty:'Easy'} };
+const EMPTY = { name:'',nameHindi:'',category:'',description:'',price:'',discountPrice:'',stock:'',stockThreshold:'10',tags:'',badge:'',isFeatured:false,isActive:true,careTips:{sunlight:'',water:'',soil:'',fertilizer:''},specifications:{height:'',potSize:'',difficulty:'Easy'} };
 
 // ─────────────────────────────────────
 // PRODUCTS LIST
@@ -140,6 +139,12 @@ const SectionCard = ({ children, title }) => (
 // ─────────────────────────────────────
 export function AddEditProductPage() {
   const { id } = useParams();
+  const [categories, setCategories] = useState([]);
+  useEffect(() => {
+    const controller = new AbortController();
+    customerAPI.get('/categories', { signal: controller.signal }).then(({ data }) => setCategories(data.categories || [])).catch(() => {});
+    return () => controller.abort();
+  }, []);
   const isEdit = !!id;
   const canSetStock = !!useStaffAuth().staff?.permissions?.manageStock;
   const [original, setOriginal] = useState(null);
@@ -219,8 +224,10 @@ export function AddEditProductPage() {
               </div>
               <div className="form-group" style={{ marginBottom: 16 }}>
                 <label className="form-label">Category <span style={{color: 'var(--danger)'}}>*</span></label>
-                <select className="custom-input" name="category" value={form.category} onChange={handle}>
-                  {CATS.map(c => <option key={c} value={c} style={{ textTransform: 'capitalize' }}>{c.charAt(0).toUpperCase() + c.slice(1)}</option>)}
+                <select className="custom-input" name="category" value={form.category} onChange={handle} required>
+                  <option value="">Select a category</option>
+                  {form.category && !categories.some(category => category.slug === form.category) && <option value={form.category}>{form.category}</option>}
+                  {categories.map(category => <option key={category.slug} value={category.slug}>{category.name}</option>)}
                 </select>
               </div>
               <div className="form-group" style={{ marginBottom: 16 }}>

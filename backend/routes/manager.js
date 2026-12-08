@@ -43,4 +43,6 @@ router.put('/notifications/:id/read', managerProtect, managerPermission('notific
 
 router.post('/logout', managerProtect, logout('manager'));
 
+router.use('/categories', managerProtect, managerPermission('catalogue'), require('./categories').categoryManagement);
+
 module.exports = router;

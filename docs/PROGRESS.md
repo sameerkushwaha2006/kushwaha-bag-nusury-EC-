@@ -9,7 +9,7 @@ Branch `development/nursery-platform` starts at f48557660f76851f6edfafe0744e75d0
 | 2 | VERIFIED | Local application hardening and checkout verification. Provider and rollout requirements remain tracked separately. |
 | 3 | VERIFIED | Core storefront and existing employee screens verified locally. Owner and assigned-work screens follow later modules. |
 | 4 | VERIFIED | Owner and employee lifecycle tested locally. Google linking and signup verified with provider mocks. Live Google setup pending. |
-| 5 | NOT STARTED | Dynamic catalogue, variants, SKU, imports |
+| 5 | IN PROGRESS | Dynamic categories verified. Product roles, variants, SKU and imports pending. |
 | 6 | NOT STARTED | Role-specific operations and assigned tasks |
 | 7 | NOT STARTED | Complete customer commerce, delivery, pickup and invoices |
 | 8 | NOT STARTED | Shared stock ledger, POS and closing |
@@ -90,3 +90,9 @@ Customers can sign in with email or phone plus password. Optional Google sign-in
 The full MongoDB suite passed 11/11, the production build passed and the backend production dependency audit reported zero known advisories. Chromium verified the Google signup UI using a mocked Google script and API. Live Google verification requires the configured web client. Rollout also requires the staged normalized-email index preflight described in DATABASE_SCHEMA.
 
 Next: Phase 5 catalogue category hierarchy and product assignment, while keeping legacy category keys stable.
+
+## Phase 5 category checkpoint
+
+Owner and authorized Managers can create top-level categories and subcategories, rename, reorder and hide them. Public navigation, category filters and the existing product editor now use the same taxonomy. New product assignments require active categories, and legacy products and order snapshots retain their category keys. Disabling a category affects navigation and assignment. Archive individual products to stop sales. No example inventory was added.
+
+Build passed. The MongoDB suite passed 11/11 with category scope, hierarchy, parent filtering, visibility and legacy-override assertions. Next: owner/manager product editing, SKU and variants, confidential costs, stock units, draft and publish controls and bulk import. Later phases remain pending.

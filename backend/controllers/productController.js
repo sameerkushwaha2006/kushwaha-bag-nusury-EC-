@@ -1,4 +1,5 @@
 const Product = require('../models/Product');
+const { categories } = require('../services/categories');
 const { checkStockAlerts } = require('../utils/stockChecker');
 
 // PUBLIC: Get all products with filters
@@ -6,7 +7,11 @@ exports.getProducts = async (req, res) => {
   try {
     const { category, search, sort, minPrice, maxPrice, page = 1, limit = 12, featured, badge } = req.query;
     let query = { isActive: true };
-    if (category) query.category = category;
+    if (category) {
+      const available = await categories();
+      const matches = available.filter(item => item.slug === category || item.parent === category).map(item => item.slug);
+      query.category = { $in: matches };
+    }
     if (featured === 'true') query.isFeatured = true;
     if (badge) query.badge = badge;
     if (search) query.$text = { $search: search };
@@ -46,7 +51,11 @@ exports.getCategories = async (req, res) => {
       { $group: { _id: '$category', count: { $sum: 1 } } },
       { $sort: { count: -1 } }
     ]);
-    res.json({ success: true, categories: cats });
+    const available = await categories();
+    const metadata = new Map(available.map(item => [item.slug, item]));
+    res.json({ success: true, categories: cats.filter(item => metadata.has(item._id)).map(item => ({
+      ...item, name: metadata.get(item._id).name, parent: metadata.get(item._id).parent,
+    })) });
   } catch (err) { res.status(err.status || 400).json({ success: false, message: err.status ? err.message : 'Product request failed' }); }
 };
 
@@ -108,6 +117,8 @@ exports.createProduct = async (req, res) => {
       images = req.files.map(f => f.path);
     }
     const productData = { ...productFields(req), images };
+    if (!(await categories()).some(item => item.slug === productData.category))
+      return res.status(400).json({ success: false, message: 'Select an active category' });
     if (typeof productData.tags === 'string') productData.tags = productData.tags.split(',').map(t => t.trim());
     if (productData.careTips && typeof productData.careTips === 'string') productData.careTips = JSON.parse(productData.careTips);
     if (productData.specifications && typeof productData.specifications === 'string') productData.specifications = JSON.parse(productData.specifications);
@@ -131,8 +142,11 @@ exports.updateProduct = async (req, res) => {
     if (updateData.specifications && typeof updateData.specifications === 'string') updateData.specifications = JSON.parse(updateData.specifications);
 
     const query = { _id: req.params.id, archivedAt: null };
-    const current = await Product.findOne(query).select('price discountPrice');
+    const current = await Product.findOne(query).select('price discountPrice category');
     if (!current) return res.status(404).json({ success: false, message: 'Product unavailable' });
+    if (updateData.category !== undefined && updateData.category !== current.category &&
+        !(await categories()).some(item => item.slug === updateData.category))
+      return res.status(400).json({ success: false, message: 'Select an active category' });
     if (updateData.price !== undefined || updateData.discountPrice !== undefined) {
       if ((updateData.discountPrice ?? current.discountPrice) > (updateData.price ?? current.price))
         return res.status(400).json({ success: false, message: 'Discount price exceeds regular price' });

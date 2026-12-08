@@ -147,4 +147,4 @@ activation.post('/activate', wrap(async (req, res) => {
   return bad(res, 400, 'Invitation is invalid or expired');
 }));
 
-module.exports = { ownerRoutes: router, activationRoutes: activation };
+module.exports = { ownerRoutes: router, activationRoutes: activation, ownerProtect: wrap(protect) };
