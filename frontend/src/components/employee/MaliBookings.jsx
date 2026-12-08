@@ -1,3 +1,5 @@
+import SandboxPayment from '../common/SandboxPayment';
+import { useSandboxPayments } from '../../services/sandboxPayments';
 import { useCallback, useEffect, useState } from 'react';
 import { customerAPI, staffAPI } from '../../services/api';
 import { TaskPhoto } from './WorkTasks';
@@ -50,7 +52,7 @@ function useBookings(api, prefix) {
     else await refresh();
   }
 
-  return { ...list, services, busy, error, run, update, more: () => run(() => refresh(list.next)) };
+  return { ...list, services, busy, error, run, update, refresh, more: () => run(() => refresh(list.next)) };
 }
 
 function BookingForm({ services, update, run, busy, doctor, followUp, clearFollowUp }) {
@@ -109,7 +111,7 @@ function Invoice({ booking, paid, close }) {
 
 function BookingCard({ booking, path, api, children }) {
   const { service, location, contact, requirements, status, quote, payments, feedback } = booking;
-  const paid = payments.reduce((total, payment) => total + payment.amount, 0);
+  const paid = payments.reduce((total, payment) => total + (payment.refundedAt ? 0 : payment.amount), 0);
   const [invoice, setInvoice] = useState(false);
   return <article className="work-task">
     <header><h3>{service.name}</h3><span className="work-status">{status}</span></header>
@@ -127,7 +129,7 @@ function BookingCard({ booking, path, api, children }) {
     {quote?.start && <p>Visit {time(quote.start)} IST · {money(quote.total)} total · {money(quote.advance)} advance · {money(paid)} paid</p>}
     {quote?.lineItems && <p>Consultation {money(quote.lineItems.consultation)} · Treatment {money(quote.lineItems.treatment)} · Materials {money(quote.lineItems.materials)}</p>}
     {quote?.notes && <p>{quote.notes}</p>}
-    {payments.map(payment => <p key={payment.kind}>{payment.kind === 'advance' ? 'Advance' : 'Balance'} recorded · {payment.reference}</p>)}
+    {payments.map(payment => <p key={payment.kind}>{payment.kind === 'advance' ? 'Advance' : 'Balance'} recorded · {payment.reference}{payment.refundedAt && ' · Refunded'}</p>)}
     {booking.assignment?.staff && <p>Assigned to {booking.assignment.staff.name || booking.assignment.staff}</p>}
     {booking.invoice?.number && <>
       <button type="button" className="btn btn-outline" onClick={() => setInvoice(!invoice)}>View invoice</button>
@@ -163,6 +165,7 @@ function PreliminaryCare({ prefix, run, busy }) {
 }
 
 export function CustomerMaliBookings({ doctor = false }) {
+  const sandbox = useSandboxPayments();
   const prefix = doctor ? '/customer/consultations' : '/customer/bookings';
   const [followUp, setFollowUp] = useState(null);
   const model = useBookings(customerAPI, prefix);
@@ -176,6 +179,9 @@ export function CustomerMaliBookings({ doctor = false }) {
     {!busy && !bookings.length && <p>You have no {doctor ? 'consultations' : 'gardening bookings'}.</p>}
     {bookings.map(booking => {
       const path = '/' + booking._id;
+      const due = booking.status === 'accepted' && booking.quote.advance >= 100 && !booking.payments.length ? 'advance'
+        : booking.status === 'completed' && !booking.payments.some(row => row.kind === 'balance' || row.refundedAt) &&
+          booking.quote.total - (booking.payments.find(row => row.kind === 'advance')?.amount || 0) >= 100 ? 'balance' : null;
       const canCancel = ['requested', 'quoted', 'accepted'].includes(booking.status) && !booking.payments.length;
       return <BookingCard key={booking._id} booking={booking} path={prefix + path} api={customerAPI}>
         {booking.status === 'quoted' && <button type="button" className="btn btn-primary" disabled={busy}
@@ -186,6 +192,7 @@ export function CustomerMaliBookings({ doctor = false }) {
           onClick={() => run(() => update(path + '/cancel'))}>Cancel request</button>}
         {booking.status === 'accepted' && booking.quote.advance > 0 && !booking.payments.length &&
           <p>Contact the nursery to pay the advance and confirm your visit.</p>}
+        {sandbox && due && <SandboxPayment scope="booking" subject={booking._id} kind={due} onPaid={model.refresh} disabled={busy} />}
         {booking.status === 'completed' && !booking.feedback?.rating && <form className="booking-fields" onSubmit={event => {
           event.preventDefault();
           const { rating, comment } = Object.fromEntries(new FormData(event.currentTarget));
@@ -236,7 +243,7 @@ function BookingOperations({ booking, api, prefix, update, run, busy, doctor }) 
   const assignees = staff && staff.start === quotedTime ? staff.people : [];
   const hasAdvance = booking.payments.some(payment => payment.kind === 'advance');
   const canAssign = booking.status === 'accepted' && (!booking.quote.advance || hasAdvance);
-  const balance = booking.quote?.total - booking.payments.reduce((total, payment) => total + payment.amount, 0);
+  const balance = booking.quote?.total - booking.payments.reduce((total, payment) => total + (payment.refundedAt ? 0 : payment.amount), 0);
   const canQuote = ['requested', 'quoted', 'accepted'].includes(booking.status);
   const payment = booking.status === 'accepted' && booking.quote.advance && !hasAdvance ? 'advance'
     : booking.status === 'completed' && balance > 0 ? 'balance' : null;
@@ -270,9 +277,10 @@ function BookingOperations({ booking, api, prefix, update, run, busy, doctor }) 
     {staff && <p>{staff.people.length ? 'Available: ' + staff.people.map(person => person.name).join(', ') : 'No one is available.'}</p>}
     {payment && <form className="booking-fields" onSubmit={event => {
       event.preventDefault();
-      const reference = new FormData(event.currentTarget).get('reference');
-      run(() => update(path + '/payment', { kind: payment, reference }));
+      const { method, reference } = Object.fromEntries(new FormData(event.currentTarget));
+      run(() => update(path + '/payment', { kind: payment, method, reference }));
     }}>
+      <label>Payment method <select name="method"><option value="cash">Cash</option><option value="offline_upi">Offline UPI</option></select></label>
       <label>Offline {payment} payment reference <input name="reference" maxLength={120} required /></label>
       <button type="submit" className="btn btn-outline" disabled={busy}>Record {payment} received</button>
     </form>}

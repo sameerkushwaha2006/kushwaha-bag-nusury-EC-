@@ -28,7 +28,7 @@ const projectSchema = new Schema({
     advance: Number,
   },
   payments: [{
-    _id: false, kind: String, amount: Number, reference: String, actor: Schema.Types.ObjectId, recordedAt: Date,
+    _id: false, kind: String, method: String, amount: Number, reference: String, actor: Schema.Types.ObjectId, recordedAt: Date, refundedAt: Date,
   }],
   work: [{
     _id: false, task: { type: Schema.Types.ObjectId, ref: 'WorkTask' }, day: String,

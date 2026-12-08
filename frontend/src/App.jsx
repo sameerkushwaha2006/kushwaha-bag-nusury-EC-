@@ -43,6 +43,7 @@ const CustomerMaliBookings = lazy(() => import('./components/employee/MaliBookin
 const SupervisorMaliBookings = lazy(() => import('./components/employee/MaliBookings').then(module => ({ default: module.SupervisorMaliBookings })));
 const ClinicianAppointments = lazy(() => import('./components/employee/MaliBookings').then(module => ({ default: module.ClinicianAppointments })));
 const GardenProjects = lazy(() => import('./components/employee/GardenProjects'));
+const SandboxReconciliation = lazy(() => import('./pages/owner/SandboxReconciliation'));
 const StockLedger = lazy(() => import('./components/employee/StockLedger'));
 const PointOfSale = lazy(() => import('./components/employee/PointOfSale'));
 
@@ -160,6 +161,7 @@ export default function App() {
                   <Route path="inventory" element={<StockLedger api={ownerAPI} prefix="/owner/inventory" />} />
                   <Route path="consultations" element={<SupervisorMaliBookings key="consultations" api={ownerAPI} prefix="/owner/consultations" doctor owner />} />
                   <Route path="garden-projects" element={<GardenProjects api={ownerAPI} prefix="/owner/garden-projects" />} />
+                  <Route path="payments" element={<SandboxReconciliation />} />
                   <Route path="bookings" element={<SupervisorMaliBookings api={ownerAPI} prefix="/owner/bookings" owner />} />
                   <Route path="tasks" element={<SupervisorTasks api={ownerAPI} prefix="/owner/tasks" />} />
                   <Route path="employees" element={<OwnerEmployeesPage />} />

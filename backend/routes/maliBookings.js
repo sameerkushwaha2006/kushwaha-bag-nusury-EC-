@@ -47,7 +47,7 @@ function view(record, internal) {
     ...(verifiedCare?.verifiedAt && { verifiedCare: {
       diagnosis: verifiedCare.diagnosis, treatment: verifiedCare.treatment, verifiedAt: verifiedCare.verifiedAt,
     } }),
-    payments: (payments || []).map(({ kind, amount, reference, recordedAt }) => ({ kind, amount, reference, recordedAt })),
+    payments: (payments || []).map(({ kind, method, amount, reference, recordedAt, refundedAt }) => ({ kind, method, amount, reference, recordedAt, refundedAt })),
     ...(internal && { assignment }),
   };
 }
@@ -220,9 +220,11 @@ customer.post('/:id/cancel', load(true), wrap(async (req, res) => {
   await change(req, res, { status: { $in: ['requested', 'quoted', 'accepted'] }, 'payments.0': { $exists: false } }, { $set: { status: 'cancelled' } });
 }));
 operations.post('/:id/payment', load(false), wrap(async (req, res) => {
-  const { kind, reference } = req.body;
+  const { kind, reference, method = 'offline_unspecified' } = req.body;
+  if (!['cash', 'offline_upi', 'offline_unspecified'].includes(method)) return fail(res, 400, 'Invalid offline payment method.');
   const { quote, payments } = req.booking;
   if (!['advance', 'balance'].includes(kind) || !text(reference, 120, true)) return fail(res, 400, 'Provide a payment reference.');
+  if (payments.some(payment => payment.refundedAt)) return fail(res, 409, 'A refund needs reconciliation.');
   const paid = payments.reduce((sum, payment) => sum + payment.amount, 0);
   const amount = kind === 'advance' ? quote?.advance : quote?.total - paid;
   if (!(amount > 0)) return fail(res, 409, 'No payment is due for this step.');
@@ -230,14 +232,14 @@ operations.post('/:id/payment', load(false), wrap(async (req, res) => {
   const recordedBy = (req.owner || req.manager)._id;
   await change(req, res, {
     status: kind === 'advance' ? 'accepted' : 'completed', 'payments.kind': { $ne: kind }, 'quote.revision': quote.revision,
-  }, { $push: { payments: { kind, amount, reference: reference.trim(), recordedBy, recordedAt: new Date() } } });
+  }, { $push: { payments: { kind, method, amount, reference: reference.trim(), recordedBy, recordedAt: new Date() } } });
 }));
 operations.post('/:id/assign', load(false), wrap(async (req, res) => {
   const staff = req.body.staffId;
   if (!id(staff)) return fail(res, 400, doctor(req) ? 'Select a qualified expert.' : 'Select a Mali.');
   const { quote, service, payments } = req.booking;
   if (req.booking.status !== 'accepted' || +quote.start <= Date.now()) return fail(res, 409, 'An accepted future quote is required.');
-  if (quote.advance && !payments.some(payment => payment.kind === 'advance')) return fail(res, 409, 'Record the advance first.');
+  if (quote.advance && !payments.some(payment => payment.kind === 'advance' && !payment.refundedAt)) return fail(res, 409, 'Record the advance first.');
   const date = { day: quote.day, from: new Date(+quote.start - service.travel * minutes), until: new Date(+quote.start + (service.duration + service.travel) * minutes) };
   const booking = await withStaffDay(staff, date.day, async session => {
     if (!(await availability(date, staff, session, doctor(req))).length) return null;

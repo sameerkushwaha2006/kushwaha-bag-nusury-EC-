@@ -136,7 +136,7 @@ export function StaffOrders({ api = staffAPI, listPath = '/orders/all', detailPr
   const [statusError, setStatusError] = useState('');
   const updateStatus = async (order, status) => {
     setStatusError('');
-    const collected = status === 'delivered';
+    const collected = status === 'delivered' && order.paymentMethod === 'cod';
     if (collected && !window.confirm(order.fulfillment === 'pickup' ? 'Confirm pickup and cash collection?' : 'Confirm delivery and cash collection?')) return;
     setUpdating(order._id);
     try {

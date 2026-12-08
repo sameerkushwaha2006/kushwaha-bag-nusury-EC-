@@ -35,7 +35,7 @@ const orderSchema = new mongoose.Schema({
   totalAmount: { type: Number, required: true },
 
   paymentMethod: { type: String, default: 'cod' },
-  paymentStatus: { type: String, enum: ['pending', 'paid', 'failed'], default: 'pending' },
+  paymentStatus: { type: String, enum: ['pending', 'paid', 'failed', 'refunded'], default: 'pending' },
 
   orderStatus: {
     type: String,
@@ -59,6 +59,7 @@ const orderSchema = new mongoose.Schema({
   },
   deliveredAt: Date,
   collectedAt: Date,
+  refundedAt: Date,
   cancelledAt: Date
 }, { timestamps: true });
 

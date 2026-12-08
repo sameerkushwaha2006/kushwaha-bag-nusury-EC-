@@ -1,3 +1,4 @@
+import { useSandboxPayments } from '../../services/sandboxPayments';
 import { deliveryFee, useDeliverySettings } from './useDeliverySettings';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -171,6 +172,8 @@ export function CartPage() {
 // CHECKOUT PAGE
 // ──────────────────────────────
 export function CheckoutPage() {
+  const sandbox = useSandboxPayments();
+  const [paymentMethod, setPaymentMethod] = useState('cod');
   const { cart, cartTotal, clearCart } = useCart();
   const { user } = useCustomerAuth();
   const navigate = useNavigate();
@@ -242,7 +245,7 @@ export function CheckoutPage() {
     setLoading(true); setError('');
     try {
       const items = cart.map(i => ({ product: i._id, quantity: i.cartQty }));
-      const payload = { items, fulfillment, phone: addr.phone, ...(fulfillment === 'delivery' && { deliveryAddress: addr }), couponCode: couponData?.code };
+      const payload = { items, fulfillment, paymentMethod, phone: addr.phone, ...(fulfillment === 'delivery' && { deliveryAddress: addr }), couponCode: couponData?.code };
       const signature = JSON.stringify([user._id, payload]);
       let attempt = JSON.parse(sessionStorage.getItem('checkoutAttempt') || 'null');
       if (attempt?.signature !== signature) {
@@ -403,6 +406,12 @@ export function CheckoutPage() {
             <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 32, fontWeight: 800, color: 'var(--gold-light)' }}>{total === null ? '—' : `₹${total}`}</span>
           </div>
           
+          {sandbox && <label style={{ display: 'block', marginBottom: 16 }}>Payment method{' '}
+            <select value={paymentMethod} onChange={event => setPaymentMethod(event.target.value)}>
+              <option value="cod">Cash on receipt</option>
+              <option value="razorpay_test">Razorpay test mode</option>
+            </select>
+          </label>}
           <button onClick={placeOrder} className="btn btn-primary" style={{ width: '100%', padding: '16px', fontSize: 16, fontWeight: 700, borderRadius: 8, background: 'linear-gradient(135deg, var(--gold), var(--gold-dark))', border: 'none', color: '#fff', boxShadow: '0 4px 12px rgba(201,168,76,0.3)', cursor: 'pointer', transition: 'all 0.2s' }} disabled={loading || !settings || !cart.length || (pickupOnly && fulfillment !== 'pickup')}>
             {loading ? '⏳ Order lag raha hai...' : '🌿 Order Place Karo'}
           </button>

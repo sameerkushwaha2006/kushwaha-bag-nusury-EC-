@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const sandbox = require('./razorpaySandbox');
 const { createHash } = require('node:crypto');
 const { couponOffer, discountPaise } = require('./couponOffers');
 const { moveStock } = require('./stockLedger');
@@ -31,6 +32,9 @@ async function checkout(customer, input, key) {
   if (typeof input.phone !== 'string' || !/^\d{10}$/.test(input.phone)) reject('Invalid phone');
   const fulfillment = input.fulfillment === undefined ? 'delivery' : input.fulfillment;
   if (!['delivery', 'pickup'].includes(fulfillment)) reject('Invalid fulfillment method');
+  const paymentMethod = input.paymentMethod ?? 'cod';
+  if (!['cod', 'razorpay_test'].includes(paymentMethod)) reject('Invalid payment method');
+  if (paymentMethod === 'razorpay_test' && !key) reject('Online payments require a checkout key');
   const address = {};
   if (fulfillment === 'delivery') {
     for (const field of ['name', 'street', 'city', 'state', 'pincode', 'landmark']) {
@@ -46,6 +50,7 @@ async function checkout(customer, input, key) {
   const couponCode = code.trim().toUpperCase();
   const checkoutIdentity = [lines, address, input.phone, couponCode, notes];
   if (fulfillment === 'pickup') checkoutIdentity.push('pickup');
+  if (paymentMethod === 'razorpay_test') checkoutIdentity.push('razorpay_test');
   const fingerprint = createHash('sha256').update(JSON.stringify(checkoutIdentity)).digest('hex');
   async function previous(session) {
     if (!key) return null;
@@ -58,6 +63,7 @@ async function checkout(customer, input, key) {
     return await mongoose.connection.transaction(async session => {
       const replay = await previous(session);
       if (replay) return replay;
+      if (paymentMethod === 'razorpay_test' && !sandbox.config()) reject('Sandbox payments unavailable', 503);
       const settings = await deliverySettings(session);
       if (fulfillment === 'pickup' && !settings.pickupEnabled) reject('Store pickup is unavailable', 409);
       if (fulfillment === 'delivery' && settings.pincodes.length && !settings.pincodes.includes(address.pincode))
@@ -85,7 +91,8 @@ async function checkout(customer, input, key) {
         await coupon.save({ session });
       }
       const totalAmount = (subtotal - discount + Math.round(deliveryCharge * 100)) / 100;
-      const order = new Order({ _id: orderId, customer: customer._id, items, phone: input.phone, fulfillment,
+      if (paymentMethod === 'razorpay_test' && totalAmount < 1) reject('Choose cash on receipt for amounts below ₹1');
+      const order = new Order({ _id: orderId, customer: customer._id, items, phone: input.phone, fulfillment, paymentMethod,
         ...(fulfillment === 'pickup' ? { pickupLocation: settings.pickupLocation } : { deliveryAddress: address }),
         notes, couponCode, couponId, subtotal: subtotal / 100, discount: discount / 100, deliveryCharge, totalAmount,
         checkoutKey: key, checkoutFingerprint: key ? fingerprint : undefined,

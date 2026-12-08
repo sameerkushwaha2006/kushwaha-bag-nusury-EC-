@@ -24,6 +24,7 @@ async function transitionOrder(id, status, actor, note = '', customerId, collect
       order.cancelledAt = new Date();
       order.cancelReason = note;
     } else {
+      if (order.paymentMethod === 'razorpay_test' && order.paymentStatus !== 'paid') fail(409, 'Online payment must be verified first');
       const next = order.fulfillment === 'pickup' && order.orderStatus === 'packing' ? 'ready_for_pickup'
         : order.fulfillment === 'pickup' && order.orderStatus === 'ready_for_pickup' ? 'delivered'
         : nextStatus[order.orderStatus];

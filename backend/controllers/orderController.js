@@ -14,6 +14,7 @@ exports.placeOrder = async (req, res) => {
     const { order, created } = await checkout(req.customer, req.body, req.get('Idempotency-Key'));
     if (created) {
       checkStockAlerts();
+      if (order.paymentMethod === 'razorpay_test') return res.status(201).json({ success: true, order });
       if (order.fulfillment === 'pickup') sendPickupStatusEmail(order, req.customer.email);
       else sendOrderPlacedEmail(order, req.customer.email, req.customer.name);
     }

@@ -1,3 +1,5 @@
+import SandboxPayment from '../common/SandboxPayment';
+import { useSandboxPayments } from '../../services/sandboxPayments';
 import { useCallback, useEffect, useState } from 'react';
 import { customerAPI } from '../../services/api';
 import { TaskPhoto } from './WorkTasks';
@@ -6,7 +8,7 @@ import './maliBookings.css';
 const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' });
 const money = paise => currency.format(paise / 100);
 const errorMessage = error => error.response?.data?.message || 'The project service is unavailable.';
-const hasPayment = (project, kind) => project.payments.some(row => row.kind === kind);
+const hasPayment = (project, kind) => project.payments.some(row => row.kind === kind && !row.refundedAt);
 const numeric = ['budget', 'fee', 'materials', 'labour', 'transport', 'advance', 'rupees'];
 
 function Field({ name, label, type = 'text', value, optional = false, choices, maxLength = 120 }) {
@@ -76,7 +78,7 @@ function useProjects(api, prefix) {
       return { ...previous, projects: previous.projects.map(project => project._id === data.project._id ? data.project : project) };
     });
   });
-  return { ...records, busy, error, post, run, more: () => run(() => load(records.next)) };
+  return { ...records, busy, error, post, run, refresh: load, more: () => run(() => load(records.next)) };
 }
 
 function RequestProject({ post, busy }) {
@@ -132,7 +134,7 @@ function ProjectCard({ project, api, prefix, children }) {
       <p>Materials {money(quote.materials)} · Labour {money(quote.labour)} · Transport {money(quote.transport)}</p>
       <p>Total {money(quote.total)} · Advance {money(quote.advance)}</p>
     </>}
-    {!!project.payments.length && <ul>{project.payments.map(row => <li key={row.kind}>{row.kind} · {money(row.amount)} · {row.reference}</li>)}</ul>}
+    {!!project.payments.length && <ul>{project.payments.map(row => <li key={row.kind}>{row.kind} · {money(row.amount)} · {row.reference}{row.refundedAt && ' · Refunded'}</li>)}</ul>}
     {!!project.work.length && <div><h4>Scheduled work</h4><ul>
       {project.work.map((row, index) => <li key={index}>{row.day} · {row.title}{row.materials && ' · ' + row.materials}</li>)}
     </ul></div>}
@@ -175,6 +177,7 @@ function ProjectOperations({ project, model, staff }) {
       </ProjectForm>
     </details>}
     {due && <ProjectForm label={'Record ' + due + ' payment'} busy={busy} submit={body => submit('payments')({ ...body, kind: due })}>
+      <Field name="method" label="Payment method" choices={[{ value: 'cash', label: 'Cash' }, { value: 'offline_upi', label: 'Offline UPI' }]} />
       <Field name="reference" label="Offline payment reference" />
     </ProjectForm>}
     {status === 'consultation' && !unpaidConsultation && <ProjectForm label="Record site review" busy={busy} submit={submit('review')}>
@@ -208,8 +211,23 @@ function ProjectOperations({ project, model, staff }) {
   </>;
 }
 
+function CustomerProjectActions({ project, model, sandbox }) {
+  const { status, consultation, quote, payments } = project;
+  const advance = payments.find(row => row.kind === 'advance')?.amount || 0;
+  const due = status === 'consultation' && consultation.fee >= 100 && !hasPayment(project, 'consultation') ? 'consultation'
+    : status === 'approved' && quote.advance >= 100 && !hasPayment(project, 'advance') ? 'advance'
+    : status === 'in_progress' && quote.total - advance >= 100 && !hasPayment(project, 'balance') ? 'balance' : null;
+  return <>
+    {status === 'quoted' && <button className="btn btn-primary" type="button" disabled={model.busy}
+      onClick={() => model.post('/' + project._id + '/approve', { version: quote.version })}>Approve project quotation</button>}
+    {sandbox && due && !payments.some(row => row.refundedAt) &&
+      <SandboxPayment scope="garden" subject={project._id} kind={due} onPaid={model.refresh} disabled={model.busy} />}
+  </>;
+}
+
 export default function GardenProjects({ api = customerAPI, prefix = '/customer/garden-projects' }) {
   const operations = api !== customerAPI;
+  const sandbox = useSandboxPayments(!operations);
   const model = useProjects(api, prefix);
   const [staff, setStaff] = useState([]);
   const { projects, error, busy, next, more, post, run } = model;
@@ -224,9 +242,7 @@ export default function GardenProjects({ api = customerAPI, prefix = '/customer/
     <h2>{operations ? 'Project requests' : 'Your projects'}</h2>
     {!busy && !projects.length && <p>No garden projects.</p>}
     {projects.map(project => <ProjectCard key={project._id} project={project} api={api} prefix={prefix}>
-      {operations ? <ProjectOperations project={project} model={model} staff={staff} /> : project.status === 'quoted' &&
-        <button className="btn btn-primary" type="button" disabled={busy}
-          onClick={() => post('/' + project._id + '/approve', { version: project.quote.version })}>Approve project quotation</button>}
+      {operations ? <ProjectOperations project={project} model={model} staff={staff} /> : <CustomerProjectActions project={project} model={model} sandbox={sandbox} />}
     </ProjectCard>)}
     {next && <button className="btn btn-outline" type="button" disabled={busy} onClick={more}>Load older projects</button>}
   </main>;

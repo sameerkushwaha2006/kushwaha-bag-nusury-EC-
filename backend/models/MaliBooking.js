@@ -52,9 +52,11 @@ const bookingSchema = new Schema({
   payments: [{
     _id: false,
     kind: String,
+    method: String,
     amount: Number,
     reference: String,
     recordedAt: Date,
+    refundedAt: Date,
     recordedBy: Schema.Types.ObjectId,
   }],
   assignment: {

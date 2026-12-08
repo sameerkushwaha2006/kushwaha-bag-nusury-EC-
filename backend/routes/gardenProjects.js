@@ -33,8 +33,8 @@ function dayValid(value) {
 function present(record, internal) {
   const { _id, location, contact, requirements, space, gardenType, plants, budget, targetDate, photoCount,
     status, consultation, quote, payments, work, updates, costs, invoice } = record;
-  const receipts = payments.map(({ kind, amount, reference, recordedAt }) => ({ kind, amount, reference, recordedAt }));
-  const collected = receipts.reduce((sum, row) => sum + row.amount, 0);
+  const receipts = payments.map(({ kind, method, amount, reference, recordedAt, refundedAt }) => ({ kind, method, amount, reference, recordedAt, refundedAt }));
+  const collected = receipts.reduce((sum, row) => sum + (row.refundedAt ? 0 : row.amount), 0);
   const costTotal = costs.reduce((sum, row) => sum + row.amount, 0);
   return {
     _id, location, contact, requirements, space, gardenType, plants, budget, targetDate, photoCount,
@@ -124,7 +124,7 @@ ops.post('/:id/review', load(false), wrap(async (req, res) => {
   const { notes } = req.body;
   const project = req.project;
   if (!text(notes, 1200)) return fail(res, 400, 'Enter the site review findings.');
-  if (project.status !== 'consultation' || (project.consultation.fee && !project.payments.some(row => row.kind === 'consultation')))
+  if (project.status !== 'consultation' || (project.consultation.fee && !project.payments.some(row => row.kind === 'consultation' && !row.refundedAt)))
     return fail(res, 409, 'Schedule the consultation and record any consultation fee first.');
   result(req, res, await write(req, 'site reviewed', { $set: { status: 'reviewed', 'consultation.review': notes.trim() } }));
 }));
@@ -148,10 +148,12 @@ customer.post('/:id/approve', load(true), wrap(async (req, res) => {
   result(req, res, await write(req, 'quote approved', { $set: { status: 'approved' } }));
 }));
 ops.post('/:id/payments', load(false), wrap(async (req, res) => {
-  const { kind, reference } = req.body;
+  const { kind, reference, method = 'offline_unspecified' } = req.body;
+  if (!['cash', 'offline_upi', 'offline_unspecified'].includes(method)) return fail(res, 400, 'Invalid offline payment method.');
   const { status, consultation, quote, payments } = req.project;
   if (!['consultation', 'advance', 'balance'].includes(kind) || !text(reference, 120))
     return fail(res, 400, 'Enter an offline payment type and reference.');
+  if (payments.some(payment => payment.refundedAt)) return fail(res, 409, 'A refund needs reconciliation.');
   const charges = {
     consultation: status === 'consultation' ? consultation.fee : 0,
     advance: status === 'approved' ? quote.advance : 0,
@@ -160,7 +162,7 @@ ops.post('/:id/payments', load(false), wrap(async (req, res) => {
   if (!charges[kind] || payments.some(row => row.kind === kind))
     return fail(res, 409, 'No payment is due for this step.');
   result(req, res, await write(req, kind + ' received', {
-    $push: { payments: { kind, amount: charges[kind], reference: reference.trim(), ...actor(req) } },
+    $push: { payments: { kind, method, amount: charges[kind], reference: reference.trim(), ...actor(req) } },
   }));
 }));
 ops.post('/:id/work', load(false), wrap(async (req, res) => {
@@ -168,7 +170,7 @@ ops.post('/:id/work', load(false), wrap(async (req, res) => {
   const { status, quote, payments, location, contact, work } = req.project;
   if (!id(staffId) || !dayValid(day) || !text(title, 120) || !text(materials, 1000, false))
     return fail(res, 400, 'Check the Mali, work date, title and materials.');
-  if (!['approved', 'in_progress'].includes(status) || (quote.advance && !payments.some(row => row.kind === 'advance')))
+  if (!['approved', 'in_progress'].includes(status) || (quote.advance && !payments.some(row => row.kind === 'advance' && !row.refundedAt)))
     return fail(res, 409, 'Confirm the quote and collect the advance first.');
   if (work.length >= 150) return fail(res, 409, 'This project has reached its work assignment limit.');
   const project = await withStaffDay(staffId, day, async session => {
@@ -217,7 +219,7 @@ ops.post('/:id/costs', load(false), wrap(async (req, res) => {
 ops.post('/:id/complete', load(false), wrap(async (req, res) => {
   const { _id, quote, payments, status, work } = req.project;
   if (status !== 'in_progress') return fail(res, 409, 'Only an active project can be completed.');
-  const paid = payments.filter(row => row.kind !== 'consultation').reduce((sum, row) => sum + row.amount, 0);
+  const paid = payments.filter(row => row.kind !== 'consultation' && !row.refundedAt).reduce((sum, row) => sum + row.amount, 0);
   if (paid !== quote.total) return fail(res, 409, 'Record the remaining balance first.');
   const completed = await WorkTask.countDocuments({ _id: { $in: work.map(row => row.task) }, project: _id, status: 'completed' });
   if (completed !== work.length) return fail(res, 409, 'Finish all assigned work first.');

@@ -14,6 +14,8 @@ const defaultOrigins = ['http://localhost:5173', 'https://kushwaha-bag-nusury-ec
 const origins = process.env.CORS_ORIGINS ? process.env.CORS_ORIGINS.split(',').map(origin => origin.trim()) : defaultOrigins;
 app.use(cors({ origin: origins }));
 app.set('query parser', 'simple');
+const { customerPayments, ownerPayments, razorpayWebhook } = require('./routes/gatewayPayments');
+app.post('/api/webhooks/razorpay', express.raw({ type: 'application/json', limit: '128kb' }), razorpayWebhook);
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: false }));
 
@@ -44,6 +46,8 @@ app.post(authPaths, authLimiter, (req, res, next) => {
 const { ownerRoutes, activationRoutes, ownerProtect } = require('./routes/owner');
 const { productRoutes, catalogueRoutes } = require('./routes/products');
 const { customerProtect, managerProtect, managerPermission, staffProtect } = require('./middleware/auth');
+app.use('/api/customer/payments', customerProtect, customerPayments);
+app.use('/api/owner/payments', ownerProtect, ownerPayments);
 const { supervisorTasks, personalTasks } = require('./routes/workTasks');
 const { bookingCustomer, bookingOperations, bookingClinicians } = require('./routes/maliBookings');
 function requireBookingPermission(permission) {

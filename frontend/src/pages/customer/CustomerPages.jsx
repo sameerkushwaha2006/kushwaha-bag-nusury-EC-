@@ -1,3 +1,5 @@
+import SandboxPayment from '../../components/common/SandboxPayment';
+import { useSandboxPayments } from '../../services/sandboxPayments';
 import GoogleCustomerSignIn from './GoogleCustomerSignIn';
 import { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -39,6 +41,7 @@ export function ProductCardWishlist({ product: p }) {
 // ORDER SUCCESS
 // ──────────────────────────────
 export function OrderSuccessPage() {
+  const sandbox = useSandboxPayments();
   const { id } = useParams();
   const [order, setOrder] = useState(null);
   const [error, setError] = useState(false);
@@ -49,13 +52,22 @@ export function OrderSuccessPage() {
     return () => controller.abort();
   }, [id]);
 
+  const waiting = order?.paymentMethod === 'razorpay_test' && order.paymentStatus === 'pending';
+  const refresh = async () => {
+    const { data } = await customerAPI.get('/orders/' + id);
+    setOrder(data.order);
+  };
   return <main className="container page-wrap">
     {error ? <p role="alert">Order details could not load. Check your order history.</p> : !order
       ? <p role="status">Loading your order…</p>
       : <>
         <h1>Order received</h1>
         <p>Order {order.orderNumber}</p>
-        {order.fulfillment === 'pickup'
+        {order.orderStatus === 'cancelled' ? <p>Order cancelled.</p> : waiting ? <>
+          <p>Your order is awaiting verified sandbox payment.</p>
+          {sandbox && <SandboxPayment scope="order" subject={id} kind="order" onPaid={refresh} />}
+          <button className="btn btn-outline" type="button" onClick={() => refresh().catch(() => setError(true))}>Refresh payment status</button>
+        </> : order.fulfillment === 'pickup'
           ? <p>Pickup at {order.pickupLocation}. Check your order status before collecting it.</p>
           : <p>We’ll prepare your order for local delivery.</p>}
         <Link className="btn btn-outline" to={`/orders/${id}/receipt`}>View order summary</Link>
@@ -245,6 +257,8 @@ export function OrdersPage() {
 
               <Link className="btn btn-outline" to={`/orders/${selected._id}/receipt`}>Printable order summary</Link>
 
+              {selected.paymentMethod === 'razorpay_test' && selected.paymentStatus === 'pending' && selected.orderStatus !== 'cancelled' &&
+                <Link className="btn btn-outline" to={'/order-success/' + selected._id}>Resume sandbox payment</Link>}
               {selected.returnRequest?.status ? <p role="status">Return or refund request: {selected.returnRequest.status}</p>
                 : selected.orderStatus === 'delivered' && <details style={{ marginBlock: 12 }}>
                   <summary>Request a return or refund</summary>
