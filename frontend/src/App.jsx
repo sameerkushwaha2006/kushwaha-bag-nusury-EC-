@@ -42,6 +42,7 @@ const SupervisorTasks = lazy(() => import('./components/employee/WorkTasks').the
 const CustomerMaliBookings = lazy(() => import('./components/employee/MaliBookings').then(module => ({ default: module.CustomerMaliBookings })));
 const SupervisorMaliBookings = lazy(() => import('./components/employee/MaliBookings').then(module => ({ default: module.SupervisorMaliBookings })));
 const ClinicianAppointments = lazy(() => import('./components/employee/MaliBookings').then(module => ({ default: module.ClinicianAppointments })));
+const GardenProjects = lazy(() => import('./components/employee/GardenProjects'));
 const StockLedger = lazy(() => import('./components/employee/StockLedger'));
 const PointOfSale = lazy(() => import('./components/employee/PointOfSale'));
 
@@ -104,6 +105,7 @@ export default function App() {
                 <Route path="/orders" element={<CustomerLayout><CustomerGuard><OrdersPage /></CustomerGuard></CustomerLayout>} />
                 <Route path="/profile" element={<CustomerLayout><CustomerGuard><ProfilePage /></CustomerGuard></CustomerLayout>} />
                 <Route path="/consultations" element={<CustomerLayout><CustomerGuard><CustomerMaliBookings key="consultations" doctor /></CustomerGuard></CustomerLayout>} />
+                <Route path="/garden-projects" element={<CustomerLayout><CustomerGuard><GardenProjects /></CustomerGuard></CustomerLayout>} />
                 <Route path="/bookings" element={<CustomerLayout><CustomerGuard><CustomerMaliBookings /></CustomerGuard></CustomerLayout>} />
                 <Route path="/wishlist" element={<CustomerLayout><CustomerGuard><WishlistPage /></CustomerGuard></CustomerLayout>} />
 
@@ -131,6 +133,7 @@ export default function App() {
                   <Route path="coupons" element={<StaffCoupons api={managerAPI} prefix="/manager/coupons" />} />
                   <Route path="inventory" element={<StockLedger api={managerAPI} prefix="/manager/inventory" />} />
                   <Route path="consultations" element={<SupervisorMaliBookings key="consultations" api={managerAPI} prefix="/manager/consultations" doctor />} />
+                  <Route path="garden-projects" element={<GardenProjects api={managerAPI} prefix="/manager/garden-projects" />} />
                   <Route path="bookings" element={<SupervisorMaliBookings api={managerAPI} prefix="/manager/bookings" />} />
                   <Route path="tasks" element={<SupervisorTasks api={managerAPI} prefix="/manager/tasks" />} />
                   <Route path="staff" element={<ManagerStaff />} />
@@ -156,6 +159,7 @@ export default function App() {
                   <Route path="pos" element={<PointOfSale api={ownerAPI} prefix="/owner/pos" />} />
                   <Route path="inventory" element={<StockLedger api={ownerAPI} prefix="/owner/inventory" />} />
                   <Route path="consultations" element={<SupervisorMaliBookings key="consultations" api={ownerAPI} prefix="/owner/consultations" doctor owner />} />
+                  <Route path="garden-projects" element={<GardenProjects api={ownerAPI} prefix="/owner/garden-projects" />} />
                   <Route path="bookings" element={<SupervisorMaliBookings api={ownerAPI} prefix="/owner/bookings" owner />} />
                   <Route path="tasks" element={<SupervisorTasks api={ownerAPI} prefix="/owner/tasks" />} />
                   <Route path="employees" element={<OwnerEmployeesPage />} />

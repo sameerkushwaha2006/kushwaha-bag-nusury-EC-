@@ -192,3 +192,11 @@ The Plant Doctor counter now supports Owner-configured phone, video and home con
 Free preliminary advice uses local symptom rules and displays its uncertainty. Video appointments use an external meeting coordinated by the nursery through quote notes. Model-backed photo identification and online payment are tracked in Phases 16 and 13 respectively. No provider was called, and the additive service, staff and task fields need no backfill. The Owner must confirm expert qualifications and configure consultation modes before use.
 
 The full serial MongoDB suite passed 14/14. The booking integration exercises consultation scope isolation, symptom advice, fee breakdown, payment, private photo access, qualification and revocation, signed report gating and follow-up ownership. The frontend production build passed. Next: Phase 12 garden development and quotations.
+
+## Phase 12 Garden development and quotations
+
+Customers can request a garden project with site details, preferences, budget, timeline and private photographs. The Owner or explicitly authorized Manager coordinates the site consultation, records its fee and findings, issues an itemized quotation, collects the advance, schedules materials and assigned labour, and publishes progress. The customer approves a specific quotation revision. Staff use their existing task workflow. Final invoicing requires full payment and completed assignments.
+
+Project work reserves the assigned staff member's day against gardening, consultation and nursery work. Project costs track materials, labour and transport separately, with cash receipts and margin visible to authorized operators. The additive project collection and task reference require no backfill. Consultation and project payments are recorded offline pending Phase 13. No stock is moved by a material schedule.
+
+All 15 serial MongoDB tests and the frontend production build passed. The project test covers photo privacy, quote approval scope, concurrent advance collection, two-way maintenance conflicts, project task visibility, duplicate cost submission, final payment, completion gating and invoice totals. Next: Phase 13 payment provider comparison, sandbox checkout, reconciliation and refunds.

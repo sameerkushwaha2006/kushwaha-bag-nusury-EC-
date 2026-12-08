@@ -132,6 +132,7 @@ export default function Navbar() {
       <div className="category-bar">
         <div className="container">
           <div className="cat-list">
+            <Link to="/garden-projects" className="cat-link">Garden development</Link>
             <Link to="/consultations" className="cat-link">Plant Doctor</Link>
             <Link to="/bookings" className="cat-link">Book a Mali</Link>
             {CATS.map(c => (
@@ -193,6 +194,7 @@ export default function Navbar() {
           
           <Link to="/bookings" className="mob-link" onClick={() => setMenuOpen(false)}>Book a Mali</Link>
           <Link to="/consultations" className="mob-link" onClick={() => setMenuOpen(false)}>Plant Doctor</Link>
+          <Link to="/garden-projects" className="mob-link" onClick={() => setMenuOpen(false)}>Garden development</Link>
           {/* Categories */}
           <div className="mob-cat-title">Browse Categories</div>
           <div className="mob-link-group">

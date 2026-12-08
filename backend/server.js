@@ -64,6 +64,10 @@ app.use('/api/customer/consultations', customerProtect, consultation, bookingCus
 app.use('/api/owner/consultations', ownerProtect, consultation, bookingOperations);
 app.use('/api/manager/consultations', managerProtect, requireBookingPermission('plantDoctor'), consultation, bookingOperations);
 app.use('/api/staff/consultations', staffProtect, consultation, bookingClinicians);
+const { projectCustomer, projectOperations } = require('./routes/gardenProjects');
+app.use('/api/customer/garden-projects', customerProtect, projectCustomer);
+app.use('/api/owner/garden-projects', ownerProtect, projectOperations);
+app.use('/api/manager/garden-projects', managerProtect, requireBookingPermission('gardenProjects'), projectOperations);
 const operations = require('./controllers/orderController');
 app.get('/api/owner/orders', ownerProtect, operations.getAllOrders);
 app.put('/api/owner/orders/:id/status', ownerProtect, operations.updateOrderStatus);

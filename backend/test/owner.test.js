@@ -80,7 +80,7 @@ test('Owner provisions and revokes employee access through one-time invitations'
   const firstManagerToken = await loginManager();
   assert.equal((await request('/manager/dashboard', 'GET', undefined, firstManagerToken)).status, 403);
   assert.equal((await request('/manager/staff', 'POST', staffIdentity, firstManagerToken)).status, 403);
-  const flags = { reports: true, orders: false, customers: false, inventory: false, notifications: false, catalogue: true, pricing: false, tasks: false, archiveProducts: false, pos: false, posReturns: false, coupons: false, bookings: false, plantDoctor: false };
+  const flags = { reports: true, orders: false, customers: false, inventory: false, notifications: false, catalogue: true, pricing: false, tasks: false, archiveProducts: false, pos: false, posReturns: false, coupons: false, bookings: false, plantDoctor: false, gardenProjects: false };
   assert.equal((await request('/owner/employees/manager/' + manager.employee._id, 'PATCH', { permissions: flags }, token)).status, 200);
   assert.equal((await request('/manager/dashboard', 'GET', undefined, firstManagerToken)).status, 401);
   const allowedManager = await loginManager();

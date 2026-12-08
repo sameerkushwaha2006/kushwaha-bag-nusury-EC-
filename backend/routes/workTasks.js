@@ -45,6 +45,7 @@ function managerTaskScope(manager) {
   if (manager.permissions?.bookings !== true)
     conditions.push({ $or: [{ booking: { $exists: false } }, { consultation: true }] });
   if (manager.permissions?.plantDoctor !== true) conditions.push({ consultation: { $ne: true } });
+  if (manager.permissions?.gardenProjects !== true) conditions.push({ project: { $exists: false } });
   return conditions.length ? { $and: conditions } : {};
 }
 
@@ -90,11 +91,12 @@ supervisors.post('/', wrap(async (req, res) => {
     return fail(res, 400, 'Check the assignment details');
   if (!await Staff.exists({ _id: assignedTo, isActive: true })) return fail(res, 404, 'Staff account unavailable');
   const task = await withStaffDay(assignedTo, day, async session => {
-    if (await MaliBooking.exists(conflictingVisits(assignedTo, day)).session(session)) return null;
+    if (await MaliBooking.exists(conflictingVisits(assignedTo, day)).session(session) ||
+        await WorkTask.exists({ assignedTo, day, project: { $exists: true }, status: { $ne: 'cancelled' } }).session(session)) return null;
     const [created] = await WorkTask.create([{ title, details, kind, day, assignedTo, history: [event(req, 'assigned')] }], { session });
     return created;
   });
-  if (!task) return fail(res, 409, 'This Mali has a customer visit that day.');
+  if (!task) return fail(res, 409, 'This Mali has a customer visit or project that day.');
   await task.populate('assignedTo', 'name');
   res.status(201).json({ success: true, task: publicTask(task) });
 }));
@@ -106,7 +108,7 @@ supervisors.patch('/:id/status', wrap(async (req, res) => {
   if (!mongoose.isObjectIdOrHexString(id)) return fail(res, 404, 'Task unavailable');
   if (!['completed', 'cancelled'].includes(status)) return fail(res, 400, 'Invalid status');
   const eligible = status === 'completed' ? ['reported'] : ['assigned', 'started', 'reported'];
-  const task = await WorkTask.findOneAndUpdate({ _id: id, booking: { $exists: false }, status: { $in: eligible } }, {
+  const task = await WorkTask.findOneAndUpdate({ _id: id, booking: { $exists: false }, project: { $exists: false }, status: { $in: eligible } }, {
     $set: { status }, $push: { history: event(req, status) },
   }, { new: true }).populate('assignedTo', 'name');
   if (!task) return fail(res, 409, 'Task changed. Reload and try again.');
