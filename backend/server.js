@@ -33,6 +33,8 @@ const authLimiter = rateLimit({
   message: { success: false, message: 'Too many attempts. Try again later.' },
 });
 app.put('/api/customer/auth/profile', authLimiter);
+app.post(['/api/customer/auth/google/challenge', '/api/customer/auth/google/login', '/api/customer/auth/google/link'], authLimiter);
+app.use('/api/customer/auth/google', require('./routes/googleCustomer'));
 app.post(authPaths, authLimiter, (req, res, next) => {
   if (!req.body || Array.isArray(req.body) || Object.values(req.body).some(value => typeof value !== 'string'))
     return res.status(400).json({ success: false, message: 'Invalid authentication request' });

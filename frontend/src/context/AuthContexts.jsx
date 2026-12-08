@@ -21,8 +21,10 @@ export const CustomerAuthProvider = ({ children }) => {
     if (token) customerAPI.get('/customer/auth/me').then(r => setUser(r.data.customer)).catch(() => localStorage.removeItem('customerToken')).finally(() => setLoading(false));
     else setLoading(false);
   }, []);
-  const login = async (phone, password) => {
-    const { data } = await customerAPI.post('/customer/auth/login', { phone, password });
+  const login = async (identifier, password) => {
+    const value = identifier.trim();
+    const identity = value.includes('@') ? { email: value } : { phone: value };
+    const { data } = await customerAPI.post('/customer/auth/login', { ...identity, password });
     localStorage.setItem('customerToken', data.token);
     setUser(data.customer); return data;
   };

@@ -67,12 +67,13 @@ exports.verifyRegOtp = async (req, res) => {
 // LOGIN
 exports.login = async (req, res) => {
   try {
-    const { phone, password } = req.body;
-    if (!phone || !password)
-      return res.status(400).json({ success: false, message: 'Phone aur password dalo' });
-    const customer = await Customer.findOne({ phone });
+    const { phone, email, password } = req.body;
+    if ((!phone && !email) || !password)
+      return res.status(400).json({ success: false, message: 'Enter your email or phone and password' });
+    const matches = await Customer.find(phone ? { phone } : { email: email.trim().toLowerCase() }).limit(2);
+    const customer = matches.length === 1 ? matches[0] : null;
     if (!customer || customer.isActive === false || !(await customer.matchPassword(password)))
-      return res.status(401).json({ success: false, message: 'Phone ya password galat hai' });
+      return res.status(401).json({ success: false, message: 'Email, phone or password is incorrect' });
     if (customer.isEmailVerified === false)
       return res.status(403).json({ success: false, message: 'Email verify nahi hui — pehle OTP verify karo', notVerified: true });
     if (customer.isBlocked)
@@ -100,7 +101,7 @@ exports.updateProfile = async (req, res) => {
     if (typeof name !== 'string' || !name.trim() || typeof email !== 'string')
       return res.status(400).json({ success: false, message: 'Invalid profile' });
     const normalized = email.trim().toLowerCase();
-    const customer = await Customer.findById(req.customer._id).select('+pendingEmail +emailChangeDigest +emailChangeExpiry');
+    const customer = await Customer.findById(req.customer._id).select('+pendingEmail +emailChangeDigest +emailChangeExpiry +googleSubject');
     if (normalized !== customer.email) {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized) || typeof currentPassword !== 'string' ||
           !(await customer.matchPassword(currentPassword)))
@@ -122,6 +123,7 @@ exports.updateProfile = async (req, res) => {
       if (customer.pendingEmail !== normalized || !otpMatches(customer.emailChangeDigest, customer.emailChangeExpiry, emailOtp))
         return res.status(400).json({ success: false, message: 'Invalid or expired email code' });
       customer.email = normalized;
+      customer.googleSubject = undefined;
       customer.isEmailVerified = true;
       customer.pendingEmail = customer.emailChangeDigest = customer.emailChangeExpiry = undefined;
       customer.resetOtp = customer.resetOtpExpiry = undefined;

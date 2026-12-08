@@ -8,7 +8,7 @@ Branch `development/nursery-platform` starts at f48557660f76851f6edfafe0744e75d0
 | 1 | IMPLEMENTED | AGENTS.md and project documentation established. See BUSINESS_REQUIREMENTS, ROADMAP, DECISIONS, PHASE_0_AUDIT_REPORT and KNOWN_ISSUES. |
 | 2 | VERIFIED | Local application hardening and checkout verification. Provider and rollout requirements remain tracked separately. |
 | 3 | VERIFIED | Core storefront and existing employee screens verified locally. Owner and assigned-work screens follow later modules. |
-| 4 | IN PROGRESS | Owner and employee lifecycle verified locally. Customer Google OIDC and account linking pending. |
+| 4 | VERIFIED | Owner and employee lifecycle tested locally. Google linking and signup verified with provider mocks. Live Google setup pending. |
 | 5 | NOT STARTED | Dynamic catalogue, variants, SKU, imports |
 | 6 | NOT STARTED | Role-specific operations and assigned tasks |
 | 7 | NOT STARTED | Complete customer commerce, delivery, pickup and invoices |
@@ -82,3 +82,11 @@ Production build and six Chromium checks passed at 320px, 390px and 1280px using
 Implemented offline Owner provisioning, password plus TOTP sign-in, OTP replay prevention, role-scoped Owner sessions, and Owner-controlled Manager and Staff invitations, password setup, reset, deactivation and permission grants. Existing Manager accounts retain prior operational permissions until reviewed. New employees begin with no delegated permissions. Manager staff mutations are restricted once the Owner account exists. The Owner workspace supports invitation and permission changes, with a separate activation page using a private one-time link.
 
 Build passed. MongoDB-backed suite passed 10/10, including the TOTP vector, replay rejection, Manager/Owner separation, concurrent activation, reset and session invalidation, and Manager report permission enforcement. No live mail, production migration or Owner provisioning performed. Next: customer Google OIDC and safe account linking, then Phase 4 regression and catalogue design.
+
+### Phase 4 Google sign-in checkpoint
+
+Customers can sign in with email or phone plus password. Optional Google sign-in verifies provider identity and a one-time nonce. New Google customers complete the phone step. Existing customers link explicitly in their profile with their current password and matching verified email. Google credentials never grant employee access.
+
+The full MongoDB suite passed 11/11, the production build passed and the backend production dependency audit reported zero known advisories. Chromium verified the Google signup UI using a mocked Google script and API. Live Google verification requires the configured web client. Rollout also requires the staged normalized-email index preflight described in DATABASE_SCHEMA.
+
+Next: Phase 5 catalogue category hierarchy and product assignment, while keeping legacy category keys stable.

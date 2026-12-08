@@ -12,6 +12,7 @@ const customerSchema = new mongoose.Schema({
   regOtp: { type: String },
   regOtpExpiry: { type: Date },
   password: { type: String, required: true, minlength: 6 },
+  googleSubject: { type: String, select: false },
   sessionVersion: { type: Number, default: 0 },
   role: { type: String, default: 'customer' },
   avatar: { type: String, default: '' },
@@ -49,6 +50,8 @@ const customerSchema = new mongoose.Schema({
   lastLogin: { type: Date },
   isActive: { type: Boolean, default: true }
 }, { timestamps: true, optimisticConcurrency: true });
+
+customerSchema.index({ googleSubject: 1 }, { unique: true, partialFilterExpression: { googleSubject: { $type: 'string' } } });
 
 customerSchema.pre('save', async function (next) {
   if (!this.isModified('password')) return next();

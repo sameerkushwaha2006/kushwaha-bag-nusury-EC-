@@ -1,3 +1,4 @@
+import GoogleCustomerSignIn from './GoogleCustomerSignIn';
 import { useId, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useCustomerAuth } from '../../context/AuthContexts';
@@ -18,10 +19,13 @@ export function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const { login } = useCustomerAuth();
+  const { login, saveAuth } = useCustomerAuth();
   const navigate = useNavigate();
 
   const { state } = useLocation();
+  const destination = typeof state?.returnTo === 'string' &&
+    /^\/(checkout|orders|profile|wishlist|order-success\/[a-f0-9]{24})$/.test(state.returnTo)
+    ? state.returnTo : '/';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -29,9 +33,6 @@ export function LoginPage() {
     setError('');
     try {
       await login(phone, password);
-      const destination = typeof state?.returnTo === 'string' &&
-        /^\/(checkout|orders|profile|wishlist|order-success\/[a-f0-9]{24})$/.test(state.returnTo)
-        ? state.returnTo : '/';
       navigate(destination, { replace: true });
     } catch (error) {
       setError(error.response?.data?.message || 'Sign-in is temporarily unavailable.');
@@ -72,13 +73,17 @@ export function LoginPage() {
           {error && <div className="alert alert-error">{error}</div>}
 
           <form onSubmit={handleSubmit}>
-            <InputField label="Phone Number" type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="10 digit number" required />
+            <InputField label="Email or phone number" type="text" value={phone} onChange={e => setPhone(e.target.value)} placeholder="Email or 10-digit phone" required />
             <InputField label="Password" type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••" required />
 
             <button type="submit" className="btn btn-primary btn-block btn-lg" disabled={loading} style={{ marginTop: 8 }}>
               {loading ? '⏳ Login ho raha hai...' : '🔐 Login Karo'}
             </button>
           </form>
+          <GoogleCustomerSignIn onSuccess={({ token, customer }) => {
+            saveAuth(token, customer);
+            navigate(destination, { replace: true });
+          }} />
 
           <div style={{ height: 1, background: 'linear-gradient(90deg,transparent,var(--border),transparent)', margin: '24px 0' }} />
 
