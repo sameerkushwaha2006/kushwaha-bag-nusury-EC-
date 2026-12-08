@@ -148,3 +148,9 @@ Online checkout, cancellations, walk-in sales and stock adjustments share the Pr
 The full backend suite passed 13/13 and the production build passed. MongoDB verified a last-unit online/POS race, duplicate reference rollback, stale stock adjustment rejection, closing differences and stock preservation after closing. Mobile Chromium verified the walk-in sale, receipt and closing controls with API fixtures. Offline UPI is a recorded tender, not gateway verification.
 
 Phase 8 remains in progress. Next: weighted sales with gram-based balance units, batches and expiry, and POS return handling. Combined product/service invoicing and provider refunds depend on their owning modules. Phases 9–19 remain open.
+
+### Phase 8 weighted sales and counter returns
+
+Loose-stock SKUs use integer grams and selling prices per kilogram. POS converts the line value into paise with deterministic rounding. Whole-unit products preserve their existing stock and price behavior. Loose SKUs are POS-only for this release. Manager POS returns require a separate permission. The recorded full refund uses the original tender and can restore stock when the operator confirms the items are saleable. Returns reduce the open day's tender total and cannot restore stock twice.
+
+The local test MongoDB container hit its open-file limit when suites overlapped. Restarted the isolated container, confirmed the replica-set primary and ran the suite serially. All 13 tests and the frontend build passed, including weighted checkout, online denial for loose SKU, and idempotent POS refunds and stock restoration. Next: batch inventory, expiry-aware sale allocation and reconciliation before Phase 9. Later phases remain open.

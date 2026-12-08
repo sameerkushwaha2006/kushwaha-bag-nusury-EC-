@@ -15,7 +15,7 @@ const navigation = [
   { to: '/owner/products', icon: '🪴', label: 'Products' },
   { to: '/owner/categories', icon: '🌿', label: 'Categories' },
 ];
-const managerPermissions = { reports: 'Reports', orders: 'Orders', customers: 'Customers', inventory: 'Inventory', notifications: 'Notifications', catalogue: 'Catalogue', pricing: 'Pricing', tasks: 'Assignments', archiveProducts: 'Archive products', pos: 'Point of sale' };
+const managerPermissions = { reports: 'Reports', orders: 'Orders', customers: 'Customers', inventory: 'Inventory', notifications: 'Notifications', catalogue: 'Catalogue', pricing: 'Pricing', tasks: 'Assignments', archiveProducts: 'Archive products', pos: 'Point of sale', posReturns: 'POS returns' };
 const staffPermissions = { manageProducts: 'Products', manageOrders: 'Orders', manageStock: 'Stock', manageCoupons: 'Coupons' };
 
 export function OwnerLoginPage() {

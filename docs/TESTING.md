@@ -12,3 +12,5 @@ Start the existing nursery-qa-rs container if stopped. On a fresh machine initia
 docker run -d --name nursery-qa-rs -p 127.0.0.1:27171:27171 mongo:8.0 --replSet nurseryTest --port 27171 --bind_ip_all
 docker exec nursery-qa-rs mongosh --quiet --port 27171 --eval 'rs.initiate({_id:"nurseryTest",members:[{_id:0,host:"127.0.0.1:27171"}]})'
 ```
+
+For the shared Cloud test replica set, run one MongoDB regression suite at a time with `NURSERY_TEST_DB=1 npm test -- --test-concurrency=1`. Overlapping suites exhausted the test container's descriptor limit during Phase 8.

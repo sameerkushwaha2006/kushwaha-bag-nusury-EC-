@@ -297,8 +297,9 @@ export function AddEditProductPage({ api = staffAPI, prefix = '/products', porta
               <label className="form-group">SKU<input className="custom-input" name="sku" maxLength={64} value={form.sku ?? ''} onChange={handle} /></label>
               <label className="form-group">Variant label<input className="custom-input" name="variantLabel" maxLength={80} value={form.variantLabel ?? ''} required={Boolean(variantOf || original?.variantOf)} onChange={handle} /></label>
               <label className="form-group">Stock unit<select className="custom-input" name="stockUnit" value={form.stockUnit} onChange={handle}>
-                <option value="piece">Piece</option><option value="pot">Pot</option><option value="pack">Pack</option><option value="bag">Bag</option>
+                <option value="piece">Piece</option><option value="pot">Pot</option><option value="pack">Pack</option><option value="bag">Bag</option><option value="g">Loose by weight (grams)</option>
               </select></label>
+              {form.stockUnit === 'g' && <p>Enter stock in grams and the selling price per kilogram. This SKU is available through POS.</p>}
               <div className="form-group" style={{ marginBottom: 16 }}>
                 <label className="form-label">Category <span style={{color: 'var(--danger)'}}>*</span></label>
                 <select className="custom-input" name="category" value={form.category} onChange={handle} required>

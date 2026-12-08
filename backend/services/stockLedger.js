@@ -19,8 +19,9 @@ async function moveStock(session, product, delta, entry, expectedStock) {
     query.stock = delta < 0 ? { $eq: expectedStock, $gte: -delta } : expectedStock;
   }
   if (sale) query.isActive = true;
+  if (entry.kind === 'online_sale') query.stockUnit = { $ne: 'g' };
   const increment = { stock: delta };
-  if (sale || entry.kind === 'online_cancel') increment.sold = -delta;
+  if (sale || entry.kind === 'online_cancel' || entry.kind === 'pos_return') increment.sold = -delta;
   const current = await Product.findOneAndUpdate(query, { $inc: increment }, { session });
   if (!current) throw Object.assign(new Error('Insufficient stock or unavailable product'), { status: 409 });
   if (!Number.isSafeInteger(current.stock + delta))

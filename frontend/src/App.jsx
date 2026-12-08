@@ -44,7 +44,8 @@ const PointOfSale = lazy(() => import('./components/employee/PointOfSale'));
 
 function ManagerPointOfSale() {
   const { manager } = useManagerAuth();
-  return <PointOfSale api={managerAPI} prefix="/manager/pos" allowDiscount={!manager?.permissions || manager.permissions.pricing === true} />;
+  return <PointOfSale api={managerAPI} prefix="/manager/pos" allowDiscount={!manager?.permissions || manager.permissions.pricing === true}
+    allowReturns={!manager?.permissions || manager.permissions.posReturns === true} />;
 }
 
 // Guards

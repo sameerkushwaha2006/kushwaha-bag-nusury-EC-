@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 const reasons = { received: 'Stock received', damaged: 'Damage', dead: 'Dead plants', count_adjustment: 'Physical count', return: 'Returned to stock' };
-const ledgerLabels = { ...reasons, opening: 'Opening stock', online_sale: 'Online sale', online_cancel: 'Online cancellation', pos_sale: 'Walk-in sale' };
+const ledgerLabels = { ...reasons, opening: 'Opening stock', online_sale: 'Online sale', online_cancel: 'Online cancellation', pos_sale: 'Walk-in sale', pos_return: 'Walk-in return' };
 
 export default function StockLedger({ api, prefix }) {
   const [search, setSearch] = useState('');

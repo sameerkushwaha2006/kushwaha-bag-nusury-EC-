@@ -9,7 +9,7 @@ const { checkStockAlerts } = require('../utils/stockChecker');
 exports.getProducts = async (req, res) => {
   try {
     const { category, search, sort, minPrice, maxPrice, page = 1, limit = 12, featured, badge } = req.query;
-    let query = { isActive: true };
+    let query = { isActive: true, stockUnit: { $ne: 'g' } };
     if (category) {
       const available = await categories();
       const matches = available.filter(item => item.slug === category || item.parent === category).map(item => item.slug);
@@ -40,10 +40,10 @@ exports.getProducts = async (req, res) => {
 // PUBLIC: Single product
 exports.getProduct = async (req, res) => {
   try {
-    const product = await Product.findOne({ _id: req.params.id, isActive: true });
+    const product = await Product.findOne({ _id: req.params.id, isActive: true, stockUnit: { $ne: 'g' } });
     if (!product) return res.status(404).json({ success: false, message: 'Poudha nahi mila' });
     const root = product.variantOf || product.id;
-    const variants = await Product.find({ isActive: true, $or: [{ _id: root }, { variantOf: root }] })
+    const variants = await Product.find({ isActive: true, stockUnit: { $ne: 'g' }, $or: [{ _id: root }, { variantOf: root }] })
       .select('name variantLabel stockUnit price discountPrice stock').sort({ createdAt: 1 }).limit(100);
     res.json({ success: true, product, variants });
   } catch (err) { res.status(err.status || 400).json({ success: false, message: err.status ? err.message : 'Product request failed' }); }
@@ -53,7 +53,7 @@ exports.getProduct = async (req, res) => {
 exports.getCategories = async (req, res) => {
   try {
     const cats = await Product.aggregate([
-      { $match: { isActive: true } },
+      { $match: { isActive: true, stockUnit: { $ne: 'g' } } },
       { $group: { _id: '$category', count: { $sum: 1 } } },
       { $sort: { count: -1 } }
     ]);
@@ -197,8 +197,10 @@ exports.updateProduct = async (req, res) => {
     if (updateData.specifications && typeof updateData.specifications === 'string') updateData.specifications = JSON.parse(updateData.specifications);
 
     const query = { _id: req.params.id, archivedAt: null };
-    const current = await Product.findOne(query).select('price discountPrice category sku variantOf variantLabel');
+    const current = await Product.findOne(query).select('price discountPrice category sku variantOf variantLabel stockUnit');
     if (!current) return res.status(404).json({ success: false, message: 'Product unavailable' });
+    if (updateData.stockUnit !== undefined && (updateData.stockUnit === 'g') !== (current.stockUnit === 'g'))
+      return res.status(400).json({ success: false, message: 'Create a separate SKU to change between count and weight stock' });
     if (current.variantOf && (!(updateData.variantLabel ?? current.variantLabel)?.trim() ||
         !(updateData.sku === undefined ? current.sku : updateData.sku)))
       return res.status(400).json({ success: false, message: 'Variants need a label and unique SKU' });

@@ -67,6 +67,26 @@ test('POS and customer checkout compete for one balance and journal only committ
   assert.equal((await writeStock({ kind: 'dead', quantity: 2, expectedStock: 6 })).status, 201);
   assert.equal((await Product.findById(extra.id)).stock, 4);
   assert.equal(await StockMovement.countDocuments({ product: extra.id }), 3);
+  const bulk = await Product.create({ name: 'Loose compost', category: 'outdoor', stock: 1000, stockUnit: 'g', price: 199 });
+  await assert.rejects(checkout(customer, {
+    items: [{ product: bulk.id, quantity: 1 }], phone: customer.phone,
+    deliveryAddress: { city: 'Fixture', street: 'Street', pincode: '233001' },
+  }, 'weighted_online'), { status: 409 });
+  const weighed = await sale({ items: [{ product: bulk.id, quantity: 275 }], tender: 'cash' }, 'weighted_counter');
+  assert.equal(weighed.status, 201);
+  const weighedSale = (await weighed.json()).sale;
+  assert.equal(weighedSale.totalPaise, 5473);
+  assert.equal(weighedSale.lines[0].stockUnit, 'g');
+  assert.equal((await Product.findById(bulk.id)).stock, 725);
+  const returnUrl = `http://127.0.0.1:${server.address().port}/api/owner/pos/${weighedSale._id}/return`;
+  const refund = () => fetch(returnUrl, { method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + ownerToken },
+    body: JSON.stringify({ note: 'Returned unopened', restock: true }),
+  });
+  assert.equal((await refund()).status, 200);
+  assert.equal((await refund()).status, 200);
+  assert.equal((await Product.findById(bulk.id)).stock, 1000);
+  assert.equal(await StockMovement.countDocuments({ product: bulk.id, kind: 'pos_return' }), 1);
   const closingPath = `http://127.0.0.1:${server.address().port}/api/owner/pos/closing`;
   const adminHeaders = { Authorization: 'Bearer ' + ownerToken, 'Content-Type': 'application/json' };
   const summary = (await (await fetch(closingPath, { headers: adminHeaders })).json()).records;

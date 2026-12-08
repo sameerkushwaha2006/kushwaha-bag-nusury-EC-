@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 
 const schema = new mongoose.Schema({
   product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product', required: true },
-  kind: { type: String, required: true, enum: ['opening', 'online_sale', 'online_cancel', 'pos_sale',
+  kind: { type: String, required: true, enum: ['opening', 'online_sale', 'online_cancel', 'pos_sale', 'pos_return',
     'received', 'damaged', 'dead', 'count_adjustment', 'return'] },
   delta: { type: Number, required: true },
   before: { type: Number, required: true },

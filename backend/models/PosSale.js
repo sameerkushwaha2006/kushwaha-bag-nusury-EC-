@@ -7,6 +7,7 @@ const line = new mongoose.Schema({
   stockUnit: String,
   quantity: { type: Number, required: true },
   pricePaise: { type: Number, required: true },
+  lineTotalPaise: Number,
 }, { _id: false });
 
 const schema = new mongoose.Schema({
@@ -17,6 +18,11 @@ const schema = new mongoose.Schema({
   day: String,
   tender: { type: String, enum: ['cash', 'offline_upi'], required: true },
   reference: String,
+  returnedAt: Date,
+  returnedBy: { type: mongoose.Schema.Types.ObjectId },
+  returnedToStock: Boolean,
+  returnNote: { type: String, maxlength: 500 },
+  refundReference: String,
   actor: { type: mongoose.Schema.Types.ObjectId, required: true },
   idempotencyKey: { type: String, required: true, select: false },
   fingerprint: { type: String, required: true, select: false },
@@ -24,6 +30,7 @@ const schema = new mongoose.Schema({
 
 schema.index({ actor: 1, idempotencyKey: 1 }, { unique: true });
 schema.index({ reference: 1 }, { unique: true, partialFilterExpression: { reference: { $type: 'string' } } });
+schema.index({ refundReference: 1 }, { unique: true, partialFilterExpression: { refundReference: { $type: 'string' } } });
 schema.index({ createdAt: -1 });
 schema.set('toJSON', { transform(_doc, output) {
   delete output.idempotencyKey;

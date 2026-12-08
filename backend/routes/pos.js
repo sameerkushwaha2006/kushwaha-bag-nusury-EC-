@@ -44,14 +44,59 @@ router.post('/closing', wrap(async (req, res) => {
   const day = dayFormat.format(new Date());
   const cash = Math.round(countedCash * 100);
   const actor = (req.owner || req.manager)._id;
-  if (!await PosDay.exists({ _id: day, sales: { $gt: 0 } }))
-    return fail(res, 409, 'Record a sale before closing the day');
+  if (!await PosDay.exists({ _id: day, $or: [{ sales: { $gt: 0 } }, { returns: { $gt: 0 } }] }))
+    return fail(res, 409, 'Record POS activity before closing the day');
   const record = await PosDay.findOneAndUpdate({ _id: day, closedAt: null }, [{ $set: {
     closedAt: new Date(), closedBy: actor, countedCashPaise: cash, note: { $literal: note.trim() },
     differencePaise: { $subtract: [cash, '$cashPaise'] },
   } }], { new: true });
   if (!record) return fail(res, 409, 'POS already closed for this date');
   res.json({ success: true, day, records: record });
+}));
+
+router.post('/:id/return', wrap(async (req, res) => {
+  if (req.manager?.permissions && !req.manager.permissions.posReturns)
+    return fail(res, 403, 'POS return permission required');
+  const { id } = req.params;
+  const { note, restock, reference } = req.body || {};
+  if (!mongoose.isObjectIdOrHexString(id) || typeof note !== 'string' || !note.trim() || note.length > 500 || typeof restock !== 'boolean')
+    return fail(res, 400, 'Enter a reason and confirm whether to restock');
+  const actor = (req.owner || req.manager)._id;
+  const day = dayFormat.format(new Date());
+  try {
+    try { await PosDay.updateOne({ _id: day }, { $setOnInsert: { _id: day } }, { upsert: true }); }
+    catch (error) { if (error.code !== 11000) throw error; }
+    const record = await mongoose.connection.transaction(async session => {
+      const sale = await PosSale.findById(id).session(session);
+      if (!sale) return null;
+      if (sale.returnedAt) return sale;
+      const refundReference = sale.tender === 'offline_upi' && typeof reference === 'string' ? reference.trim().toUpperCase() : undefined;
+      if (sale.tender === 'offline_upi' && (!refundReference || !/^[A-Z0-9-]{6,64}$/.test(refundReference) ||
+          refundReference === sale.reference || await PosSale.exists({ reference: refundReference }).session(session)))
+        throw Object.assign(new Error('Enter a distinct UPI refund reference'), { status: 400 });
+      // The refund changes today's till, even when the original sale happened earlier.
+      const shift = await PosDay.updateOne({ _id: day, closedAt: null }, {
+        $inc: { returns: 1, [sale.tender === 'cash' ? 'cashPaise' : 'upiPaise']: -sale.totalPaise },
+      }, { session });
+      if (!shift.matchedCount) throw Object.assign(new Error('An open POS register is required for returns'), { status: 409 });
+      if (restock) {
+        for (const line of sale.lines) await moveStock(session, line.product, line.quantity, { kind: 'pos_return', order: sale.id, actor });
+      }
+      sale.returnedAt = new Date();
+      sale.returnedBy = actor;
+      sale.returnedToStock = restock;
+      sale.returnNote = note.trim();
+      sale.refundReference = refundReference;
+      await sale.save({ session });
+      return sale;
+    });
+    if (!record) return fail(res, 404, 'Sale unavailable');
+    res.json({ success: true, sale: record });
+  } catch (err) {
+    if (err.code === 11000) return fail(res, 409, 'This refund reference has already been used');
+    if (err.status) return fail(res, err.status, err.message);
+    throw err;
+  }
 }));
 
 router.post('/', wrap(async (req, res) => {
@@ -92,11 +137,14 @@ router.post('/', wrap(async (req, res) => {
       for (const [id, quantity] of lines) {
         const product = await moveStock(session, id, -quantity, { kind: 'pos_sale', order: saleId, actor });
         const unitPrice = Math.round((product.discountPrice > 0 ? product.discountPrice : product.price) * 100);
-        subtotalPaise += unitPrice * quantity;
-        if (!Number.isSafeInteger(subtotalPaise) || unitPrice < 0)
+        if (!Number.isSafeInteger(unitPrice) || unitPrice < 0)
           throw Object.assign(new Error('Invalid item price'), { status: 400 });
+        const raw = BigInt(unitPrice) * BigInt(quantity);
+        const lineTotalPaise = Number(product.stockUnit === 'g' ? (raw + 500n) / 1000n : raw);
+        subtotalPaise += lineTotalPaise;
+        if (!Number.isSafeInteger(subtotalPaise)) throw Object.assign(new Error('Invalid item price'), { status: 400 });
         saleLines.push({ product: id, quantity, name: product.variantLabel ? `${product.name} · ${product.variantLabel}` : product.name,
-          sku: product.sku, stockUnit: product.stockUnit, pricePaise: unitPrice });
+          sku: product.sku, stockUnit: product.stockUnit, pricePaise: unitPrice, lineTotalPaise });
       }
       if (discountPaise > subtotalPaise) throw Object.assign(new Error('Discount exceeds subtotal'), { status: 400 });
       const totalPaise = subtotalPaise - discountPaise;
