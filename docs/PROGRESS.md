@@ -246,3 +246,11 @@ Both targeted forecast tests passed against the isolated replica set, including 
 The API now bounds catalogue and order pagination and JSON request size, treats order search as literal text, sets response security headers, and prevents caching of authenticated and account-path responses. Catalogue uploads retain their multipart limits. Trusted reverse proxy hops are configurable and default to direct client addressing. The frontend defers several Owner and receipt screens. The entry chunk is 491.28 kB minified and 130.58 kB gzip, down from the Phase 17 500.17 kB entry chunk.
 
 All 23 serial backend tests passed. The production build passed without the entry-chunk warning. Backend and frontend production dependency audits reported zero advisories. Mobile Chromium against an isolated replica set verified customer sign-in, the Mali request form, support escalation, protected Manager navigation and Owner booking, accounting, forecast and payment pages. No deployed or production data was used. Next: Phase 19 AWS deployment preparation and deferred production handoff.
+
+## Phase 19 AWS preparation and handoff
+
+Prepared the AWS architecture and deployment, monitoring, backup, recovery and cost controls in `docs/DEPLOYMENT.md`. Added a digest-pinned non-root production Dockerfile, environment examples, startup validation, liveness and MongoDB readiness endpoints, and graceful termination. Container dependencies install through a trusted optional build-time CA without changing runtime certificate validation.
+
+The fresh serial suite passed 25/25 and the frontend production build passed. A local production-mode process booted against the isolated replica set, returned successful health and readiness, and shut down cleanly on SIGTERM. The Docker image built successfully after recovering local disk space and supplying the workspace registry CA. Its generated local image and cache were removed to preserve capacity. Container runtime on AWS and an AWS restore drill remain unverified.
+
+Phases 10–18 have development checkpoints. Phase 19 implementation covers local release preparation. Production provisioning, domain or DNS changes, live-provider validation, real plant reference accuracy and production traffic cutover remain deferred. No changes were made to `main`.

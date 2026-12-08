@@ -1,8 +1,10 @@
 const express = require('express');
 const cors = require('cors');
+const mongoose = require('mongoose');
 require('dotenv').config();
 const cron = require('node-cron');
 const connectDB = require('./config/db');
+const { RuntimeConfigurationError, validateRuntime } = require('./config/runtime');
 const { checkStockAlerts } = require('./utils/stockChecker');
 const { reviewRouter, couponRouter } = require('./routes/reviewsCoupons');
 
@@ -135,6 +137,11 @@ app.use('/api/orders', require('./routes/orders'));
 app.use('/api/reviews', reviewRouter);
 app.use('/api/coupons', couponRouter);
 
+app.get('/healthz', (_req, res) => res.set('Cache-Control', 'no-store').json({ status: 'alive' }));
+app.get('/readyz', (_req, res) => {
+  const ready = !app.locals.draining && mongoose.connection.readyState === 1;
+  res.set('Cache-Control', 'no-store').status(ready ? 200 : 503).json({ status: ready ? 'ready' : 'unavailable' });
+});
 app.get('/', (req, res) => res.json({ message: '🌿 Kushwaha Baag Nursury API v1.0' }));
 
 app.use((err, req, res, next) => {
@@ -146,14 +153,49 @@ app.use((err, req, res, next) => {
 });
 
 async function start() {
+  const port = validateRuntime(process.env);
   await connectDB();
-  const port = process.env.PORT || 5000;
-  app.listen(port, () => {
-    console.log(`Nursery API listening on ${port}`);
-    setTimeout(checkStockAlerts, 3000);
-    cron.schedule('*/30 * * * *', checkStockAlerts);
+  let initialCheck;
+  let schedule;
+  const server = app.listen(port, () => {
+    console.log('Nursery API listening on port', port);
+    if (process.env.STOCK_ALERTS_ENABLED !== 'false') {
+      initialCheck = setTimeout(checkStockAlerts, 3000);
+      schedule = cron.schedule('*/30 * * * *', checkStockAlerts);
+    }
   });
+  server.once('error', error => {
+    console.error('API listener unavailable', { type: error.code || error.name });
+    process.exit(1);
+  });
+
+  function shutdown() {
+    if (app.locals.draining) return;
+    app.locals.draining = true;
+    clearTimeout(initialCheck);
+    schedule?.stop();
+    const deadline = setTimeout(() => process.exit(1), 15000);
+    deadline.unref();
+    server.close(async error => {
+      if (error) console.error('API shutdown encountered an HTTP error');
+      try { await mongoose.disconnect(); }
+      catch { console.error('Database disconnect did not complete'); process.exitCode = 1; }
+      finally {
+        clearTimeout(deadline);
+        if (error) process.exitCode = 1;
+      }
+    });
+  }
+
+  process.on('SIGTERM', shutdown);
+  process.on('SIGINT', shutdown);
 }
 
-if (require.main === module) start();
+if (require.main === module) {
+  start().catch(error => {
+    console.error('API startup failed', { type: error.name });
+    if (error instanceof RuntimeConfigurationError) console.error(error.message);
+    process.exit(1);
+  });
+}
 module.exports = app;
