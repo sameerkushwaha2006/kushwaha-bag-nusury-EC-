@@ -110,6 +110,12 @@ test('POS and customer checkout compete for one balance and journal only committ
   assert.deepEqual(await balances(), { STALE: 4, SOON: 0, LATER: 2 });
   await require('../services/orderLifecycle').transitionOrder(batchOrder.id, 'cancelled', 'fixture', '', customer.id);
   assert.deepEqual(await balances(), { STALE: 4, SOON: 2, LATER: 3 });
+  const promotion = await require('../models/Others').Coupon.create({ code: 'POS-QA', discountType: 'fixed',
+    discountValue: 7, products: [extra._id] });
+  const promoted = await sale({ items: [{ product: extra.id, quantity: 1 }], tender: 'cash', couponCode: promotion.code }, 'counter_promo');
+  assert.equal(promoted.status, 201);
+  assert.equal((await promoted.json()).sale.discountPaise, 700);
+  assert.equal((await require('../models/Others').Coupon.findById(promotion)).usedCount, 1);
   const closingPath = `http://127.0.0.1:${server.address().port}/api/owner/pos/closing`;
   const adminHeaders = { Authorization: 'Bearer ' + ownerToken, 'Content-Type': 'application/json' };
   const summary = (await (await fetch(closingPath, { headers: adminHeaders })).json()).records;
@@ -120,6 +126,6 @@ test('POS and customer checkout compete for one balance and journal only committ
   assert.equal((await closing.json()).records.differencePaise, 1000);
   const denied = await sale({ items: [{ product: extra.id, quantity: 1 }], tender: 'cash' }, 'closed_counter');
   assert.equal(denied.status, 409);
-  assert.equal((await Product.findById(extra.id)).stock, 4);
-  assert.equal(await StockMovement.countDocuments({ product: extra.id }), 3);
+  assert.equal((await Product.findById(extra.id)).stock, 3);
+  assert.equal(await StockMovement.countDocuments({ product: extra.id }), 4);
 });

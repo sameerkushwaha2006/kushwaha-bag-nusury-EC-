@@ -226,7 +226,7 @@ export function CheckoutPage() {
     if (!coupon.trim()) return;
     setCouponError('');
     try {
-      const { data } = await customerAPI.post('/coupons/validate', { code: coupon.trim().toUpperCase(), cartTotal: cartTotal });
+      const { data } = await customerAPI.post('/coupons/validate', { code: coupon.trim().toUpperCase(), items: cart.map(item => ({ product: item._id, quantity: item.cartQty })), fulfillment });
       if (data.success) { setCouponData({ ...data.coupon, discount: data.discount }); }
       else { setCouponError(data.message || 'Invalid coupon'); setCouponData(null); }
     } catch { setCouponError('Coupon check karne mein error'); }
@@ -274,7 +274,7 @@ export function CheckoutPage() {
             {deliveryError && <p role="alert">Delivery settings could not load. <button type="button" className="btn btn-outline" onClick={retry}>Try again</button></p>}
             {!settings && !deliveryError && <p role="status">Loading fulfillment options…</p>}
             <label className="form-group">Fulfillment
-              <select className="form-control" value={fulfillment} onChange={event => setRequested(event.target.value)}>
+              <select className="form-control" value={fulfillment} onChange={event => { setRequested(event.target.value); setCouponData(null); }}>
                 <option value="delivery">Local delivery</option>
                 {settings?.pickupEnabled && <option value="pickup">Store pickup</option>}
               </select>

@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 const { createHash } = require('node:crypto');
-const { assertCouponAuthority } = require('./couponAuthority');
+const { couponOffer, discountPaise } = require('./couponOffers');
 const { moveStock } = require('./stockLedger');
 const Order = require('../models/Order');
 const Customer = require('../models/Customer');
@@ -23,16 +23,6 @@ function cartLines(items) {
     lines.set(id, quantity);
   }
   return [...lines].sort(([a], [b]) => a.localeCompare(b));
-}
-
-function discountPaise(coupon, subtotal, now = new Date()) {
-  if (!coupon || !coupon.isActive || coupon.validFrom > now || (coupon.validUntil && coupon.validUntil <= now) ||
-      coupon.usedCount >= coupon.usageLimit || subtotal < Math.round(coupon.minOrderAmount * 100)) reject('Coupon unavailable');
-  const value = coupon.discountValue;
-  if (!Number.isFinite(value) || value < 0 || (coupon.discountType === 'percentage' && value > 100)) reject('Invalid discount');
-  const reduction = coupon.discountType === 'percentage' ? Math.round(subtotal * value / 100) : Math.round(value * 100);
-  const cap = coupon.maxDiscount == null ? subtotal : Math.round(coupon.maxDiscount * 100);
-  return Math.max(0, Math.min(subtotal, cap, reduction));
 }
 
 async function checkout(customer, input, key) {
@@ -83,20 +73,21 @@ async function checkout(customer, input, key) {
         if (!Number.isSafeInteger(subtotal) || paise < 0) reject('Invalid item price');
         items.push({ product: p._id, name: p.name, sku: p.sku, variantLabel: p.variantLabel, stockUnit: p.stockUnit, batches, image: p.images[0] || '', price: paise / 100, quantity, category: p.category });
       }
+      const freeThreshold = settings.freeDeliveryAt === null ? Infinity : Math.round(settings.freeDeliveryAt * 100);
+      const deliveryCharge = fulfillment === 'pickup' || subtotal >= freeThreshold ? 0 : settings.deliveryFee;
       let discount = 0;
+      let couponId;
       if (couponCode) {
         const coupon = await Coupon.findOne({ code: couponCode }).session(session);
-        await assertCouponAuthority(coupon, session);
-        discount = discountPaise(coupon, subtotal);
+        discount = await couponOffer(coupon, { items, subtotal, shipping: Math.round(deliveryCharge * 100), customerId: customer._id, session });
+        couponId = coupon._id;
         coupon.usedCount += 1;
         await coupon.save({ session });
       }
-      const freeThreshold = settings.freeDeliveryAt === null ? Infinity : Math.round(settings.freeDeliveryAt * 100);
-      const deliveryCharge = fulfillment === 'pickup' || subtotal >= freeThreshold ? 0 : settings.deliveryFee;
       const totalAmount = (subtotal - discount + Math.round(deliveryCharge * 100)) / 100;
       const order = new Order({ _id: orderId, customer: customer._id, items, phone: input.phone, fulfillment,
         ...(fulfillment === 'pickup' ? { pickupLocation: settings.pickupLocation } : { deliveryAddress: address }),
-        notes, couponCode, subtotal: subtotal / 100, discount: discount / 100, deliveryCharge, totalAmount,
+        notes, couponCode, couponId, subtotal: subtotal / 100, discount: discount / 100, deliveryCharge, totalAmount,
         checkoutKey: key, checkoutFingerprint: key ? fingerprint : undefined,
         statusHistory: [{ status: 'placed', updatedBy: customer.name }] });
       await order.save({ session });

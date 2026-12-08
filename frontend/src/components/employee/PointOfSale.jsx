@@ -12,6 +12,7 @@ export default function PointOfSale({ api, prefix, allowDiscount = true, allowRe
   const [items, setItems] = useState([]);
   const [tender, setTender] = useState('cash');
   const [reference, setReference] = useState('');
+  const [couponCode, setCouponCode] = useState('');
   const [discount, setDiscount] = useState('');
   const [sale, setSale] = useState(null);
   const [closing, setClosing] = useState(null);
@@ -93,7 +94,7 @@ export default function PointOfSale({ api, prefix, allowDiscount = true, allowRe
     if (!items.length || busy || closing?.records.closedAt) return;
     const payment = {
       items: items.map(item => ({ product: item._id, quantity: item.quantity })), tender,
-      ...(tender === 'offline_upi' && { reference }), discount: allowDiscount ? Number(discount || 0) : 0,
+      couponCode, ...(tender === 'offline_upi' && { reference }), discount: allowDiscount ? Number(discount || 0) : 0,
     };
     const signature = JSON.stringify(payment);
     if (checkoutAttempt.current?.signature !== signature)
@@ -107,6 +108,7 @@ export default function PointOfSale({ api, prefix, allowDiscount = true, allowRe
       setItems([]);
       setReference('');
       setDiscount('');
+      setCouponCode('');
       refresh(value => value + 1);
     } catch (error) { setError(error.response?.data?.message || 'Sale could not be confirmed. Retry with the same details.'); }
     finally { setBusy(false); }
@@ -153,9 +155,11 @@ export default function PointOfSale({ api, prefix, allowDiscount = true, allowRe
       </select></label>
       {tender === 'offline_upi' && <label>UPI transaction reference<input className="form-control" value={reference} disabled={busy}
         onChange={event => setReference(event.target.value)} required pattern="[A-Za-z0-9-]{6,64}" /></label>}
+      <label>Coupon code<input className="form-control" value={couponCode} maxLength={80} disabled={busy || Number(discount) > 0}
+        onChange={event => setCouponCode(event.target.value)} /></label>
       {allowDiscount && <label>Discount (₹)<input className="form-control" type="number" min={0} step="0.01"
-        value={discount} disabled={busy} onChange={event => setDiscount(event.target.value)} /></label>}
-      <strong>Estimated total {show(subtotal - Math.round(Number(discount || 0) * 100))}</strong>
+        value={discount} disabled={busy || Boolean(couponCode.trim())} onChange={event => setDiscount(event.target.value)} /></label>}
+      <strong>{couponCode.trim() ? 'Subtotal before coupon ' : 'Estimated total '}{show(subtotal - Math.round(Number(discount || 0) * 100))}</strong>
       {error && <p role="alert">{error}</p>}
       <button className="btn btn-primary" disabled={busy || !items.length || Boolean(closing?.records.closedAt)}>Record payment and complete sale</button>
     </form>

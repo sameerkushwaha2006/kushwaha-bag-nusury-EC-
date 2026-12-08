@@ -1,6 +1,6 @@
 const { Review, Coupon } = require('../models/Others');
 const Product = require('../models/Product');
-const { assertCouponAuthority, withinCouponLimits } = require('../services/couponAuthority');
+const { withinCouponLimits } = require('../services/couponAuthority');
 const Order = require('../models/Order');
 
 // Add review
@@ -35,12 +35,35 @@ exports.getReviews = async (req, res) => {
 // Validate coupon (customer)
 exports.validateCoupon = async (req, res) => {
   try {
-    const { code, cartTotal } = req.body;
-    if (typeof code !== 'string' || !Number.isFinite(cartTotal) || cartTotal < 0)
+    const { code, cartTotal, items: input, fulfillment } = req.body;
+    if (typeof code !== 'string' || !code.trim() || code.length > 80)
       return res.status(400).json({ success: false, message: 'Invalid coupon request' });
     const coupon = await Coupon.findOne({ code: code.trim().toUpperCase() });
-    await assertCouponAuthority(coupon);
-    const discount = require('../services/checkout').discountPaise(coupon, Math.round(cartTotal * 100)) / 100;
+    let items = [];
+    let subtotal = 0;
+    if (input !== undefined) {
+      const lines = require('../services/checkout').cartLines(input);
+      const products = await Product.find({ _id: { $in: lines.map(([id]) => id) }, isActive: true, stockUnit: { $ne: 'g' } })
+        .select('price discountPrice category');
+      const byId = new Map(products.map(product => [product.id, product]));
+      for (const [id, quantity] of lines) {
+        const product = byId.get(id);
+        if (!product) return res.status(409).json({ success: false, message: 'A cart product is unavailable' });
+        const price = product.discountPrice > 0 ? product.discountPrice : product.price;
+        subtotal += Math.round(price * 100) * quantity;
+        items.push({ product: id, category: product.category, price, quantity });
+      }
+    } else {
+      if (!isRupeeAmount(cartTotal)) return res.status(400).json({ success: false, message: 'Invalid coupon request' });
+      subtotal = Math.round(cartTotal * 100);
+    }
+    if (!Number.isSafeInteger(subtotal)) return res.status(400).json({ success: false, message: 'Invalid cart total' });
+    const settings = await require('../models/DeliverySettings').deliverySettings();
+    const shipping = fulfillment === 'pickup' || (settings.freeDeliveryAt !== null && subtotal >= Math.round(settings.freeDeliveryAt * 100))
+      ? 0 : Math.round(settings.deliveryFee * 100);
+    const discount = await require('../services/couponOffers').couponOffer(coupon, {
+      items, subtotal, shipping, customerId: req.customer._id,
+    }) / 100;
     res.json({ success: true, discount, coupon: { code: coupon.code, discountType: coupon.discountType, discountValue: coupon.discountValue } });
   } catch (err) {
     res.status(err.status || 500).json({ success: false, message: err.status ? err.message : 'Coupon unavailable' });
@@ -59,7 +82,7 @@ exports.getCoupons = async (req, res) => {
 
 const { isRupeeAmount } = require('../utils/money');
 const couponFields = ['code', 'discountType', 'discountValue', 'minOrderAmount', 'maxDiscount',
-  'usageLimit', 'validFrom', 'validUntil', 'description', 'isActive'];
+  'usageLimit', 'validFrom', 'validUntil', 'description', 'isActive', 'firstOrderOnly', 'perCustomerLimit', 'products', 'categories'];
 
 async function saveCoupon(req, res) {
   try {
@@ -69,18 +92,31 @@ async function saveCoupon(req, res) {
     for (const field of couponFields) {
       if (!Object.hasOwn(req.body, field)) continue;
       const value = req.body[field];
+      if (['products', 'categories'].includes(field)) {
+        const valid = field === 'products' ? require('mongoose').isObjectIdOrHexString : require('../services/categories').validSlug;
+        if (!Array.isArray(value) || value.length > 100 || value.some(item => typeof item !== 'string' || !valid(item)))
+          return res.status(400).json({ success: false, message: 'Invalid coupon scope' });
+        coupon.set(field, [...new Set(value)]);
+        continue;
+      }
       if (value !== null && !['string', 'number', 'boolean'].includes(typeof value))
         return res.status(400).json({ success: false, message: 'Invalid coupon fields' });
-      coupon.set(field, value === '' && ['maxDiscount', 'validUntil'].includes(field) ? undefined : value);
+      coupon.set(field, value === '' && ['maxDiscount', 'validUntil', 'perCustomerLimit'].includes(field) ? undefined : value);
     }
+    if (typeof coupon.code !== 'string' || !/^[A-Z0-9][A-Z0-9_-]{0,79}$/.test(coupon.code))
+      return res.status(400).json({ success: false, message: 'Use letters, numbers, hyphens or underscores for the code' });
+    if (!coupon.isNew && coupon.usedCount > 0 && coupon.isModified('code'))
+      return res.status(409).json({ success: false, message: 'A redeemed coupon code cannot be renamed' });
+    if (coupon.discountType === 'free_delivery') coupon.discountValue = 0;
     if (req.manager) {
       if (coupon.discountType === 'percentage' && coupon.maxDiscount == null) coupon.maxDiscount = req.manager.couponLimits?.maxAmount;
       if (!withinCouponLimits(coupon, req.manager.couponLimits))
         return res.status(403).json({ success: false, message: 'The coupon exceeds the Owner-approved limits' });
     }
     const amount = coupon.discountValue;
-    if (!isRupeeAmount(amount) || amount <= 0 || (coupon.discountType === 'percentage' && amount > 100) ||
+    if (!isRupeeAmount(amount) || (coupon.discountType !== 'free_delivery' && amount <= 0) || (coupon.discountType === 'percentage' && amount > 100) ||
         !isRupeeAmount(coupon.minOrderAmount) || (coupon.maxDiscount != null && !isRupeeAmount(coupon.maxDiscount)) ||
+        (coupon.perCustomerLimit != null && (!Number.isSafeInteger(coupon.perCustomerLimit) || coupon.perCustomerLimit < 1)) ||
         !Number.isSafeInteger(coupon.usageLimit) || coupon.usageLimit < 1 || !coupon.validFrom ||
         (coupon.validUntil && coupon.validUntil <= coupon.validFrom))
       return res.status(400).json({ success: false, message: 'Invalid coupon value, limit or date range' });

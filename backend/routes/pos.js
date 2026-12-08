@@ -2,6 +2,8 @@ const express = require('express');
 const mongoose = require('mongoose');
 const { createHash } = require('node:crypto');
 const Product = require('../models/Product');
+const { Coupon } = require('../models/Others');
+const { couponOffer } = require('../services/couponOffers');
 const PosSale = require('../models/PosSale');
 const PosDay = require('../models/PosDay');
 const { cartLines } = require('../services/checkout');
@@ -101,11 +103,14 @@ router.post('/:id/return', wrap(async (req, res) => {
 }));
 
 router.post('/', wrap(async (req, res) => {
-  const { items, tender, reference: rawReference, discount = 0 } = req.body || {};
+  const { items, tender, reference: rawReference, discount = 0, couponCode: requestedCoupon = '' } = req.body || {};
   const actor = (req.owner || req.manager)._id;
   const key = req.get('Idempotency-Key');
   if (!key || !/^[a-zA-Z0-9_-]{8,100}$/.test(key)) return fail(res, 400, 'Invalid checkout key');
   if (!['cash', 'offline_upi'].includes(tender) || !isRupeeAmount(discount)) return fail(res, 400, 'Invalid tender or discount');
+  if (typeof requestedCoupon !== 'string' || requestedCoupon.length > 80 || (requestedCoupon.trim() && discount > 0))
+    return fail(res, 400, 'Apply a coupon or a manual discount');
+  const couponCode = requestedCoupon.trim().toUpperCase();
   if (discount > 0 && req.manager?.permissions && !req.manager.permissions.pricing)
     return fail(res, 403, 'Pricing permission required for discounts');
   if (tender === 'offline_upi' && (typeof rawReference !== 'string' || !/^[A-Z0-9-]{6,64}$/i.test(rawReference.trim())))
@@ -113,7 +118,7 @@ router.post('/', wrap(async (req, res) => {
   const reference = tender === 'offline_upi' ? rawReference.trim().toUpperCase() : undefined;
   const lines = cartLines(items);
   const discountPaise = Math.round(discount * 100);
-  const fingerprint = createHash('sha256').update(JSON.stringify([lines, tender, reference, discountPaise])).digest('hex');
+  const fingerprint = createHash('sha256').update(JSON.stringify(couponCode ? [lines, tender, reference, discountPaise, couponCode] : [lines, tender, reference, discountPaise])).digest('hex');
   const saleId = new mongoose.Types.ObjectId();
   const day = dayFormat.format(new Date());
 
@@ -145,15 +150,22 @@ router.post('/', wrap(async (req, res) => {
         subtotalPaise += lineTotalPaise;
         if (!Number.isSafeInteger(subtotalPaise)) throw Object.assign(new Error('Invalid item price'), { status: 400 });
         saleLines.push({ product: id, quantity, name: product.variantLabel ? `${product.name} · ${product.variantLabel}` : product.name,
-          sku: product.sku, stockUnit: product.stockUnit, batches, pricePaise: unitPrice, lineTotalPaise });
+          sku: product.sku, category: product.category, stockUnit: product.stockUnit, batches, pricePaise: unitPrice, lineTotalPaise });
       }
-      if (discountPaise > subtotalPaise) throw Object.assign(new Error('Discount exceeds subtotal'), { status: 400 });
-      const totalPaise = subtotalPaise - discountPaise;
+      let appliedDiscount = discountPaise;
+      if (couponCode) {
+        const coupon = await Coupon.findOne({ code: couponCode }).session(session);
+        appliedDiscount = await couponOffer(coupon, { items: saleLines, subtotal: subtotalPaise, session });
+        coupon.usedCount += 1;
+        await coupon.save({ session });
+      }
+      if (appliedDiscount > subtotalPaise) throw Object.assign(new Error('Discount exceeds subtotal'), { status: 400 });
+      const totalPaise = subtotalPaise - appliedDiscount;
       const summary = await PosDay.updateOne({ _id: day, closedAt: null }, {
         $inc: { sales: 1, [tender === 'cash' ? 'cashPaise' : 'upiPaise']: totalPaise },
       }, { session });
       if (!summary.matchedCount) throw Object.assign(new Error('POS is closed for this date'), { status: 409 });
-      const sale = new PosSale({ _id: saleId, day, lines: saleLines, subtotalPaise, discountPaise,
+      const sale = new PosSale({ _id: saleId, day, lines: saleLines, subtotalPaise, couponCode, discountPaise: appliedDiscount,
         totalPaise, tender, reference, actor, idempotencyKey: key, fingerprint });
       await sale.save({ session });
       return { sale, replay: false };

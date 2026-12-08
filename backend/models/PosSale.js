@@ -13,6 +13,7 @@ const line = new mongoose.Schema({
 
 const schema = new mongoose.Schema({
   lines: { type: [line], required: true },
+  couponCode: String,
   subtotalPaise: { type: Number, required: true },
   discountPaise: { type: Number, default: 0 },
   totalPaise: { type: Number, required: true },

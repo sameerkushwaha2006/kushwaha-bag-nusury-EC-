@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { staffAPI } from '../../services/api';
+import { customerAPI, ownerAPI, staffAPI } from '../../services/api';
 import { useStaffAuth } from '../../context/AuthContexts';
 
 const STATUSES = ['placed','confirmed','packing','shipped','out_for_delivery','delivered','cancelled'];
@@ -364,10 +364,13 @@ export function StaffStock() {
 // ─────────────────────────────────────
 // COUPONS
 // ─────────────────────────────────────
-const EMPTY_C = { code:'', discountType:'percentage', discountValue:'', minOrderAmount:'', maxDiscount:'', usageLimit:'100', validUntil:'', description:'', isActive:true };
+const EMPTY_C = { code:'', discountType:'percentage', discountValue:'', minOrderAmount:'', maxDiscount:'', usageLimit:'100', validFrom:'', perCustomerLimit:'', firstOrderOnly:false, products:[], categories:[], validUntil:'', description:'', isActive:true };
 
 export function StaffCoupons({ api = staffAPI, prefix = '/coupons' }) {
   const [coupons, setCoupons] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [scopeSearch, setScopeSearch] = useState('');
+  const [scopeProducts, setScopeProducts] = useState([]);
   const [form, setForm] = useState(EMPTY_C);
   const [editing, setEditing] = useState(null);
   const [msg, setMsg] = useState('');
@@ -379,6 +382,27 @@ export function StaffCoupons({ api = staffAPI, prefix = '/coupons' }) {
   });
   useEffect(() => { load(); }, []);
 
+  useEffect(() => {
+    const controller = new AbortController();
+    customerAPI.get('/categories', { signal: controller.signal }).then(({ data }) => setCategories(data.categories || [])).catch(() => {});
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    if (!scopeSearch.trim()) return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      customerAPI.get('/products', { params: { search: scopeSearch, limit: 12 }, signal: controller.signal })
+        .then(({ data }) => setScopeProducts(data.products || [])).catch(() => {});
+    }, 180);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [scopeSearch]);
+
+  function toggleScope(field, value) {
+    setForm(current => ({ ...current, [field]: current[field].includes(value)
+      ? current[field].filter(item => item !== value) : [...current[field], value] }));
+  }
+
   const handle = e => {
     const { name, value, type, checked } = e.target;
     setForm(f => ({ ...f, [name]: type === 'checkbox' ? checked : value }));
@@ -387,8 +411,10 @@ export function StaffCoupons({ api = staffAPI, prefix = '/coupons' }) {
   const submit = async e => {
     e.preventDefault();
     try {
-      if (editing) await api.put(`${prefix}/${editing}`, form);
-      else await api.post(prefix, form);
+      const payload = { ...form, minOrderAmount: form.minOrderAmount || 0 };
+      if (!payload.validFrom) delete payload.validFrom;
+      if (editing) await api.put(`${prefix}/${editing}`, payload);
+      else await api.post(prefix, payload);
       setMsg(editing ? '✅ Coupon update ho gaya!' : '✅ Naya coupon ban gaya!');
       setMsgType('success'); setForm(EMPTY_C); setEditing(null); load();
     } catch (err) { setMsg(err.response?.data?.message || 'Error'); setMsgType('error'); }
@@ -402,15 +428,34 @@ export function StaffCoupons({ api = staffAPI, prefix = '/coupons' }) {
 
   const startEdit = c => {
     setEditing(c._id);
-    setForm({ ...c, validUntil: c.validUntil ? c.validUntil.split('T')[0] : '' });
+    setForm({ ...EMPTY_C, ...c,
+      validFrom: c.validFrom ? c.validFrom.split('T')[0] : '',
+      validUntil: c.validUntil ? c.validUntil.split('T')[0] : '',
+    });
     setMsg('');
   };
+
+  function exportUsage() {
+    const quote = value => {
+      const text = String(value ?? '');
+      return `"${(/^[\s]*[=+@-]/.test(text) ? "'" + text : text).replaceAll('"', '""')}"`;
+    };
+    const lines = ['code,discount_type,uses,usage_limit,active', ...coupons.map(coupon =>
+      [coupon.code, coupon.discountType, coupon.usedCount, coupon.usageLimit, coupon.isActive].map(quote).join(','))];
+    const url = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/csv' }));
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'coupon-usage.csv';
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
 
   return (
     <div style={{ padding: '0 8px' }}>
       <div style={{ marginBottom: 28 }}>
         <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(26px, 5vw, 32px)', fontWeight: 700, marginBottom: 4 }}>🎁 Coupon Management</h1>
         <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>{coupons.length} coupons</p>
+        {coupons.length > 0 && <button className="btn btn-outline" type="button" onClick={exportUsage}>Export coupon usage</button>}
       </div>
 
       <div className="coupons-grid">
@@ -433,11 +478,12 @@ export function StaffCoupons({ api = staffAPI, prefix = '/coupons' }) {
                 <select className="form-control" name="discountType" value={form.discountType} onChange={handle} style={{ padding: '10px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg)', color: 'var(--text)', width: '100%', boxSizing: 'border-box' }}>
                   <option value="percentage">Percentage (%)</option>
                   <option value="fixed">Fixed (₹)</option>
+                  {api === ownerAPI && <option value="free_delivery">Free delivery</option>}
                 </select>
               </div>
               <div className="form-group" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <label style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>Value *</label>
-                <input className="form-control" name="discountValue" type="number" value={form.discountValue} onChange={handle} required placeholder={form.discountType === 'percentage' ? '25' : '50'} style={{ padding: '10px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg)', color: 'var(--text)', width: '100%', boxSizing: 'border-box' }} />
+                <input className="form-control" name="discountValue" type="number" value={form.discountValue} onChange={handle} step="0.01" disabled={form.discountType === 'free_delivery'} required placeholder={form.discountType === 'percentage' ? '25' : '50'} style={{ padding: '10px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg)', color: 'var(--text)', width: '100%', boxSizing: 'border-box' }} />
               </div>
             </div>
 
@@ -462,6 +508,26 @@ export function StaffCoupons({ api = staffAPI, prefix = '/coupons' }) {
                 <input className="form-control" name="validUntil" type="date" value={form.validUntil} onChange={handle} style={{ padding: '10px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg)', color: 'var(--text)', width: '100%', boxSizing: 'border-box', colorScheme: 'dark' }} />
               </div>
             </div>
+
+            <label>Available from<input className="form-control" type="date" name="validFrom" value={form.validFrom} onChange={handle} /></label>
+            <label>Uses per customer<input className="form-control" type="number" min="1" step="1" name="perCustomerLimit"
+              value={form.perCustomerLimit ?? ''} onChange={handle} placeholder="No per-customer limit" /></label>
+            <label><input type="checkbox" name="firstOrderOnly" checked={form.firstOrderOnly} onChange={handle} /> First order only</label>
+            <details>
+              <summary>Limit to products or categories</summary>
+              <p>Leave both lists empty to include the whole catalogue.</p>
+              <label>Search products<input className="form-control" type="search" value={scopeSearch} onChange={event => setScopeSearch(event.target.value)} /></label>
+              {scopeSearch.trim() && scopeProducts.map(product => <label key={product._id} style={{ display: 'block' }}>
+                <input type="checkbox" checked={form.products.includes(product._id)} onChange={() => toggleScope('products', product._id)} /> {product.name}
+              </label>)}
+              {form.products.length > 0 && <button className="btn btn-outline" type="button" onClick={() => setForm(current => ({ ...current, products: [] }))}>Clear product selections ({form.products.length})</button>}
+              <fieldset style={{ maxHeight: 160, overflowY: 'auto' }}>
+                <legend>Eligible categories</legend>
+                {categories.map(category => <label key={category.slug} style={{ display: 'block' }}>
+                  <input type="checkbox" checked={form.categories.includes(category.slug)} onChange={() => toggleScope('categories', category.slug)} /> {category.name}
+                </label>)}
+              </fieldset>
+            </details>
 
             <label style={{ display: 'flex', gap: 10, alignItems: 'center', fontSize: 14, margin: '8px 0', cursor: 'pointer', color: 'var(--text)' }}>
               <input type="checkbox" name="isActive" checked={form.isActive} onChange={handle} style={{ accentColor: 'var(--gold)', width: 18, height: 18, cursor: 'pointer' }} />
@@ -497,7 +563,7 @@ export function StaffCoupons({ api = staffAPI, prefix = '/coupons' }) {
                   <tr key={c._id} style={{ borderBottom: '1px solid var(--border)' }}>
                     <td style={{ padding: '14px 16px' }}><strong style={{ color: 'var(--gold)', letterSpacing: 1, fontSize: 15, background: 'rgba(201,168,76,0.1)', padding: '4px 8px', borderRadius: 4 }}>{c.code}</strong></td>
                     <td style={{ padding: '14px 16px', fontWeight: 600, fontSize: 14 }}>
-                      {c.discountType === 'percentage' ? `${c.discountValue}%` : `₹${c.discountValue}`}
+                      {c.discountType === 'free_delivery' ? 'Free delivery' : c.discountType === 'percentage' ? `${c.discountValue}%` : `₹${c.discountValue}`}
                       {c.maxDiscount ? <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>max ₹{c.maxDiscount}</div> : null}
                     </td>
                     <td style={{ padding: '14px 16px' }}>

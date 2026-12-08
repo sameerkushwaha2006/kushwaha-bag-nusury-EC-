@@ -30,6 +30,7 @@ const orderSchema = new mongoose.Schema({
   subtotal: { type: Number, required: true },
   deliveryCharge: { type: Number, default: 50 },
   discount: { type: Number, default: 0 },
+  couponId: { type: mongoose.Schema.Types.ObjectId, ref: 'Coupon' },
   couponCode: { type: String, default: '' },
   totalAmount: { type: Number, required: true },
 
@@ -67,6 +68,7 @@ orderSchema.set('toJSON', { transform(_doc, result) {
   return result;
 } });
 
+orderSchema.index({ customer: 1, couponId: 1 });
 orderSchema.index({ customer: 1, checkoutKey: 1 }, { unique: true, partialFilterExpression: { checkoutKey: { $type: 'string' } } });
 orderSchema.pre('save', function () {
   if (!this.orderNumber) this.orderNumber = 'KBN' + this._id.toHexString().toUpperCase();

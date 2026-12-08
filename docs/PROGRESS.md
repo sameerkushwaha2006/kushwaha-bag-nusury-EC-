@@ -13,7 +13,7 @@ Branch `development/nursery-platform` starts at f48557660f76851f6edfafe0744e75d0
 | 6 | VERIFIED | Core role workspaces, assignments, fulfillment and Owner coupon controls verified. Later operating modules remain in their owning phases. |
 | 7 | VERIFIED | Customer commerce, delivery, pickup, receipts and return requests verified locally. Settlement is tracked in Phases 13 and 14. |
 | 8 | VERIFIED | Shared ledger, POS, closing, returns, measured sales and batch allocation verified locally. Service billing follows service modules. |
-| 9 | IN PROGRESS | Owner-controlled Manager caps and coupon ownership verified. Eligibility and reporting remain. |
+| 9 | VERIFIED | Merchandise coupons, limits, scoped redemption, POS offers and usage export verified. Service offers follow the booking module. |
 | 10 | NOT STARTED | Service booking and conflict-safe scheduling |
 | 11 | NOT STARTED | Plant Doctor and consultations |
 | 12 | NOT STARTED | Garden projects and quotations |
@@ -168,3 +168,11 @@ Phase 8 is locally verified for product POS, returns, stock ledgers, batch/expir
 The Owner can grant Manager coupon access and set independent percentage and rupee caps. Managers can manage only their own issued coupons and must keep percentage coupon caps within the Owner's monetary limit. Coupon redemption and preview recheck the issuing Manager's active status and current limits. Disabling a coupon keeps its history. The old staff coupon administration path is limited to legacy installations before Owner provisioning.
 
 The serial MongoDB suite passed 13/13, including limits, ownership isolation, authorized preview and denial after a limit reduction. The production build passed. Next: product/category eligibility, first-order and customer limits, free delivery, POS redemption and coupon usage reporting.
+
+### Phase 9 merchandise coupon closeout
+
+Product/category eligibility now uses server-priced items. Product and category selections form a union, and top-level categories include active children. Checkout enforces first-order and per-customer limits in its transaction, and free-delivery coupons deduct the actual fulfillment fee. POS accepts merchandise coupons for walk-ins, with the same issuer rules and global usage counter. Customer-specific or shipping coupons require an eligible customer checkout. Manual discounts and coupons do not stack at POS. Coupon usage is exportable from the authorized dashboard.
+
+The serial MongoDB suite passed 13/13. After final currency-rounding and coupon-code validation changes, the six focused checkout, POS and Owner tests passed. Mobile Chromium verified category selection and usage CSV export using API fixtures. Production build passed. Phase 9 merchandise offers are locally verified. Service-specific offers depend on the service catalogue and payment stages.
+
+Next implementation unit: Phase 10 service catalogue and booking requests, followed by appointment conflict handling and task assignment. Phases 10–19 remain open.

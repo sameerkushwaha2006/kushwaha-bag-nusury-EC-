@@ -14,13 +14,17 @@ const Review = mongoose.model('Review', reviewSchema);
 
 // ---- COUPON ----
 const couponSchema = new mongoose.Schema({
-  code: { type: String, required: true, unique: true, uppercase: true },
+  code: { type: String, required: true, unique: true, uppercase: true, trim: true, maxlength: 80 },
   createdByManager: { type: mongoose.Schema.Types.ObjectId, ref: 'Manager', index: true },
-  discountType: { type: String, enum: ['percentage', 'fixed'], required: true },
+  discountType: { type: String, enum: ['percentage', 'fixed', 'free_delivery'], required: true },
   discountValue: { type: Number, required: true },
   minOrderAmount: { type: Number, default: 0 },
   maxDiscount: { type: Number },
   usageLimit: { type: Number, default: 100 },
+  firstOrderOnly: { type: Boolean, default: false },
+  perCustomerLimit: { type: Number },
+  products: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Product' }],
+  categories: [String],
   usedCount: { type: Number, default: 0 },
   validFrom: { type: Date, default: Date.now },
   validUntil: { type: Date },

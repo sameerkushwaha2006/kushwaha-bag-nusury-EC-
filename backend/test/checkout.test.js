@@ -69,6 +69,25 @@ test('replica set checkout, redemption, retries and cancellation', { skip: proce
   process.env.JWT_SECRET = randomUUID();
   const jwt = require('jsonwebtoken');
   const guest = await Customer.create({ name: 'Other shopper', phone: '0000000001', password: randomUUID() });
+  const [included, excluded] = await Product.create([
+    { name: 'Scoped test plant', category: 'indoor', price: 100, stock: 3 },
+    { name: 'Other test plant', category: 'outdoor', price: 50, stock: 3 },
+  ]);
+  const offer = await Coupon.create({ code: 'SCOPE', discountType: 'percentage', discountValue: 25,
+    products: [included._id], perCustomerLimit: 1 });
+  const scopedCart = { ...withinZone, items: [{ product: included.id, quantity: 1 }, { product: excluded.id, quantity: 1 }], couponCode: offer.code };
+  const scoped = await Promise.allSettled(['scope1', 'scope2'].map(key => checkout(customer, scopedCart, 'offer_' + key)));
+  assert.equal(scoped.filter(result => result.status === 'fulfilled').length, 1);
+  const scopedOrder = scoped.find(result => result.status === 'fulfilled').value.order;
+  assert.equal(scopedOrder.discount, 25);
+  assert.equal(scopedOrder.couponId.toString(), offer.id);
+  assert.equal((await Coupon.findById(offer)).usedCount, 1);
+  const shipping = await Coupon.create({ code: 'SHIPFIRST', discountType: 'free_delivery', discountValue: 0, firstOrderOnly: true });
+  const guestCart = { ...scopedCart, phone: guest.phone, couponCode: shipping.code };
+  await assert.rejects(checkout(customer, { ...guestCart, phone: customer.phone }, 'not_first_order'), { status: 400 });
+  const free = (await checkout(guest, guestCart, 'first_shipment')).order;
+  assert.equal(free.discount, 35.25);
+  assert.equal(free.totalAmount, 150);
   const server = require('../server').listen(0, '127.0.0.1');
   await new Promise(resolve => server.once('listening', resolve));
   try {
