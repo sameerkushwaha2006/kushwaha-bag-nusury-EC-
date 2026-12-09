@@ -260,3 +260,9 @@ Phases 10–18 have development checkpoints. Phase 19 implementation covers loca
 Applied the approved light storefront direction across shared customer and employee UI. The homepage uses two optimized generated editorial photos, a responsive hero, catalogue category links and a gardening service section. The light palette extends through public and account screens and the Owner, Manager and Staff workspaces. Updated account navigation, product cards, controls and narrow cart layouts.
 
 The frontend production build and Git whitespace check passed. Chromium layout smoke checks passed on 18 routes at 320, 390, 768 and 1440 pixels with isolated API fixtures. Checks included hero image decoding and adding a fixture product to the cart. Live payment, mail and OAuth flows were outside this visual verification. No database migration is required. Review the development Preview on real devices after Vercel builds this checkpoint.
+
+## Storefront footer and navigation polish
+
+Rebuilt the shared footer with compact shop, garden service and account navigation, a nursery location, and a separate employee login row. Delivery pricing stays with storefront and checkout settings, avoiding a hardcoded threshold in the footer. Added accessible search labels and reset scroll on forward storefront navigation.
+
+Frontend production build and Git whitespace check passed. Chromium verified footer rendering, category navigation, scroll position, and desktop and mobile search at 320, 390, 768 and 1440 pixels using isolated responses. No migration. Review the refreshed footer in the development Preview.

@@ -1,7 +1,7 @@
 import './components/employee/workTasks.css';
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { managerAPI, ownerAPI } from './services/api';
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigationType } from 'react-router-dom';
 import '../src/styles/global.css';
 
 import { CustomerAuthProvider, StaffAuthProvider, ManagerAuthProvider, useCustomerAuth, useStaffAuth, useManagerAuth } from './context/AuthContexts';
@@ -78,6 +78,11 @@ const ManagerGuard = ({ children }) => {
 
 // Customer layout wrapper
 function CustomerLayout({ children }) {
+  const { pathname, search, hash } = useLocation();
+  const navigationType = useNavigationType();
+  useEffect(() => {
+    if (navigationType !== 'POP' && !hash) window.scrollTo(0, 0);
+  }, [pathname, search, hash, navigationType]);
   return <><Navbar />{children}<Footer /></>;
 }
 
