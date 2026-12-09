@@ -63,3 +63,6 @@
 @media (max-width: 720px) {
   .site-footer-main nav:first-of-type { grid-row: span 2; }
 }
+
+.site-footer-contact { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; color: var(--gold-dark); font-size: .875rem; }
+.site-footer-contact a { display: inline-flex; align-items: center; min-height: 36px; text-decoration: underline; text-underline-offset: 3px; }

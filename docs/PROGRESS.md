@@ -278,3 +278,9 @@ Frontend production build and Git whitespace check passed. Chromium checked cont
 Applied the storefront design to page headings, catalogue and product panels, cart and account screens, login and recovery steps, booking services and printable order summaries. The homepage now links to all three gardening services. Updated the shared Owner, Manager and Staff workspaces with clearer navigation and page headings, responsive tables and Owner overview metrics. Existing permissions and submission flows are preserved.
 
 Frontend production build and Git whitespace check passed. Ran Chromium layout smoke checks against all 73 declared content routes at 390 and 1440 pixels with isolated API responses. Five routes needed more complete fixtures and passed targeted reruns. These checks covered page rendering and horizontal overflow, with fallback states for unavailable orders. Authenticated live workflows and populated production records were outside this pass. No migration. Review the development Preview.
+
+## Nursery contact and visit information
+
+Added the owner-provided public nursery name, contact number, address and plus code, opening hours, and owner name to a bilingual homepage section. The homepage shows the supplied slogans, plant and supply categories, and garden setup service. The footer shares the same contact information. Directions use the supplied plus code and city in Google Maps. The existing hero artwork is illustrative pending a real nursery photo.
+
+Frontend build and Git whitespace checks passed. Chromium verified the visit anchor, bilingual content, phone URI, encoded Maps destination and no horizontal overflow at 320, 390, 768 and 1440 pixels. No call was placed. No migration. Next: add the nursery's own entrance and garden photos when available.

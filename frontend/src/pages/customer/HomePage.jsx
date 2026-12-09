@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { customerAPI } from '../../services/api';
+import VisitNursery from './VisitNursery';
+import { nursery } from '../../config/nursery';
 import ProductCard from '../../components/product/ProductCard';
 import './HomePage.css';
 import nurseryHero from '../../assets/nursery-hero.webp';
@@ -38,15 +40,20 @@ export default function HomePage() {
     <main className="nursery-home" id="storefront-content">
       <section className="nursery-hero" aria-labelledby="nursery-home-title">
         <div className="nursery-intro">
-          <p className="nursery-location">Plant nursery in Ghazipur</p>
-          <h1 id="nursery-home-title">Bring a little green home.</h1>
-          <p>Explore plants for your home and garden, with care tips to help them thrive.</p>
-          <Link className="btn btn-primary btn-lg nursery-shop-link" to="/shop">Shop plants <span aria-hidden="true">→</span></Link>
+          <p className="nursery-location">{nursery.name} · Ghazipur</p>
+          <h1 id="nursery-home-title" lang="hi-Latn">Ghazipur ki mitti, bharose ki hariyali.</h1>
+          <p>Plants and garden care for your home, from our nursery in Ghazipur.</p>
+          <p className="nursery-hero-hindi" lang="hi">आपके घर की हरियाली, हमारी नर्सरी से।</p>
+          <div className="nursery-hero-actions">
+            <Link className="btn btn-primary" to="/shop">Shop plants</Link>
+            <a className="btn btn-outline" href="#visit-nursery">Visit the nursery</a>
+          </div>
         </div>
-        <img className="nursery-photo" src={nurseryHero} width="1440" height="960" alt="Rubber plants and ferns in terracotta pots in a sunlit nursery" fetchPriority="high" />
+        <img className="nursery-photo" src={nurseryHero} width="1440" height="960" alt="Illustration of plants in terracotta pots in a sunlit nursery" fetchPriority="high" />
       </section>
       <div className="nursery-delivery">Cash on delivery{settings?.pickupEnabled && ' · Store pickup'}{settings?.freeDeliveryAt != null && ` · Free delivery from ₹${settings.freeDeliveryAt}`}</div>
       <div className="nursery-shelves">
+        <VisitNursery />
         {!catalogue && <div role="status" className="nursery-loading">Loading plants…<div aria-hidden="true" /></div>}
         {failed && <div role="alert" className="nursery-message">Some plants could not load. <button onClick={() => { setCatalogue(null); setAttempt(attempt + 1); }}>Try again</button></div>}
         {catalogue && !failed && !rows.some(row => row.length) && <p className="nursery-message">The online catalogue is currently empty.</p>}

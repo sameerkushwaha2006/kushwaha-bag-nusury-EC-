@@ -57,7 +57,7 @@ export default function Navbar() {
           <Link to="/" className="navbar-logo" onClick={() => setMenuOpen(false)}>
             <span className="logo-icon">🌿</span>
             <div>
-              <div className="logo-name">Kushwaha Baag</div>
+              <div className="logo-name">Kushwaha Bag</div>
               <div className="logo-sub">Premium Nursery</div>
             </div>
           </Link>

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import './Footer.css';
+import { nursery } from '../../config/nursery';
 
 const footerGroups = [
   {
@@ -39,9 +40,13 @@ export default function Footer() {
       <div className="container">
         <div className="site-footer-main">
           <div className="site-footer-brand">
-            <Link to="/" className="site-footer-wordmark">Kushwaha Baag Nursery</Link>
+            <Link to="/" className="site-footer-wordmark">{nursery.name}</Link>
             <p>Plants and garden care in Ghazipur.</p>
-            <address>Aalampatti, Ghazipur, Uttar Pradesh</address>
+            <address>{nursery.address}</address>
+            <div className="site-footer-contact">
+              <a href={nursery.call}>{nursery.phone}</a>
+              <a href={nursery.directions}>Directions</a>
+            </div>
           </div>
           {footerGroups.map(({ title, links }) => (
             <nav aria-label={title} key={title}>
@@ -53,7 +58,7 @@ export default function Footer() {
           ))}
         </div>
         <div className="site-footer-bottom">
-          <p>© {new Date().getFullYear()} Kushwaha Baag Nursery</p>
+          <p>© {new Date().getFullYear()} {nursery.name}</p>
           <nav aria-label="Employee portals">
             <Link to="/staff/login">Staff login</Link>
             <Link to="/manager/login">Manager login</Link>
