@@ -172,11 +172,14 @@ export function CustomerMaliBookings({ doctor = false }) {
   const model = useBookings(customerAPI, prefix);
   const { bookings, next, busy, error, update, run, more } = model;
   return <main className="container booking-page">
-    <h1>{doctor ? 'Plant Doctor' : 'Book a Mali'}</h1>
+    <header>
+      <h1>{doctor ? 'Plant Doctor' : 'Book a Mali'}</h1>
+      <p>{doctor ? 'Choose a consultation and describe what you see.' : 'Tell us what your garden needs and when you would like a visit.'}</p>
+    </header>
     {error && <p role="alert">{error}</p>}
     {doctor && <Link to="/plant-guide">Compare a plant photo or find plants for your space</Link>}
     {doctor && <PreliminaryCare prefix={prefix} run={run} busy={busy} />}
-    <section id="request-appointment"><BookingForm {...model} doctor={doctor} followUp={followUp} clearFollowUp={() => setFollowUp(null)} /></section>
+    <section id="request-appointment" className="booking-request" aria-label={doctor ? "Consultation request" : "Visit request"}><BookingForm {...model} doctor={doctor} followUp={followUp} clearFollowUp={() => setFollowUp(null)} /></section>
     <h2>{doctor ? 'Consultation history' : 'Your bookings'}</h2>
     {!busy && !bookings.length && <p>You have no {doctor ? 'consultations' : 'gardening bookings'}.</p>}
     {bookings.map(booking => {

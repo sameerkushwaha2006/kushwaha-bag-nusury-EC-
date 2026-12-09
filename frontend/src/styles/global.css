@@ -93,22 +93,34 @@ img{max-width:100%}
   display:block;margin-bottom:6px;font-weight:600;font-size:12px;
   text-transform:uppercase;letter-spacing:0.8px;color:var(--text-muted);
 }
-.form-control{
-  width:100%;padding:12px 16px;
-  border:1.5px solid var(--border);
-  border-radius:var(--radius);
-  font-size:14px;
-  background:var(--surface);
-  color:var(--text);
-  outline:none;
-  transition:border-color .2s, box-shadow .2s;
+.form-control,
+:where(select, textarea, input:not([type]), input[type="text"], input[type="email"],
+  input[type="password"], input[type="tel"], input[type="number"], input[type="url"],
+  input[type="date"], input[type="time"], input[type="datetime-local"], input[type="file"]) {
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius);
+  font: inherit;
+  background-color: var(--surface);
+  color: var(--text);
 }
-.form-control:focus{
-  border-color:var(--gold);
-  box-shadow:0 0 0 3px rgba(201,168,76,0.1);
+.form-control { width: 100%; }
+select option, select optgroup { background: var(--surface); color: var(--text); }
+select:required:invalid, select option:disabled { color: var(--text-dim); }
+textarea { min-height: 88px; resize: vertical; }
+input[type="file"] { padding: 6px; }
+input::file-selector-button {
+  padding: 7px 10px;
+  margin-inline-end: 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface2);
+  color: var(--gold-dark);
+  font: inherit;
+  cursor: pointer;
 }
-.form-control::placeholder{color:var(--text-dim)}
-.form-control option{background:var(--bg3);color:var(--text)}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 
 /* ── CARD ── */
@@ -297,8 +309,6 @@ tr:hover td{background:rgba(201,168,76,0.03)}
 input[type="checkbox"], input[type="radio"] { accent-color: var(--gold); }
 input::placeholder, textarea::placeholder { color: var(--text-dim); }
 input, textarea, select { max-width: 100%; }
-.form-control { background: #fff; }
-.form-control:focus { box-shadow: var(--glow); }
 .table-wrap { max-width: 100%; }
 .section-title { font-size: clamp(25px, 3vw, 34px); }
 .card { box-shadow: var(--shadow); }
@@ -307,7 +317,7 @@ main { min-width: 0; }
 @media (max-width: 600px) {
   .form-row { grid-template-columns: minmax(0, 1fr); }
   .products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .form-control, .form-control::placeholder { font-size: 16px; }
+  input:not([type="checkbox"], [type="radio"]), select, textarea { font-size: 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

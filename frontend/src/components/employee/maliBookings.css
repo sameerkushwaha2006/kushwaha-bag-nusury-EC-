@@ -3,24 +3,37 @@
   gap: 1rem;
   padding-block: 1.5rem;
 }
+.booking-request {
+  max-width: 46rem;
+  padding: clamp(16px, 3vw, 32px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  scroll-margin-top: 9rem;
+}
 .booking-fields {
   display: grid;
-  gap: .75rem;
+  gap: 1rem;
   justify-items: start;
   margin-block: .75rem;
 }
+.booking-request .booking-fields { margin: 0; }
 .booking-fields label {
   display: grid;
-  gap: .25rem;
-  width: min(100%, 32rem);
+  gap: .35rem;
+  width: min(100%, 36rem);
+  min-width: 0;
+  color: var(--text-muted);
+  font-weight: 600;
 }
-.booking-fields :is(input, select, textarea) {
+.booking-fields :is(input, select, textarea):not([type="checkbox"], [type="radio"]) {
   width: 100%;
-  padding: .6rem;
-  color: inherit;
-  background: var(--card-bg, #17261a);
-  border: 1px solid var(--border, #69776b);
-  border-radius: .35rem;
+  font-weight: 400;
+}
+.booking-fields .btn { min-height: 44px; white-space: normal; }
+@media (max-width: 600px) {
+  .booking-request .btn[type="submit"] { width: 100%; }
 }
 .booking-invoice {
   padding: 1rem;

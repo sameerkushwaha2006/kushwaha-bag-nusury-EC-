@@ -266,3 +266,9 @@ The frontend production build and Git whitespace check passed. Chromium layout s
 Rebuilt the shared footer with compact shop, garden service and account navigation, a nursery location, and a separate employee login row. Delivery pricing stays with storefront and checkout settings, avoiding a hardcoded threshold in the footer. Added accessible search labels and reset scroll on forward storefront navigation.
 
 Frontend production build and Git whitespace check passed. Chromium verified footer rendering, category navigation, scroll position, and desktop and mobile search at 320, 390, 768 and 1440 pixels using isolated responses. No migration. Review the refreshed footer in the development Preview.
+
+## Form contrast and booking layout
+
+Removed the legacy dark fallback from shared booking fields. Native text inputs, dropdowns and options, dates, text areas and file inputs now use the common light form palette. Added a responsive panel and short instructions to the customer visit and consultation forms. Existing form data, validation and submission routes are preserved.
+
+Frontend production build and Git whitespace check passed. Chromium checked controls and page overflow on 14 customer and employee routes at 320, 390, 768 and 1440 pixels using isolated API fixtures. Booking checks included keyboard dropdown selection, filling contact and address fields and local file selection. No live requests or database migrations were needed. Verify the development Preview after Vercel builds this checkpoint.
