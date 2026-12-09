@@ -118,7 +118,7 @@ export function SupervisorTasks({ api, prefix }) {
   }
 
   return <div className="work-page">
-    <h1>Staff assignments</h1>
+    <h1 className="page-title">Staff assignments</h1>
     {(error || loadError) && <p role="alert">{error || loadError}</p>}
     {loadError && <button className="btn btn-outline" onClick={refresh}>Try again</button>}
     {records && <form className="work-form" onSubmit={assign}>
@@ -182,7 +182,7 @@ export function StaffTasks() {
   }
 
   return <div className="work-page" lang={hindi ? 'hi' : 'en'}>
-    <header className="work-heading"><h1>{translate('My work', 'मेरा काम')}</h1>
+    <header className="work-heading"><h1 className="page-title">{translate('My work', 'मेरा काम')}</h1>
       <button className="btn btn-outline" type="button" onClick={() => setHindi(value => !value)}>{hindi ? 'English' : 'हिन्दी'}</button>
     </header>
     {(error || loadError) && <p role="alert">{error || loadError}</p>}

@@ -232,7 +232,7 @@ export default function GardenProjects({ api = customerAPI, prefix = '/customer/
   const [staff, setStaff] = useState([]);
   const { projects, error, busy, next, more, post, run } = model;
   return <main className={'booking-page' + (operations ? '' : ' container')}>
-    <h1>Garden development</h1>
+    <h1 className="page-title">Garden development</h1>
     {error && <p role="alert">{error}</p>}
     {!operations && <RequestProject {...model} />}
     {operations && <button className="btn btn-outline" type="button" disabled={busy} onClick={() => run(async () => {

@@ -61,7 +61,7 @@ export function OrderSuccessPage() {
     {error ? <p role="alert">Order details could not load. Check your order history.</p> : !order
       ? <p role="status">Loading your order…</p>
       : <>
-        <h1>Order received</h1>
+        <h1 className="page-title">Order received</h1>
         <p>Order {order.orderNumber}</p>
         {order.orderStatus === 'cancelled' ? <p>Order cancelled.</p> : waiting ? <>
           <p>Your order is awaiting verified sandbox payment.</p>
@@ -131,7 +131,7 @@ export function OrdersPage() {
   return (
     <div className="container page-wrap" style={{ padding: '0 12px', maxWidth: 1200, margin: '0 auto' }}>
       <div className="page-header" style={{ marginBottom: 24 }}>
-        <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(28px, 6vw, 36px)', fontWeight: 700 }}>📦 Mere Orders</h1>
+        <h1 className="page-title">Mere Orders</h1>
         <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>{orders.length} orders total</p>
       </div>
 
@@ -340,7 +340,7 @@ export function ProfilePage() {
   return (
     <div className="container page-wrap" style={{ padding: '0 12px', maxWidth: 1000, margin: '0 auto' }}>
       <div className="page-header" style={{ marginBottom: 24 }}>
-        <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(28px, 6vw, 36px)', fontWeight: 700 }}>👤 Mera Profile</h1>
+        <h1 className="page-title">Mera Profile</h1>
       </div>
 
       {/* Stats - Auto fitting Grid */}
@@ -446,7 +446,7 @@ export function WishlistPage() {
   return (
     <div className="container page-wrap" style={{ padding: '0 12px', maxWidth: 1200, margin: '0 auto' }}>
       <div className="page-header" style={{ marginBottom: 24 }}>
-        <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(28px, 6vw, 36px)', fontWeight: 700 }}>❤️ Meri Wishlist</h1>
+        <h1 className="page-title">Meri Wishlist</h1>
         <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>{wishlist.length} items saved</p>
       </div>
       

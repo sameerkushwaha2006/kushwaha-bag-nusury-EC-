@@ -46,8 +46,9 @@ export function OwnerLoginPage() {
   }
 
   return (
-    <main className="container page-wrap">
-      <h1>Owner sign-in</h1>
+    <main className="storefront-auth">
+      <section className="portal-auth-panel">
+      <h1 className="page-title">Owner sign-in</h1>
       <form onSubmit={signIn} style={{ maxWidth: 400 }}>
         <label className="form-group">Email<input className="form-control" type="email" name="email" autoComplete="username" required /></label>
         <label className="form-group">Password<input className="form-control" type="password" name="password" autoComplete="current-password" required /></label>
@@ -55,6 +56,7 @@ export function OwnerLoginPage() {
         {error && <p role="alert">{error}</p>}
         <button className="btn btn-primary" disabled={busy}>Sign in</button>
       </form>
+      </section>
     </main>
   );
 }
@@ -155,7 +157,7 @@ export function OwnerEmployeesPage() {
 
   return (
     <>
-      <h1>Employees</h1>
+      <h1 className="page-title">Employees</h1>
       {error && <p role="alert">{error}</p>}
       <form onSubmit={addEmployee} style={{ maxWidth: 480, marginBlock: 24 }}>
         <h2>Invite employee</h2>
@@ -232,7 +234,7 @@ export function EmployeeActivationPage() {
   }
 
   return <main className="container page-wrap">
-    <h1>Activate employee account</h1>
+    <h1 className="page-title">Activate employee account</h1>
     {done ? <p>Account activated. Continue to <Link to="/staff/login">Staff sign-in</Link> or <Link to="/manager/login">Manager sign-in</Link>.</p>
       : !token ? <p>Open the private invitation link from the Owner.</p>
       : <form onSubmit={activate} style={{ maxWidth: 400 }}>

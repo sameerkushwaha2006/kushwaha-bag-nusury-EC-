@@ -121,7 +121,7 @@ export default function Support({ api = customerAPI, prefix = '/customer/support
   });
 
   return <main className={'booking-page' + (staff ? '' : ' container')}>
-    <h1>Support</h1>
+    <h1 className="page-title">Support</h1>
     {error && <p role="alert">{error}</p>}
     {!staff && <Ask api={api} prefix={prefix} busy={busy} run={run} show={setTicket} refresh={refresh} />}
     <section>

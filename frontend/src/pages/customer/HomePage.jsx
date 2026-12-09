@@ -73,9 +73,13 @@ export default function HomePage() {
         ))}
         <section className="nursery-service">
           <div>
-            <h2>Book a Mali</h2>
-            <p>Gardening and plant care services in Ghazipur.</p>
-            <Link className="btn btn-primary" to="/bookings">Book a visit <span aria-hidden="true">→</span></Link>
+            <h2>Garden services</h2>
+            <p>Book a gardener, get help with a plant, or plan a garden in Ghazipur.</p>
+            <Link className="btn btn-primary" to="/bookings">Book a Mali <span aria-hidden="true">→</span></Link>
+            <div className="nursery-service-links">
+              <Link to="/consultations">Plant Doctor</Link>
+              <Link to="/garden-projects">Garden development</Link>
+            </div>
           </div>
         </section>
       </div>

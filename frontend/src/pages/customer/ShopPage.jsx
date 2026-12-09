@@ -82,9 +82,9 @@ export default function ShopPage() {
       <div className="container" style={{ padding: 'clamp(16px, 4vw, 28px) clamp(12px, 3vw, 24px)', maxWidth: 1200, margin: '0 auto' }}>
 
         {/* Header & Mobile Filter Toggle */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24, flexWrap: 'wrap', gap: 12 }}>
+        <header className="section-banner shop-heading">
           <div>
-            <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(26px, 6vw, 36px)', fontWeight: 700, textTransform: 'capitalize', color: 'var(--gold)', margin: 0 }}>
+            <h1 className="page-title" style={{ textTransform: 'capitalize', margin: 0 }}>
               {title}
             </h1>
             <p style={{ color: 'var(--text-muted)', fontSize: 14, marginTop: 4, fontWeight: 500 }}>{total} plants mile</p>
@@ -102,7 +102,7 @@ export default function ShopPage() {
           >
             <span>{sidebarOpen ? '✕' : '⚙️'}</span> {sidebarOpen ? 'Band Karo' : 'Filters'}
           </button>
-        </div>
+        </header>
 
         {/* Main Layout Wrap */}
         <div className="shop-layout" style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>

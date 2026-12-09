@@ -29,7 +29,7 @@ export function ManagerLoginPage() {
     }}>
       <style>{`
         .login-container { width: 100%; max-width: 420px; z-index: 10; }
-        .login-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 36px 32px; box-shadow: 0 24px 64px rgba(0,0,0,0.4); }
+        .login-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 36px 32px; box-shadow: var(--shadow-lg); }
         @media (max-width: 480px) {
           .login-card { padding: 28px 20px; }
           .login-emoji { font-size: 40px !important; }
@@ -49,7 +49,7 @@ export function ManagerLoginPage() {
         </div>
 
         <div className="login-card">
-          <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 24, fontWeight: 600, marginBottom: 4 }}>Wapas Aao!</h2>
+          <h1 className="page-title auth-heading">Wapas Aao!</h1>
           <p style={{ color: 'var(--text-muted)', fontSize: 13, marginBottom: 24 }}>Manager dashboard mein login karo</p>
           
           {error && <div className="alert alert-error" style={{ marginBottom: 16 }}>{error}</div>}

@@ -172,8 +172,8 @@ export function CustomerMaliBookings({ doctor = false }) {
   const model = useBookings(customerAPI, prefix);
   const { bookings, next, busy, error, update, run, more } = model;
   return <main className="container booking-page">
-    <header>
-      <h1>{doctor ? 'Plant Doctor' : 'Book a Mali'}</h1>
+    <header className="section-banner">
+      <h1 className="page-title">{doctor ? 'Plant Doctor' : 'Book a Mali'}</h1>
       <p>{doctor ? 'Choose a consultation and describe what you see.' : 'Tell us what your garden needs and when you would like a visit.'}</p>
     </header>
     {error && <p role="alert">{error}</p>}
@@ -328,7 +328,7 @@ export function SupervisorMaliBookings({ api, prefix, owner = false, doctor = fa
   const model = useBookings(api, prefix);
   const { bookings, next, busy, error, more } = model;
   return <main className="booking-page">
-    <h1>{doctor ? 'Plant Doctor consultations' : 'Mali bookings'}</h1>
+    <h1 className="page-title">{doctor ? 'Plant Doctor consultations' : 'Mali bookings'}</h1>
     {error && <p role="alert">{error}</p>}
     {owner && <ServiceSettings {...model} doctor={doctor} />}
     {owner && doctor && <ExpertSettings api={api} prefix={prefix} run={model.run} busy={busy} />}
@@ -353,7 +353,7 @@ export function ClinicianAppointments() {
     return () => controller.abort();
   }, [refresh]);
   return <main className="booking-page">
-    <h1>Assigned consultations</h1>
+    <h1 className="page-title">Assigned consultations</h1>
     {error && <p role="alert">{error}</p>}
     {bookings?.length === 0 && <p>No consultations assigned.</p>}
     {bookings?.map(booking => {

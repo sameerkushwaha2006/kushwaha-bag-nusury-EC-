@@ -53,7 +53,7 @@ export function CustomerPlantGuide() {
   const [recommendations, setRecommendations] = useState(null);
   const { busy, error, run } = useOperation();
   return <main className="container booking-page">
-    <h1>Plant guide</h1>
+    <h1 className="page-title">Plant guide</h1>
     {error && <p role="alert">{error}</p>}
     <section>
       <h2>Compare a plant photo</h2>
@@ -102,7 +102,7 @@ export function OwnerPlantGuide() {
   }, [load]);
   const products = Object.fromEntries((data?.products || []).map(product => [product._id, product.name + ' · ' + product.botanicalName]));
   return <main className="booking-page">
-    <h1>Plant references</h1>
+    <h1 className="page-title">Plant references</h1>
     {(error || loadError) && <p role="alert">{error || 'Could not load plant references.'}</p>}
     {data && <form className="booking-fields" onSubmit={event => {
       event.preventDefault();

@@ -87,3 +87,14 @@
   .nursery-product-grid, .nursery-categories { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .nursery-service { background: linear-gradient(90deg, var(--surface2) 26%, rgb(245 240 231 / 94%) 55%, rgb(245 240 231 / 55%)), url('../../assets/garden-care.webp') right center / cover no-repeat; }
 }
+
+.nursery-service-links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; }
+.nursery-service-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  color: var(--gold-dark);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

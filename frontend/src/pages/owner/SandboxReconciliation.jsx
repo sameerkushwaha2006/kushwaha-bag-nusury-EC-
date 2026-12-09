@@ -38,7 +38,7 @@ export default function SandboxReconciliation() {
     await load();
   });
   return <main className="booking-page">
-    <h1>Sandbox payment reconciliation</h1>
+    <h1 className="page-title">Sandbox payment reconciliation</h1>
     <label>Payment state{' '}
       <select value={state} onChange={event => setState(event.target.value)} disabled={busy}>
         <option value="">All</option>

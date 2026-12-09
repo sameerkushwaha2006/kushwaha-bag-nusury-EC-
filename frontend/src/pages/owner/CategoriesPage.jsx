@@ -38,7 +38,7 @@ export default function CategoriesPage({ api = ownerAPI, prefix = '/categories' 
 
   return (
     <>
-      <h1>Categories</h1>
+      <h1 className="page-title">Categories</h1>
       {error && <p role="alert">{error}</p>}
       {status && <p role="status">{status}</p>}
       {categories === null ? (!error && <p role="status">Loading categories…</p>) : (

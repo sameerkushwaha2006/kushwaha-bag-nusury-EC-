@@ -1,6 +1,6 @@
 .printable-order { max-width: 820px; }
 .order-print-actions { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
-.order-paper { padding: clamp(12px, 5vw, 38px); background: #fff; color: #202820; border-radius: 10px; }
+.order-paper { padding: clamp(12px, 5vw, 38px); background: #fff; color: #202820; border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }
 .order-paper h1 { font-size: clamp(24px, 5vw, 42px); }
 .order-paper h2 { font-size: 16px; margin-block: 6px; }
 .order-paper address { margin-block: 14px; overflow-wrap: anywhere; }
@@ -13,5 +13,5 @@
   body:has(.printable-order) #root > * { display: none !important; }
   body:has(.printable-order) #root .printable-order { display: block !important; max-width: none; padding: 0; }
   body:has(.printable-order) .order-print-actions { display: none; }
-  .order-paper { padding: 8mm 0; }
+  .order-paper { padding: 8mm 0; border: 0; box-shadow: none; }
 }

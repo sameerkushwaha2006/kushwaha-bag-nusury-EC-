@@ -335,3 +335,33 @@ main { min-width: 0; }
 
 .employee-content :is(section, article, form) { min-width: 0; }
 .employee-content .table-wrap { overscroll-behavior-inline: contain; }
+
+/* Storefront and workspace section hierarchy */
+.page-title {
+  font: 700 clamp(30px, 4vw, 48px) / 1.03 'Cormorant Garamond', Georgia, serif;
+  letter-spacing: -.025em;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.page-header, .section-banner {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: clamp(16px, 3vw, 32px);
+}
+.section-banner p, .page-header p { color: var(--text-muted); margin-top: 6px; }
+.shop-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+.auth-heading { font-size: clamp(30px, 5vw, 39px); margin-bottom: 6px; }
+.portal-auth-panel { width: min(100%, 450px); padding: clamp(20px, 4vw, 38px); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-lg); }
+.portal-auth-panel form { margin-top: 20px; }
+.table-wrap { overflow: auto; background: var(--surface); border-radius: var(--radius); }
+.table-wrap table { min-width: max-content; }
+.table-wrap th { background: var(--surface2); color: var(--text); }
+.table-wrap tbody tr:nth-child(even) { background: rgb(235 228 215 / 24%); }
+.empty-state {
+  padding: clamp(24px, 6vw, 64px) 16px;
+  background: var(--surface);
+  border: 1px dashed var(--border-bright);
+  border-radius: var(--radius-lg);
+}

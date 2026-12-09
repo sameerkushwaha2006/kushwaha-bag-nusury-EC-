@@ -36,7 +36,7 @@ export function CartPage() {
   return (
     <div className="container page-wrap">
       <div className="page-header" style={{ marginBottom: 24 }}>
-        <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 36, fontWeight: 700, marginBottom: 4 }}>🛒 Mera Cart</h1>
+        <h1 className="page-title" style={{ marginBottom: 4 }}>Mera Cart</h1>
         <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>{cart.length} items aapke cart mein hain</p>
       </div>
 
@@ -265,7 +265,7 @@ export function CheckoutPage() {
   return (
     <div className="container page-wrap">
       <div className="page-header" style={{ marginBottom: 24 }}>
-        <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 36, fontWeight: 700, marginBottom: 4 }}>🛍️ Checkout</h1>
+        <h1 className="page-title" style={{ marginBottom: 4 }}>Checkout</h1>
         <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>Bas aakhri step, apni delivery details bharo</p>
       </div>
 

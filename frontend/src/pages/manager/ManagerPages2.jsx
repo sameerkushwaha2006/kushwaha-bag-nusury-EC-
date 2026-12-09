@@ -44,7 +44,7 @@ export function ManagerCustomers() {
   return (
     <div className="manager-container">
       <div style={{ marginBottom: 24 }}>
-        <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 32, fontWeight: 700, marginBottom: 4 }}>👥 Customers</h1>
+        <h1 className="page-title" style={{ marginBottom: 4 }}>Customers</h1>
         <p style={{ color: 'var(--text-muted)', fontSize: 13 }}>{customers.length} customers</p>
       </div>
 
@@ -196,7 +196,7 @@ export function ManagerStock() {
   return (
     <div>
       <div style={{ marginBottom: 24 }}>
-        <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 32, fontWeight: 700, marginBottom: 4 }}>📉 Stock Analysis</h1>
+        <h1 className="page-title" style={{ marginBottom: 4 }}>Stock Analysis</h1>
         <p style={{ color: 'var(--text-muted)', fontSize: 13 }}>Products ka stock overview</p>
       </div>
 
@@ -313,7 +313,7 @@ export function ManagerNotifications() {
     <div>
       <div className="notif-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, flexWrap: 'wrap', gap: 16 }}>
         <div>
-          <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 32, fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center' }}>
+          <h1 className="page-title" style={{ margin: 0, display: 'flex', alignItems: 'center' }}>
             🔔 Notifications
             {unreadCount > 0 && <span style={{ background: 'var(--danger)', color: '#fff', borderRadius: 50, padding: '2px 10px', fontSize: 14, marginLeft: 12, fontFamily: "'DM Sans',sans-serif", fontWeight: 800 }}>{unreadCount}</span>}
           </h1>

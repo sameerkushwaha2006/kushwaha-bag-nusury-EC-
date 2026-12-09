@@ -115,7 +115,7 @@ export default function PointOfSale({ api, prefix, allowDiscount = true, allowRe
   }
 
   return <div className="work-page pos-work">
-    <h1>Point of sale</h1>
+    <h1 className="page-title">Point of sale</h1>
     {sale && <section className="work-task pos-receipt">
       <h2>Kushwaha Baag Nursery · Walk-in receipt</h2>
       <p>Sale {sale._id} · {sale.tender === 'cash' ? 'Cash' : 'Offline UPI'}</p>

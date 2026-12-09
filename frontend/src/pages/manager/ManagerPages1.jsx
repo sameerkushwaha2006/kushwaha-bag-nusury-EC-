@@ -42,7 +42,7 @@ export function ManagerDashboard() {
     <div style={{ padding: '0 8px' }}>
       {/* Header */}
       <div style={{ marginBottom: 28 }}>
-        <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(26px, 5vw, 32px)', fontWeight: 700, marginBottom: 4 }}>📊 Dashboard</h1>
+        <h1 className="page-title" style={{ marginBottom: 4 }}>Dashboard</h1>
         <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>Kushwaha Baag ka overview</p>
       </div>
 
@@ -168,7 +168,7 @@ export function ManagerAnalytics() {
   return (
     <div style={{ padding: '0 8px' }}>
       <div style={{ marginBottom: 28 }}>
-        <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(26px, 5vw, 32px)', fontWeight: 700, marginBottom: 4 }}>📈 Analytics</h1>
+        <h1 className="page-title" style={{ marginBottom: 4 }}>Analytics</h1>
         <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>Sales aur orders ka analysis</p>
       </div>
 
@@ -265,7 +265,7 @@ export function ManagerStaff() {
   return (
     <div style={{ padding: '0 8px' }}>
       <div style={{ marginBottom: 28 }}>
-        <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(26px, 5vw, 32px)', fontWeight: 700, marginBottom: 4 }}>👷 Staff Management</h1>
+        <h1 className="page-title" style={{ marginBottom: 4 }}>Staff Management</h1>
         <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>{staffList.length} staff members</p>
       </div>
 

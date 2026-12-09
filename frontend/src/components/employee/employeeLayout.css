@@ -53,3 +53,24 @@
 .employee-sidebar nav a:hover { background: var(--surface3); }
 .employee-content h1 { font-size: clamp(30px, 4vw, 44px); line-height: 1.12; }
 .employee-content .card { background: var(--surface); }
+
+.employee-shell { background: var(--bg); }
+.employee-sidebar { background: var(--surface); }
+.employee-identity { border-bottom: 1px solid var(--border); margin-inline: 12px; padding-inline: 8px; }
+.employee-identity strong { font: 700 23px / 1.1 'Cormorant Garamond', Georgia, serif; }
+.employee-sidebar nav { padding-inline: 12px; }
+.employee-sidebar nav a[aria-current="page"] { box-shadow: inset 3px 0 var(--gold); }
+.employee-content { padding: clamp(16px, 3.5vw, 44px); }
+.employee-content .page-title { padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.employee-content :is(.work-page, .booking-page) { max-width: none; }
+.employee-content .booking-page { padding-top: 0; }
+.employee-content .table-wrap { box-shadow: var(--shadow); }
+.overview-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 198px), 1fr)); gap: 14px; }
+.overview-metric { padding: 20px; border: 1px solid var(--border); border-top: 3px solid var(--gold); border-radius: var(--radius); background: var(--surface); }
+.overview-metric h2 { font: 600 14px / 1.4 'DM Sans', sans-serif; color: var(--text-muted); }
+.overview-metric strong { font: 700 clamp(28px, 4vw, 40px) / 1.2 'Cormorant Garamond', Georgia, serif; color: var(--gold-dark); }
+
+@media (max-width: 768px) {
+  .employee-mobile-header { border-bottom: 1px solid var(--border); background: var(--surface); }
+  .employee-sidebar.employee-open { max-height: 65dvh; border-bottom: 1px solid var(--border); }
+}

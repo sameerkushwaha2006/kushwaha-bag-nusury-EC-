@@ -80,7 +80,7 @@ export function StaffProducts({ api = staffAPI, prefix = '/products', portal = '
       {/* Header */}
       <div className="page-header-flex">
         <div>
-          <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 32, fontWeight: 700, marginBottom: 4 }}>🪴 Products</h1>
+          <h1 className="page-title" style={{ marginBottom: 4 }}>Products</h1>
           <p style={{ color: 'var(--text-muted)', fontSize: 13 }}>{products.length} plants</p>
         </div>
         <Link to={portal + '/add-product'} className="btn btn-primary" style={{ padding: '10px 20px', borderRadius: 8, fontWeight: 600 }}>
@@ -269,7 +269,7 @@ export function AddEditProductPage({ api = staffAPI, prefix = '/products', porta
   return (
     <div>
       <div style={{ marginBottom: 28 }}>
-        <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 36, fontWeight: 700, marginBottom: 8 }}>
+        <h1 className="page-title" style={{ marginBottom: 8 }}>
           {isEdit ? '✏️ Product Edit Karo' : '➕ Naya Poudha Add Karo'}
         </h1>
         <p style={{ color: 'var(--text-muted)', fontSize: 14, fontWeight: 500 }}>

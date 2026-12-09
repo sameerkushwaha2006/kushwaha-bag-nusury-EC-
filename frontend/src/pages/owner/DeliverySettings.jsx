@@ -36,7 +36,7 @@ export default function DeliverySettings() {
   }
 
   return <div className="work-page">
-    <h1>Delivery and pickup</h1>
+    <h1 className="page-title">Delivery and pickup</h1>
     {error && <p role="alert">{error}</p>}
     {saved && <p role="status">Fulfillment settings saved.</p>}
     {!settings && !error && <p role="status">Loading settings…</p>}

@@ -36,7 +36,7 @@ export function StaffDashboard() {
     <div style={{ padding: '0 8px' }}>
       {/* Header */}
       <div style={{ marginBottom: 28 }}>
-        <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(26px, 5vw, 32px)', fontWeight: 700, marginBottom: 4 }}>
+        <h1 className="page-title" style={{ marginBottom: 4 }}>
           Namaste, {staff?.name?.split(' ')[0]}! 👷
         </h1>
         <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>Aaj ka kaam shuru karo</p>
@@ -161,7 +161,7 @@ export function StaffOrders({ api = staffAPI, listPath = '/orders/all', detailPr
   return (
     <div style={{ padding: '0 8px' }}>
       <div style={{ marginBottom: 24 }}>
-        <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(26px, 5vw, 32px)', fontWeight: 700, marginBottom: 4 }}>📦 Orders</h1>
+        <h1 className="page-title" style={{ marginBottom: 4 }}>Orders</h1>
         <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>{orders.length} orders</p>
       </div>
 
@@ -309,7 +309,7 @@ export function StaffStock() {
   return (
     <div style={{ padding: '0 8px' }}>
       <div style={{ marginBottom: 24 }}>
-        <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(26px, 5vw, 32px)', fontWeight: 700, marginBottom: 4 }}>📉 Stock Management</h1>
+        <h1 className="page-title" style={{ marginBottom: 4 }}>Stock Management</h1>
         <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>Products ka stock update karo</p>
       </div>
 
@@ -459,7 +459,7 @@ export function StaffCoupons({ api = staffAPI, prefix = '/coupons' }) {
   return (
     <div style={{ padding: '0 8px' }}>
       <div style={{ marginBottom: 28 }}>
-        <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(26px, 5vw, 32px)', fontWeight: 700, marginBottom: 4 }}>🎁 Coupon Management</h1>
+        <h1 className="page-title" style={{ marginBottom: 4 }}>Coupon Management</h1>
         <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>{coupons.length} coupons</p>
         {coupons.length > 0 && <button className="btn btn-outline" type="button" onClick={exportUsage}>Export coupon usage</button>}
       </div>

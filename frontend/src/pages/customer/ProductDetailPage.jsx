@@ -132,7 +132,7 @@ export default function ProductDetailPage() {
             <span style={{ background: 'rgba(201,168,76,0.1)', border: '1px solid rgba(201,168,76,0.3)', color: 'var(--gold-dark)', padding: '6px 14px', borderRadius: 50, fontSize: 12, fontWeight: 700, textTransform: 'capitalize' }}>{product.category}</span>
           </div>
 
-          <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 38, fontWeight: 700, marginBottom: 8, lineHeight: 1.2, color: 'var(--text)' }}>{product.name}</h1>
+          <h1 className="page-title" style={{ marginBottom: 8 }}>{product.name}</h1>
           {product.nameHindi && <p style={{ fontSize: 18, color: 'var(--text-muted)', marginBottom: 16, fontWeight: 500 }}>{product.nameHindi}</p>}
 
           {/* Stars */}
@@ -321,7 +321,9 @@ export default function ProductDetailPage() {
 
       <style>{`
         /* Desktop Default */
-        .product-main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-bottom: 48px; align-items: flex-start; }
+        .product-gallery, .product-info { min-width: 0; }
+        .product-info { padding: clamp(16px, 3vw, 28px); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+        .product-main-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; margin-bottom: 48px; align-items: flex-start; }
         .product-actions { display: flex; gap: 16px; align-items: center; margin-bottom: 28px; }
         .action-btns { display: flex; gap: 16px; flex: 1; }
         

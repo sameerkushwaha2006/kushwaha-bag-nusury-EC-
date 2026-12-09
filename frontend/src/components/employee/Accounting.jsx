@@ -75,7 +75,7 @@ function CashReport({ api, prefix, busy, run }) {
       <dl>{Object.entries(reportColumns).map(([key, label]) => <div key={key}><dt>{label}</dt><dd>{money(summary.totals[key])}</dd></div>)}</dl>
       <p>Operating totals exclude sandbox payments. Receipts already reflect discounts.</p>
       <p>Supplier payments and recorded expenses enter this report on the date paid.</p>
-      <div style={{ overflowX: 'auto' }}><table>
+      <div className="table-wrap"><table>
         <thead><tr><th>Period</th><th>Source</th><th>Method</th>{Object.values(reportColumns).map(label => <th key={label}>{label}</th>)}</tr></thead>
         <tbody>{summary.rows.map(row => <tr key={[row.period, row.source, row.method].join(':')}>
           <td>{row.period}</td><td>{row.source.replaceAll('_', ' ')}</td><td>{(methods[row.method] || row.method.replaceAll('_', ' '))}</td>
@@ -127,7 +127,7 @@ export default function Accounting({ api, prefix, owner = false }) {
   const suppliers = lists.suppliers?.rows || [];
 
   return <main className="booking-page">
-    <h1>Suppliers and accounting</h1>
+    <h1 className="page-title">Suppliers and accounting</h1>
     {error && <p role="alert">{error}</p>}
     {owner && profile !== undefined && <details><summary>Business and GST settings</summary>
       <Form label="Save business details" busy={busy} reset={false} submit={body => run(async () => {

@@ -28,7 +28,7 @@ export default function DemandForecast({ api, prefix }) {
   }, [load]);
 
   return <main className="booking-page">
-    <h1>Demand and restocking</h1>
+    <h1 className="page-title">Demand and restocking</h1>
     <p>Estimates use completed sales through the last full week. Stockouts and unrecorded sales can hide demand.</p>
     <label>Supplier lead time{' '}
       <select value={leadDays} onChange={event => setLeadDays(Number(event.target.value))} disabled={busy}>
@@ -45,12 +45,12 @@ export default function DemandForecast({ api, prefix }) {
       {item.forecast.backtestError !== null && <p>Recent backtest error {item.forecast.backtestError}% over four weeks.</p>}
       {!!item.trend.length && <details>
         <summary>Weekly sales by channel</summary>
-        <table>
+        <div className="table-wrap"><table>
           <thead><tr><th>Week of</th><th>Online</th><th>Counter</th></tr></thead>
           <tbody>{item.trend.map(week => <tr key={week.from}>
             <td>{indianDate.format(new Date(week.from))}</td><td>{week.online}</td><td>{week.counter}</td>
           </tr>)}</tbody>
-        </table>
+        </table></div>
       </details>}
     </article>)}
     {data.next && <button type="button" className="btn btn-outline" disabled={busy} onClick={async () => {

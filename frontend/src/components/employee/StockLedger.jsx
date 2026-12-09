@@ -65,7 +65,7 @@ export default function StockLedger({ api, prefix }) {
   }
 
   return <div className="work-page">
-    <h1>Inventory ledger</h1>
+    <h1 className="page-title">Inventory ledger</h1>
     <label>Find a product<input className="form-control" type="search" value={search} onChange={event => setSearch(event.target.value)} /></label>
     <label htmlFor="stock-ledger-product">Product</label>
     <select id="stock-ledger-product" className="form-control" value={selected || ''} onChange={event => setSelected(event.target.value)} disabled={busy}>

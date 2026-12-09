@@ -272,3 +272,9 @@ Frontend production build and Git whitespace check passed. Chromium verified foo
 Removed the legacy dark fallback from shared booking fields. Native text inputs, dropdowns and options, dates, text areas and file inputs now use the common light form palette. Added a responsive panel and short instructions to the customer visit and consultation forms. Existing form data, validation and submission routes are preserved.
 
 Frontend production build and Git whitespace check passed. Chromium checked controls and page overflow on 14 customer and employee routes at 320, 390, 768 and 1440 pixels using isolated API fixtures. Booking checks included keyboard dropdown selection, filling contact and address fields and local file selection. No live requests or database migrations were needed. Verify the development Preview after Vercel builds this checkpoint.
+
+## Storefront and workspace section polish
+
+Applied the storefront design to page headings, catalogue and product panels, cart and account screens, login and recovery steps, booking services and printable order summaries. The homepage now links to all three gardening services. Updated the shared Owner, Manager and Staff workspaces with clearer navigation and page headings, responsive tables and Owner overview metrics. Existing permissions and submission flows are preserved.
+
+Frontend production build and Git whitespace check passed. Ran Chromium layout smoke checks against all 73 declared content routes at 390 and 1440 pixels with isolated API responses. Five routes needed more complete fixtures and passed targeted reruns. These checks covered page rendering and horizontal overflow, with fallback states for unavailable orders. Authenticated live workflows and populated production records were outside this pass. No migration. Review the development Preview.

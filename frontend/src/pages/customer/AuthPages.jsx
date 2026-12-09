@@ -60,7 +60,7 @@ export function LoginPage() {
           borderRadius: 20, padding: 'clamp(20px, 5vw, 36px)',
           boxShadow: 'var(--shadow-lg)',
         }}>
-          <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 26, fontWeight: 600, marginBottom: 4 }}>Wapas Aao!</h2>
+          <h1 className="page-title auth-heading">Wapas Aao!</h1>
           <p style={{ color: 'var(--text-muted)', fontSize: 13, marginBottom: 28 }}>Apne account mein login karo</p>
 
           {error && <div className="alert alert-error">{error}</div>}
@@ -148,7 +148,7 @@ export function RegisterPage() {
 
           {step === 1 && (
             <>
-              <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 26, fontWeight: 600, marginBottom: 4 }}>Naya Account Banao</h2>
+              <h1 className="page-title auth-heading">Naya Account Banao</h1>
               <p style={{ color: 'var(--text-muted)', fontSize: 13, marginBottom: 28 }}>Hamare saath apna garden shuru karo 🌱</p>
               {error && <div className="alert alert-error">{error}</div>}
               <form onSubmit={handleSubmit}>
@@ -171,7 +171,7 @@ export function RegisterPage() {
 
           {step === 2 && (
             <>
-              <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 26, fontWeight: 600, marginBottom: 4 }}>Email Verify Karo</h2>
+              <h1 className="page-title auth-heading">Email Verify Karo</h1>
               <p style={{ color: 'var(--text-muted)', fontSize: 13, marginBottom: 24 }}>
                 <strong style={{ color: 'var(--gold)' }}>{form.email}</strong> pe OTP bheja hai
               </p>
@@ -285,7 +285,7 @@ export function ForgotPasswordPage() {
           {/* Step 1: Phone */}
           {step === 1 && (
             <>
-              <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 24, fontWeight: 600, marginBottom: 4 }}>Password Bhul Gaye?</h2>
+              <h1 className="page-title auth-heading">Password Bhul Gaye?</h1>
               <p style={{ color: 'var(--text-muted)', fontSize: 13, marginBottom: 24 }}>Phone number daalo — OTP email pe aayega</p>
               <form onSubmit={sendOtp}>
                 <div className="form-group">
@@ -302,7 +302,7 @@ export function ForgotPasswordPage() {
           {/* Step 2: OTP */}
           {step === 2 && (
             <>
-              <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 24, fontWeight: 600, marginBottom: 4 }}>OTP Daalo</h2>
+              <h1 className="page-title auth-heading">OTP Daalo</h1>
               <p style={{ color: 'var(--text-muted)', fontSize: 13, marginBottom: 24 }}>Email pe 6-digit OTP aaya hoga</p>
               <form onSubmit={verifyOtp}>
                 <div className="form-group">
@@ -323,7 +323,7 @@ export function ForgotPasswordPage() {
           {/* Step 3: New Password */}
           {step === 3 && (
             <>
-              <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 24, fontWeight: 600, marginBottom: 4 }}>Naya Password</h2>
+              <h1 className="page-title auth-heading">Naya Password</h1>
               <p style={{ color: 'var(--text-muted)', fontSize: 13, marginBottom: 24 }}>Ab apna naya password set karo</p>
               {msg && <div className="alert alert-success">{msg}</div>}
               <form onSubmit={resetPassword}>

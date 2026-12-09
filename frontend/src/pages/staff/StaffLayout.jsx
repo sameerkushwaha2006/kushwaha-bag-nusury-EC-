@@ -29,7 +29,7 @@ export function StaffLoginPage() {
       padding: 16, position: 'relative', overflow: 'hidden'
     }}>
       <style>{`
-        .auth-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 36px 32px; box-shadow: 0 24px 64px rgba(0,0,0,0.4); }
+        .auth-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 36px 32px; box-shadow: var(--shadow-lg); }
         @media (max-width: 480px) {
           .auth-card { padding: 28px 20px; }
           .auth-title { font-size: 24px !important; }
@@ -47,7 +47,7 @@ export function StaffLoginPage() {
         </div>
 
         <div className="auth-card">
-          <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 24, fontWeight: 600, marginBottom: 4 }}>Wapas Aao!</h2>
+          <h1 className="page-title auth-heading">Wapas Aao!</h1>
           <p style={{ color: 'var(--text-muted)', fontSize: 13, marginBottom: 24 }}>Staff dashboard mein login karo</p>
           
           {error && <div className="alert alert-error" style={{ marginBottom: 16 }}>{error}</div>}
@@ -155,7 +155,7 @@ export function StaffForgotPasswordPage() {
       padding: 16, position: 'relative', overflow: 'hidden'
     }}>
       <style>{`
-        .auth-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 36px 32px; box-shadow: 0 24px 64px rgba(0,0,0,0.4); }
+        .auth-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 36px 32px; box-shadow: var(--shadow-lg); }
         @media (max-width: 480px) {
           .auth-card { padding: 28px 20px; }
           .auth-title { font-size: 24px !important; }
@@ -191,7 +191,7 @@ export function StaffForgotPasswordPage() {
 
           {step === 1 && (
             <>
-              <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 24, fontWeight: 600, marginBottom: 4 }}>Password Bhul Gaye?</h2>
+              <h1 className="page-title auth-heading">Password Bhul Gaye?</h1>
               <p style={{ color: 'var(--text-muted)', fontSize: 13, marginBottom: 24 }}>Email daalo — OTP wahi pe aayega</p>
               {msg && <div className="alert alert-success">{msg}</div>}
               <form onSubmit={sendOtp}>
@@ -207,7 +207,7 @@ export function StaffForgotPasswordPage() {
 
           {step === 2 && (
             <>
-              <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 24, fontWeight: 600, marginBottom: 4 }}>OTP Daalo</h2>
+              <h1 className="page-title auth-heading">OTP Daalo</h1>
               <p style={{ color: 'var(--text-muted)', fontSize: 13, marginBottom: 24, wordBreak: 'break-all' }}><strong style={{color:'var(--gold)'}}>{email}</strong> pe OTP bheja hai</p>
               <form onSubmit={verifyOtp}>
                 <div className="form-group"><label>6-Digit OTP *</label>
@@ -224,7 +224,7 @@ export function StaffForgotPasswordPage() {
 
           {step === 3 && (
             <>
-              <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 24, fontWeight: 600, marginBottom: 4 }}>Naya Password</h2>
+              <h1 className="page-title auth-heading">Naya Password</h1>
               <p style={{ color: 'var(--text-muted)', fontSize: 13, marginBottom: 24 }}>Naya strong password set karo</p>
               {msg && <div className="alert alert-success">{msg}</div>}
               <form onSubmit={resetPassword}>
