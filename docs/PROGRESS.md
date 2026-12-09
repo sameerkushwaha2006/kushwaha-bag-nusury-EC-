@@ -254,3 +254,9 @@ Prepared the AWS architecture and deployment, monitoring, backup, recovery and c
 The fresh serial suite passed 25/25 and the frontend production build passed. A local production-mode process booted against the isolated replica set, returned successful health and readiness, and shut down cleanly on SIGTERM. The Docker image built successfully after recovering local disk space and supplying the workspace registry CA. Its generated local image and cache were removed to preserve capacity. Container runtime on AWS and an AWS restore drill remain unverified.
 
 Phases 10–18 have development checkpoints. Phase 19 implementation covers local release preparation. Production provisioning, domain or DNS changes, live-provider validation, real plant reference accuracy and production traffic cutover remain deferred. No changes were made to `main`.
+
+## Premium responsive UI refresh
+
+Applied the approved light storefront direction across shared customer and employee UI. The homepage uses two optimized generated editorial photos, a responsive hero, catalogue category links and a gardening service section. The light palette extends through public and account screens and the Owner, Manager and Staff workspaces. Updated account navigation, product cards, controls and narrow cart layouts.
+
+The frontend production build and Git whitespace check passed. Chromium layout smoke checks passed on 18 routes at 320, 390, 768 and 1440 pixels with isolated API fixtures. Checks included hero image decoding and adding a fixture product to the cart. Live payment, mail and OAuth flows were outside this visual verification. No database migration is required. Review the development Preview on real devices after Vercel builds this checkpoint.

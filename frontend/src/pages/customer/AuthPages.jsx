@@ -42,14 +42,7 @@ export function LoginPage() {
   };
 
   return (
-    <div style={{
-      minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
-      background: 'radial-gradient(ellipse at 30% 50%, rgba(201,168,76,0.06) 0%, transparent 60%), var(--bg)',
-      padding: '20px',
-    }}>
-      {/* Decorative */}
-      <div style={{ position: 'fixed', top: '10%', left: '5%', fontSize: 120, opacity: 0.03, transform: 'rotate(-20deg)', pointerEvents: 'none' }}>🌿</div>
-      <div style={{ position: 'fixed', bottom: '10%', right: '5%', fontSize: 100, opacity: 0.03, transform: 'rotate(15deg)', pointerEvents: 'none' }}>🌱</div>
+    <div className="storefront-auth">
 
       <div style={{ width: '100%', maxWidth: 420 }}>
         {/* Logo */}
@@ -57,15 +50,15 @@ export function LoginPage() {
           <Link to="/" style={{ textDecoration: 'none' }}>
             <div style={{ fontSize: 48, marginBottom: 8 }}>🌿</div>
             <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 28, fontWeight: 700, color: 'var(--text)' }}>Kushwaha Baag</div>
-            <div style={{ fontSize: 11, color: 'var(--gold)', letterSpacing: 3, textTransform: 'uppercase', marginTop: 2 }}>Premium Nursury</div>
+            <div style={{ fontSize: 11, color: 'var(--gold)', letterSpacing: 3, textTransform: 'uppercase', marginTop: 2 }}>Premium Nursery</div>
           </Link>
         </div>
 
         {/* Card */}
         <div style={{
           background: 'var(--surface)', border: '1px solid var(--border)',
-          borderRadius: 20, padding: '36px 32px',
-          boxShadow: '0 24px 64px rgba(0,0,0,0.4)',
+          borderRadius: 20, padding: 'clamp(20px, 5vw, 36px)',
+          boxShadow: 'var(--shadow-lg)',
         }}>
           <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 26, fontWeight: 600, marginBottom: 4 }}>Wapas Aao!</h2>
           <p style={{ color: 'var(--text-muted)', fontSize: 13, marginBottom: 28 }}>Apne account mein login karo</p>
@@ -140,24 +133,18 @@ export function RegisterPage() {
   };
 
   return (
-    <div style={{
-      minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
-      background: 'radial-gradient(ellipse at 70% 50%, rgba(201,168,76,0.06) 0%, transparent 60%), var(--bg)',
-      padding: '20px',
-    }}>
-      <div style={{ position: 'fixed', top: '10%', right: '5%', fontSize: 120, opacity: 0.03, transform: 'rotate(20deg)', pointerEvents: 'none' }}>🌳</div>
-      <div style={{ position: 'fixed', bottom: '10%', left: '5%', fontSize: 100, opacity: 0.03, transform: 'rotate(-15deg)', pointerEvents: 'none' }}>🌸</div>
+    <div className="storefront-auth">
 
       <div style={{ width: '100%', maxWidth: 460 }}>
         <div style={{ textAlign: 'center', marginBottom: 32 }}>
           <Link to="/" style={{ textDecoration: 'none' }}>
             <div style={{ fontSize: 48, marginBottom: 8 }}>🌿</div>
             <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 28, fontWeight: 700, color: 'var(--text)' }}>Kushwaha Baag</div>
-            <div style={{ fontSize: 11, color: 'var(--gold)', letterSpacing: 3, textTransform: 'uppercase', marginTop: 2 }}>Premium Nursury</div>
+            <div style={{ fontSize: 11, color: 'var(--gold)', letterSpacing: 3, textTransform: 'uppercase', marginTop: 2 }}>Premium Nursery</div>
           </Link>
         </div>
 
-        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 20, padding: '36px 32px', boxShadow: '0 24px 64px rgba(0,0,0,0.4)' }}>
+        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 20, padding: 'clamp(20px, 5vw, 36px)', boxShadow: 'var(--shadow-lg)' }}>
 
           {step === 1 && (
             <>
@@ -265,11 +252,7 @@ export function ForgotPasswordPage() {
   const STEPS = ['Phone', 'OTP', 'New Password'];
 
   return (
-    <div style={{
-      minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
-      background: 'radial-gradient(ellipse at 50% 0%, rgba(201,168,76,0.08) 0%, transparent 60%), var(--bg)',
-      padding: 20,
-    }}>
+    <div className="storefront-auth">
       <div style={{ width: '100%', maxWidth: 420 }}>
         <div style={{ textAlign: 'center', marginBottom: 32 }}>
           <Link to="/" style={{ textDecoration: 'none' }}>
@@ -278,7 +261,7 @@ export function ForgotPasswordPage() {
           </Link>
         </div>
 
-        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 20, padding: '36px 32px', boxShadow: '0 24px 64px rgba(0,0,0,0.4)' }}>
+        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 20, padding: 'clamp(20px, 5vw, 36px)', boxShadow: 'var(--shadow-lg)' }}>
 
           {/* Step indicator */}
           <div style={{ display: 'flex', justifyContent: 'center', gap: 8, marginBottom: 28 }}>

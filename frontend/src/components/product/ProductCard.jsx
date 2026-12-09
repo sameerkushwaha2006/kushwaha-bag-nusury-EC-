@@ -117,7 +117,7 @@ export default function ProductCard({ product: p }) {
           .product-card:hover {
             border-color: var(--border-bright);
             transform: translateY(-4px);
-            box-shadow: 0 12px 40px rgba(0,0,0,0.4), var(--glow);
+            box-shadow: var(--shadow-lg);
           }
           .pc-image-wrap {
             position: relative;
@@ -146,7 +146,7 @@ export default function ProductCard({ product: p }) {
           .product-card:hover .pc-overlay, .product-card:focus-within .pc-overlay { opacity: 1; }
           @media (hover: none) { .pc-overlay { opacity: 1; } }
           .pc-wish-btn {
-            background: rgba(10,26,12,0.8);
+            background: var(--surface);
             border: 1px solid rgba(201,168,76,0.3);
             border-radius: 50%;
             width: 34px; height: 34px;
@@ -160,7 +160,7 @@ export default function ProductCard({ product: p }) {
           }
           .pc-disc-badge {
             background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-            color: var(--bg); padding: 3px 8px;
+            color: var(--surface); padding: 3px 8px;
             border-radius: 50px; font-size: 10px; font-weight: 800;
           }
           .pc-out-badge {
@@ -168,7 +168,7 @@ export default function ProductCard({ product: p }) {
             padding: 3px 8px; border-radius: 50px; font-size: 10px; font-weight: 700;
           }
           .pc-low-badge {
-            background: rgba(255,152,0,0.85); color: #fff;
+            background: var(--warning); color: #fff;
             padding: 3px 8px; border-radius: 50px; font-size: 10px; font-weight: 700;
           }
           .pc-info { padding: 14px 16px; }
@@ -176,8 +176,7 @@ export default function ProductCard({ product: p }) {
           .pc-reviews { font-size: 11px; color: var(--text-dim); }
           .pc-name {
             font-weight: 600; font-size: 14px; color: var(--text);
-            margin-bottom: 2px; white-space: nowrap;
-            overflow: hidden; text-overflow: ellipsis;
+            margin-bottom: 2px; overflow-wrap: anywhere;
           }
           .pc-hindi { font-size: 12px; color: var(--text-muted); margin-bottom: 2px; }
           .pc-category {
@@ -185,19 +184,20 @@ export default function ProductCard({ product: p }) {
             letter-spacing: 0.5px; font-weight: 600; margin-bottom: 10px;
           }
           .pc-bottom { display: flex; align-items: center; justify-content: space-between; }
-          .pc-price { display: flex; align-items: baseline; gap: 6px; }
+          .pc-price { display: flex; align-items: baseline; gap: 0 6px; flex-wrap: wrap; }
           .pc-current { font-weight: 800; font-size: 16px; color: var(--gold-light); font-family: 'Cormorant Garamond', serif; }
           .pc-original { font-size: 12px; text-decoration: line-through; color: var(--text-dim); }
           .pc-add-btn {
-            width: 32px; height: 32px;
+            width: 44px; height: 44px; flex-shrink: 0;
             border-radius: 50%;
             background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-            color: var(--bg); border: none;
+            color: var(--surface); border: none;
             font-size: 18px; font-weight: 700; cursor: pointer;
             transition: all 0.2s; display: flex; align-items: center; justify-content: center;
           }
           .pc-add-btn:hover { transform: scale(1.1); box-shadow: 0 4px 12px rgba(201,168,76,0.4); }
-          .pc-add-btn.in-cart { background: linear-gradient(135deg, #4caf50, #388e3c); }
+          .pc-add-btn.in-cart { background: var(--success); }
+          @media (max-width: 480px) { .pc-info { padding: 10px; } }
           .pc-add-btn.out { background: rgba(255,255,255,0.1); color: var(--text-dim); cursor: not-allowed; }
         `}</style>
     </article>

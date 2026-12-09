@@ -148,20 +148,22 @@ export function CartPage() {
       </div>
 
       <style>{`
-        .cart-layout { display: grid; grid-template-columns: 1fr 380px; gap: 30px; align-items: flex-start; }
+        .cart-layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 30px; align-items: flex-start; }
         .cart-item { display: flex; gap: 20px; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.02); transition: transform 0.2s, box-shadow 0.2s; }
         .cart-item:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
         .cart-item-img { width: 90px; height: 90px; border-radius: 10px; overflow: hidden; background: var(--bg3); flex-shrink: 0; border: 1px solid var(--border); }
         .sticky-summary { position: sticky; top: 90px; }
         
         @media(max-width: 900px) {
-          .cart-layout { grid-template-columns: 1fr; gap: 24px; }
+          .cart-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; }
           .sticky-summary { position: static; margin-top: 10px; }
         }
         @media(max-width: 500px) {
           .cart-item { padding: 12px; gap: 12px; }
           .cart-item-img { width: 70px; height: 70px; }
           .cart-actions { gap: 8px !important; }
+          .sticky-summary { padding: 16px !important; }
+          .sticky-summary .btn { white-space: normal; }
         }
       `}</style>
     </div>
@@ -423,7 +425,7 @@ export function CheckoutPage() {
       </div>
 
       <style>{`
-        .checkout-layout { display: grid; grid-template-columns: 1fr 380px; gap: 30px; align-items: flex-start; }
+        .checkout-layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 30px; align-items: flex-start; }
         .sticky-summary { position: sticky; top: 90px; }
         
         .form-row { display: flex; gap: 16px; margin-bottom: 16px; }

@@ -3,40 +3,30 @@
 *{margin:0;padding:0;box-sizing:border-box}
 
 :root{
-  /* Dark Nature Palette */
-  --bg:#0a1a0c;
-  --bg2:#0f1f10;
-  --bg3:#162718;
-  --bg4:#1c3020;
-  --surface:#112214;
-  --surface2:#1a2e1c;
-  --surface3:#243d26;
-
-  /* Gold Accents */
-  --gold:#c9a84c;
-  --gold-light:#e8c96d;
-  --gold-pale:#f5e6b8;
-  --gold-dark:#a07830;
-
-  /* Text */
-  --text:#f0ede6;
-  --text-muted:#8a9e8c;
-  --text-dim:#5a7060;
-
-  /* Status */
-  --success:#4caf50;
-  --danger:#e53935;
-  --warning:#ff9800;
-  --info:#4fc3f7;
-
-  /* Borders */
-  --border:rgba(201,168,76,0.15);
-  --border-bright:rgba(201,168,76,0.4);
-
-  /* Shadows */
-  --shadow:0 4px 24px rgba(0,0,0,0.4);
-  --shadow-lg:0 12px 48px rgba(0,0,0,0.6);
-  --glow:0 0 20px rgba(201,168,76,0.15);
+  color-scheme: light;
+  --bg:#faf7f0;
+  --bg2:#f2ede3;
+  --bg3:#ebe4d7;
+  --bg4:#e3dbcc;
+  --surface:#fffdf8;
+  --surface2:#f5f0e7;
+  --surface3:#eae6db;
+  --gold:#4c6033;
+  --gold-light:#843e25;
+  --gold-pale:#e7eddd;
+  --gold-dark:#3b4f2a;
+  --text:#25231e;
+  --text-muted:#514b41;
+  --text-dim:#685f52;
+  --success:#306238;
+  --danger:#a32f2d;
+  --warning:#80501d;
+  --info:#235c75;
+  --border:#d9d0c1;
+  --border-bright:#a6957f;
+  --shadow:0 4px 20px rgb(46 35 24 / 8%);
+  --shadow-lg:0 14px 42px rgb(46 35 24 / 13%);
+  --glow:0 0 0 3px rgb(76 96 51 / 12%);
 
   --radius:10px;
   --radius-lg:16px;
@@ -47,7 +37,7 @@ body{
   font-family:'DM Sans',sans-serif;
   background:var(--bg);
   color:var(--text);
-  font-size:14px;
+  font-size:15px;
   line-height:1.6;
   min-height:100vh;
 }
@@ -75,11 +65,11 @@ img{max-width:100%}
 }
 .btn-primary{
   background:linear-gradient(135deg,var(--gold),var(--gold-dark));
-  color:var(--bg);
+  color:var(--surface);
 }
 .btn-primary:hover{
-  background:linear-gradient(135deg,var(--gold-light),var(--gold));
-  box-shadow:0 4px 20px rgba(201,168,76,0.4);
+  background:var(--gold-dark);
+  box-shadow:var(--shadow);
   transform:translateY(-1px);
 }
 .btn-outline{
@@ -132,10 +122,10 @@ img{max-width:100%}
 
 /* ── ALERTS ── */
 .alert{padding:13px 18px;border-radius:var(--radius);margin-bottom:16px;font-size:13px;font-weight:500;border-left:3px solid}
-.alert-success{background:rgba(76,175,80,0.1);color:#81c784;border-color:#4caf50}
-.alert-error{background:rgba(229,57,53,0.1);color:#ef9a9a;border-color:#e53935}
-.alert-warning{background:rgba(255,152,0,0.1);color:#ffcc02;border-color:#ff9800}
-.alert-info{background:rgba(79,195,247,0.1);color:#4fc3f7;border-color:#4fc3f7}
+.alert-success{background:rgba(76,175,80,0.1);color:#306238;border-color:#4caf50}
+.alert-error{background:rgba(229,57,53,0.1);color:#a32f2d;border-color:#e53935}
+.alert-warning{background:rgba(255,152,0,0.1);color:#80501d;border-color:#ff9800}
+.alert-info{background:rgba(79,195,247,0.1);color:#235c75;border-color:#235c75}
 
 /* ── SPINNER ── */
 .spinner-wrap{display:flex;justify-content:center;padding:80px}
@@ -172,7 +162,7 @@ tr:hover td{background:rgba(201,168,76,0.03)}
   transition:all .2s;
 }
 .page-btn:hover{border-color:var(--gold);color:var(--gold)}
-.page-btn.active{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.page-btn.active{background:var(--gold);color:var(--surface);border-color:var(--gold)}
 
 /* ── STATUS BADGES ── */
 .status-badge{
@@ -180,13 +170,13 @@ tr:hover td{background:rgba(201,168,76,0.03)}
   font-weight:700;display:inline-block;text-transform:capitalize;
   letter-spacing:0.5px;
 }
-.status-placed{background:rgba(79,195,247,0.15);color:#4fc3f7}
-.status-confirmed{background:rgba(149,117,205,0.15);color:#ce93d8}
-.status-packing{background:rgba(255,183,77,0.15);color:#ffb74d}
-.status-shipped{background:rgba(79,195,247,0.15);color:#81d4fa}
-.status-out_for_delivery{background:rgba(255,213,79,0.15);color:#ffd54f}
-.status-delivered{background:rgba(76,175,80,0.15);color:#81c784}
-.status-cancelled{background:rgba(229,57,53,0.15);color:#ef9a9a}
+.status-placed{background:rgba(79,195,247,0.15);color:#235c75}
+.status-confirmed{background:rgba(149,117,205,0.15);color:#704183}
+.status-packing{background:rgba(255,183,77,0.15);color:#80501d}
+.status-shipped{background:rgba(79,195,247,0.15);color:#235c75}
+.status-out_for_delivery{background:rgba(255,213,79,0.15);color:#80501d}
+.status-delivered{background:rgba(76,175,80,0.15);color:#306238}
+.status-cancelled{background:rgba(229,57,53,0.15);color:#a32f2d}
 
 /* ── SECTION HEADERS ── */
 .section-title{
@@ -220,11 +210,11 @@ tr:hover td{background:rgba(201,168,76,0.03)}
 
 /* ── BADGES ── */
 .badge{display:inline-block;padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px}
-.badge-new{background:rgba(79,195,247,0.2);color:#4fc3f7}
+.badge-new{background:rgba(79,195,247,0.2);color:#235c75}
 .badge-bestseller{background:rgba(201,168,76,0.2);color:var(--gold)}
-.badge-offer{background:rgba(229,57,53,0.2);color:#ef9a9a}
-.badge-limited{background:rgba(255,152,0,0.2);color:#ffb74d}
-.badge-trending{background:rgba(149,117,205,0.2);color:#ce93d8}
+.badge-offer{background:rgba(229,57,53,0.2);color:#a32f2d}
+.badge-limited{background:rgba(255,152,0,0.2);color:#80501d}
+.badge-trending{background:rgba(149,117,205,0.2);color:#704183}
 
 /* ── GOLD TAG ── */
 .gold-tag{
@@ -298,130 +288,40 @@ tr:hover td{background:rgba(201,168,76,0.03)}
   .container{padding:0 12px}
 }
 
-/* ═══════════════════════════════════════════
-   GLOBAL DARK THEME OVERRIDES
-   (Purane pages ke white backgrounds fix)
-═══════════════════════════════════════════ */
-
-/* Force all inputs/selects/textareas dark */
-input, select, textarea,
-input[type="text"],
-input[type="email"],
-input[type="password"],
-input[type="number"],
-input[type="tel"],
-input[type="search"] {
-  background: var(--surface) !important;
-  color: var(--text) !important;
-  border-color: var(--border) !important;
-}
-input:focus, select:focus, textarea:focus {
-  border-color: var(--gold) !important;
-  box-shadow: 0 0 0 3px rgba(201,168,76,0.1) !important;
-  outline: none !important;
-}
-input::placeholder, textarea::placeholder {
-  color: var(--text-dim) !important;
-}
-select option {
-  background: var(--bg3) !important;
-  color: var(--text) !important;
+/* Shared controls and accessibility */
+:where(button, a, input, textarea, select):focus-visible {
+  outline: 2px solid var(--gold-dark);
+  outline-offset: 3px;
 }
 
-/* Force all divs/sections with explicit white/light bg to dark */
-div[style*="background: white"],
-div[style*="background:white"],
-div[style*="background: #fff"],
-div[style*="background:#fff"],
-div[style*="background: rgb(255"],
-div[style*="background-color: white"],
-div[style*="background-color: #fff"] {
-  background: var(--surface) !important;
-  color: var(--text) !important;
+input[type="checkbox"], input[type="radio"] { accent-color: var(--gold); }
+input::placeholder, textarea::placeholder { color: var(--text-dim); }
+input, textarea, select { max-width: 100%; }
+.form-control { background: #fff; }
+.form-control:focus { box-shadow: var(--glow); }
+.table-wrap { max-width: 100%; }
+.section-title { font-size: clamp(25px, 3vw, 34px); }
+.card { box-shadow: var(--shadow); }
+main { min-width: 0; }
+
+@media (max-width: 600px) {
+  .form-row { grid-template-columns: minmax(0, 1fr); }
+  .products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .form-control, .form-control::placeholder { font-size: 16px; }
 }
 
-/* Care tips cards fix */
-.care-card, .care-tip-card,
-div[style*="background: #f0f"],
-div[style*="background:#e8f"],
-div[style*="background: #e8f"],
-div[style*="background:#f0f"],
-div[style*="background: #d4e"],
-div[style*="background: #c8e"],
-div[style*="background:#c8e"] {
-  background: var(--surface2) !important;
-  color: var(--text) !important;
-  border: 1px solid var(--border) !important;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 
-/* Fix light green / mint backgrounds */
-*[style*="background: #e8f5e9"],
-*[style*="background:#e8f5e9"],
-*[style*="background: #f1f8e9"],
-*[style*="background:#f1f8e9"],
-*[style*="background: #e0f2f1"],
-*[style*="background:#e0f2f1"],
-*[style*="background: #f9fdf9"],
-*[style*="background:#f9fdf9"],
-*[style*="background: #fff8e1"],
-*[style*="background:#fff8e1"],
-*[style*="background: #fff3e0"],
-*[style*="background:#fff3e0"] {
-  background: var(--surface2) !important;
-  color: var(--text) !important;
+.storefront-auth {
+  display: grid;
+  place-items: center;
+  min-height: 70vh;
+  padding: clamp(24px, 5vw, 64px) 14px;
+  background: linear-gradient(rgb(250 247 240 / 93%), rgb(250 247 240 / 85%)),
+    url('../assets/nursery-hero.webp') center / cover no-repeat var(--bg);
 }
 
-/* Fix white card backgrounds in old pages */
-*[style*="background: #fff"],
-*[style*="background:#fff"],
-*[style*="background: white"],
-*[style*="background:white"] {
-  background: var(--surface) !important;
-  color: var(--text) !important;
-}
-
-/* Fix text colors that would be invisible on dark */
-*[style*="color: #1a"],
-*[style*="color:#1a"],
-*[style*="color: #2d"],
-*[style*="color:#2d"],
-*[style*="color: #333"],
-*[style*="color:#333"],
-*[style*="color: #444"],
-*[style*="color:#444"],
-*[style*="color: #555"],
-*[style*="color:#555"],
-*[style*="color: #666"],
-*[style*="color:#666"],
-*[style*="color: black"],
-*[style*="color:black"] {
-  color: var(--text) !important;
-}
-
-/* Checkboxes */
-input[type="checkbox"] {
-  accent-color: var(--gold) !important;
-  width: 16px; height: 16px;
-}
-
-/* Labels */
-label {
-  color: var(--text-muted) !important;
-}
-
-/* Borders on old elements */
-*[style*="border: 1px solid #"],
-*[style*="border:1px solid #"],
-*[style*="border-bottom: 1px solid #d"],
-*[style*="border-top: 1px solid #d"] {
-  border-color: var(--border) !important;
-}
-
-/* Scrollable containers */
-*[style*="overflow-y: auto"],
-*[style*="overflow-y:auto"],
-*[style*="overflow: auto"],
-*[style*="overflow:auto"] {
-  scrollbar-width: thin;
-  scrollbar-color: var(--gold-dark) var(--bg2);
-}
+.employee-content :is(section, article, form) { min-width: 0; }
+.employee-content .table-wrap { overscroll-behavior-inline: contain; }

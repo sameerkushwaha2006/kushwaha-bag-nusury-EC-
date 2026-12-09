@@ -115,13 +115,13 @@ export default function Navbar() {
                 )}
               </div>
             ) : (
-              <Link to="/login" className="btn btn-primary btn-sm user-drop" style={{ padding: '10px 24px', borderRadius: '50px', background: 'linear-gradient(135deg, #c9a84c, #a07830)', color: '#0a1a0c', fontWeight: 700, textDecoration: 'none' }}>
+              <Link to="/login" className="btn btn-primary btn-sm user-drop" style={{ padding: '10px 24px', borderRadius: '50px', fontWeight: 700, textDecoration: 'none' }}>
                 Login
               </Link>
             )}
 
             {/* Mobile Hamburger Toggle */}
-            <button className={`hamburger ${menuOpen ? 'open' : ''}`} onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">
+            <button className={`hamburger ${menuOpen ? 'open' : ''}`} onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu" aria-expanded={menuOpen}>
               <span/><span/><span/>
             </button>
           </div>
@@ -159,7 +159,7 @@ export default function Navbar() {
             </div>
           ) : (
             <div style={{ padding: '20px 16px' }}>
-              <Link to="/login" className="btn btn-primary" style={{ display: 'block', textAlign: 'center', padding: '14px', borderRadius: '12px', background: 'linear-gradient(135deg, #c9a84c, #a07830)', color: '#0a1a0c', fontWeight: 800, fontSize: '16px', textDecoration: 'none' }} onClick={() => setMenuOpen(false)}>
+              <Link to="/login" className="btn btn-primary" style={{ display: 'block', textAlign: 'center', padding: '14px', borderRadius: '12px', fontWeight: 800, fontSize: '16px', textDecoration: 'none' }} onClick={() => setMenuOpen(false)}>
                 🔐 Login / Register
               </Link>
             </div>
@@ -188,7 +188,7 @@ export default function Navbar() {
               <Link to="/orders" className="mob-link" onClick={() => setMenuOpen(false)}>📦 Mere Orders</Link>
               <Link to="/profile" className="mob-link" onClick={() => setMenuOpen(false)}>👤 Profile Settings</Link>
               <Link to="/wishlist" className="mob-link" onClick={() => setMenuOpen(false)}>❤️ Meri Wishlist</Link>
-              <button className="mob-link" style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', color: '#ef9a9a', cursor: 'pointer' }} onClick={() => { logout(); setMenuOpen(false); }}>🚪 Logout</button>
+              <button className="mob-link" style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', color: 'var(--danger)', cursor: 'pointer' }} onClick={() => { logout(); setMenuOpen(false); }}>🚪 Logout</button>
             </div>
           )}
           

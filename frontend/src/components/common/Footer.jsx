@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 export default function Footer() {
   return (
     <footer style={{
-      background: 'linear-gradient(180deg, var(--bg2, #0a140d) 0%, #060e07 100%)',
+      background: 'var(--surface2)',
       borderTop: '1px solid rgba(201,168,76,0.15)',
       marginTop: 60,
     }}>
@@ -16,17 +16,17 @@ export default function Footer() {
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20 }}>
               <span style={{ fontSize: 36, filter: 'drop-shadow(0 2px 8px rgba(0,0,0,0.2))' }}>🌿</span>
               <div>
-                <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 26, fontWeight: 700, color: '#f0ede6', lineHeight: 1.1 }}>Kushwaha Baag</div>
-                <div style={{ fontSize: 11, color: '#c9a84c', letterSpacing: 3, textTransform: 'uppercase', fontWeight: 600, marginTop: 4 }}>Premium Nursery</div>
+                <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 26, fontWeight: 700, color: 'var(--text)', lineHeight: 1.1 }}>Kushwaha Baag</div>
+                <div style={{ fontSize: 11, color: 'var(--gold)', letterSpacing: 3, textTransform: 'uppercase', fontWeight: 600, marginTop: 4 }}>Premium Nursery</div>
               </div>
             </div>
-            <p style={{ fontSize: 14, color: '#8a9e8c', lineHeight: 1.8, marginBottom: 24, paddingRight: '10%' }}>
-              Ghazipur, Uttar Pradesh ki sabse badi aur trusted nursery. Fresh plants, expert care, aur best prices — seedha aapke ghar tak.
+            <p style={{ fontSize: 14, color: 'var(--text-muted)', lineHeight: 1.8, marginBottom: 24, paddingRight: '10%' }}>
+              Fresh plants and garden care from our nursery in Ghazipur, Uttar Pradesh.
             </p>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               {['📍 Aalampatti, Ghazipur', '🌱 Since 2020'].map(t => (
                 <span key={t} className="gold-tag" style={{ 
-                  fontSize: 11, background: 'rgba(201,168,76,0.1)', color: '#c9a84c', 
+                  fontSize: 11, background: 'rgba(201,168,76,0.1)', color: 'var(--gold)',
                   padding: '6px 14px', borderRadius: 50, border: '1px solid rgba(201,168,76,0.2)', fontWeight: 600 
                 }}>{t}</span>
               ))}
@@ -77,8 +77,8 @@ export default function Footer() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <span style={{ fontSize: 24 }}>🚚</span>
                 <div>
-                  <div style={{ fontSize: 14, fontWeight: 700, color: '#c9a84c', marginBottom: 2 }}>Free Delivery</div>
-                  <div style={{ fontSize: 12, color: '#8a9e8c' }}>₹500 se upar ke order par</div>
+                  <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--gold)', marginBottom: 2 }}>Free Delivery</div>
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>₹500 se upar ke order par</div>
                 </div>
               </div>
             </div>
@@ -109,7 +109,7 @@ export default function Footer() {
         .footer-heading {
           font-size: 12px;
           font-weight: 800;
-          color: #c9a84c;
+          color: var(--gold);
           letter-spacing: 2px;
           text-transform: uppercase;
           margin-bottom: 24px;
@@ -118,7 +118,7 @@ export default function Footer() {
         
         /* Clean CSS Hover Links */
         .footer-link {
-          color: #8a9e8c;
+          color: var(--text-muted);
           font-size: 14px;
           text-decoration: none;
           transition: all 0.2s ease;
@@ -126,7 +126,7 @@ export default function Footer() {
           font-weight: 500;
         }
         .footer-link:hover {
-          color: #c9a84c;
+          color: var(--gold);
           transform: translateX(4px);
         }
         
@@ -140,7 +140,7 @@ export default function Footer() {
         }
         .footer-bottom p {
           font-size: 13px;
-          color: #5a7060;
+          color: var(--text-dim);
           margin: 0;
         }
 
