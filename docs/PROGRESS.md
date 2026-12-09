@@ -284,3 +284,9 @@ Frontend production build and Git whitespace check passed. Ran Chromium layout s
 Added the owner-provided public nursery name, contact number, address and plus code, opening hours, and owner name to a bilingual homepage section. The homepage shows the supplied slogans, plant and supply categories, and garden setup service. The footer shares the same contact information. Directions use the supplied plus code and city in Google Maps. The existing hero artwork is illustrative pending a real nursery photo.
 
 Frontend build and Git whitespace checks passed. Chromium verified the visit anchor, bilingual content, phone URI, encoded Maps destination and no horizontal overflow at 320, 390, 768 and 1440 pixels. No call was placed. No migration. Next: add the nursery's own entrance and garden photos when available.
+
+## Google sign-in for existing customer accounts
+
+The customer login page now shows the active session and opens Google settings directly or lets customers switch accounts. If Google identifies an existing unlinked email, password sign-in now opens the profile's Google linking panel. The existing backend checks still require a signed-in customer, verified matching email, and the current password.
+
+Frontend build and Git whitespace checks passed. Isolated Chromium fixtures verified the existing session screen, switch account, password handoff after the Google conflict, linking, and subsequent Google sign-in. Live Google consent and account linking require the customer's own account. No migration or backend deployment needed.

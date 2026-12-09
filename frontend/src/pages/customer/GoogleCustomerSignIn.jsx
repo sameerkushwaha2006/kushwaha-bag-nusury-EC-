@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { customerAPI } from '../../services/api';
 
 let sdkRequest;
@@ -15,7 +16,7 @@ function loadGoogle() {
   return sdkRequest;
 }
 
-export default function GoogleCustomerSignIn({ linking = false, onSuccess }) {
+export default function GoogleCustomerSignIn({ linking = false, onSuccess, onExistingAccount }) {
   const [configured, setConfigured] = useState(false);
   const [started, setStarted] = useState(false);
   const [error, setError] = useState('');
@@ -24,6 +25,8 @@ export default function GoogleCustomerSignIn({ linking = false, onSuccess }) {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [linked, setLinked] = useState(false);
+  const heading = useRef(null);
+  const { hash } = useLocation();
   const passwordRef = useRef('');
   const callback = useRef(onSuccess);
   const button = useRef(null);
@@ -35,6 +38,10 @@ export default function GoogleCustomerSignIn({ linking = false, onSuccess }) {
       .then(({ data }) => { if (!controller.signal.aborted) setConfigured(Boolean(data.clientId)); }).catch(() => {});
     return () => controller.abort();
   }, []);
+
+  useEffect(() => {
+    if (linking && configured && hash === '#google-sign-in') heading.current?.focus();
+  }, [linking, configured, hash]);
 
   async function submitGoogle(payload) {
     setBusy(true);
@@ -48,7 +55,10 @@ export default function GoogleCustomerSignIn({ linking = false, onSuccess }) {
         passwordRef.current = '';
       } else callback.current(data);
     } catch (err) {
-      if (err.response?.data?.phoneRequired) setRegistration(payload);
+      if (!linking && err.response?.status === 409 &&
+          err.response.data?.message === 'Sign in with your password and link Google from your profile' && onExistingAccount) {
+        onExistingAccount();
+      } else if (err.response?.data?.phoneRequired) setRegistration(payload);
       else {
         setRegistration(null);
         setStarted(false);
@@ -84,10 +94,13 @@ export default function GoogleCustomerSignIn({ linking = false, onSuccess }) {
   }, [started, linking]);
 
   if (!configured) return null;
-  if (linked) return <p role="status">Google account linked.</p>;
-  return <section style={{ marginBlock: 16 }} aria-label={linking ? 'Link Google sign-in' : 'Google sign-in'}>
-    {error && <p role="alert">{error}</p>}
-    {registration ? <form onSubmit={event => { event.preventDefault(); void submitGoogle({ ...registration, phone }); }}>
+  return <section id={linking ? 'google-sign-in' : undefined}
+    className={linking ? 'google-settings card' : undefined}
+    style={{ marginBlock: 16 }} aria-label={linking ? 'Link Google sign-in' : 'Google sign-in'}>
+    {linking && <h2 ref={heading} tabIndex={-1}>Google sign-in</h2>}
+    {linking && !linked && <p>Enter your current password, then choose the Google account with your verified customer email.</p>}
+    {error && <p className="alert alert-error" role="alert">{error}</p>}
+    {linked ? <p role="status">Google account linked. You can use Google the next time you sign in.</p> : registration ? <form onSubmit={event => { event.preventDefault(); void submitGoogle({ ...registration, phone }); }}>
       <label className="form-group">Phone number<input className="form-control" type="tel" pattern="[0-9]{10}" autoComplete="tel-national" value={phone} onChange={event => setPhone(event.target.value)} required /></label>
       <button className="btn btn-primary" disabled={busy}>Create customer account</button>
     </form> : <>

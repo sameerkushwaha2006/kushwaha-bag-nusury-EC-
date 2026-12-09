@@ -365,3 +365,10 @@ main { min-width: 0; }
   border: 1px dashed var(--border-bright);
   border-radius: var(--radius-lg);
 }
+
+.google-settings {
+  padding: clamp(16px, 3vw, 24px);
+  scroll-margin-top: 9rem;
+}
+.google-settings > p { margin-bottom: 12px; }
+.google-settings .form-group { max-width: 28rem; }

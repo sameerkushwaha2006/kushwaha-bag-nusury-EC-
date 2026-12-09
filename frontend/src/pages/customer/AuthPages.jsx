@@ -4,12 +4,12 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useCustomerAuth } from '../../context/AuthContexts';
 import { customerAPI } from '../../services/api';
 
-function InputField({ label, type = 'text', value, onChange, placeholder, required }) {
+function InputField({ label, autoComplete, type = 'text', value, onChange, placeholder, required }) {
   const id = useId();
   return (
     <div className="form-group">
       <label htmlFor={id}>{label}</label>
-      <input id={id} type={type} className="form-control" value={value} onChange={onChange} placeholder={placeholder} required={required} />
+      <input id={id} type={type} className="form-control" value={value} onChange={onChange} placeholder={placeholder} autoComplete={autoComplete} required={required} />
     </div>
   );
 }
@@ -19,7 +19,8 @@ export function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const { login, saveAuth } = useCustomerAuth();
+  const [linkAfterLogin, setLinkAfterLogin] = useState(false);
+  const { login, saveAuth, user, logout, loading: sessionLoading } = useCustomerAuth();
   const navigate = useNavigate();
 
   const { state } = useLocation();
@@ -33,13 +34,28 @@ export function LoginPage() {
     setError('');
     try {
       await login(phone, password);
-      navigate(destination, { replace: true });
+      navigate(linkAfterLogin ? '/profile#google-sign-in' : destination, { replace: true });
     } catch (error) {
       setError(error.response?.data?.message || 'Sign-in is temporarily unavailable.');
     } finally {
       setLoading(false);
     }
   };
+
+  if (sessionLoading) return <div className="storefront-auth"><p role="status">Checking your session…</p></div>;
+  if (user) return (
+    <div className="storefront-auth">
+      <section className="portal-auth-panel">
+        <h1 className="page-title auth-heading">You’re signed in</h1>
+        <p style={{ overflowWrap: 'anywhere' }}>{user.email || user.name}</p>
+        <p>To use Google next time, link the same email from your customer profile.</p>
+        <div className="work-actions" style={{ marginTop: 20 }}>
+          <Link className="btn btn-primary" to="/profile#google-sign-in">Open Google settings</Link>
+          <button className="btn btn-outline" type="button" onClick={logout}>Switch account</button>
+        </div>
+      </section>
+    </div>
+  );
 
   return (
     <div className="storefront-auth">
@@ -65,18 +81,19 @@ export function LoginPage() {
 
           {error && <div className="alert alert-error">{error}</div>}
 
+          {linkAfterLogin && <div className="alert alert-info" role="status">This email already has a customer account. Sign in with its password and we’ll open your Google settings.</div>}
           <form onSubmit={handleSubmit}>
-            <InputField label="Email or phone number" type="text" value={phone} onChange={e => setPhone(e.target.value)} placeholder="Email or 10-digit phone" required />
-            <InputField label="Password" type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••" required />
+            <InputField autoComplete="username" label="Email or phone number" type="text" value={phone} onChange={e => setPhone(e.target.value)} placeholder="Email or 10-digit phone" required />
+            <InputField autoComplete="current-password" label="Password" type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••" required />
 
             <button type="submit" className="btn btn-primary btn-block btn-lg" disabled={loading} style={{ marginTop: 8 }}>
               {loading ? '⏳ Login ho raha hai...' : '🔐 Login Karo'}
             </button>
           </form>
-          <GoogleCustomerSignIn onSuccess={({ token, customer }) => {
+          {!linkAfterLogin && <GoogleCustomerSignIn onExistingAccount={() => setLinkAfterLogin(true)} onSuccess={({ token, customer }) => {
             saveAuth(token, customer);
             navigate(destination, { replace: true });
-          }} />
+          }} />}
 
           <div style={{ height: 1, background: 'linear-gradient(90deg,transparent,var(--border),transparent)', margin: '24px 0' }} />
 
