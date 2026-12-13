@@ -39,6 +39,40 @@ exports.getProduct = async (req, res) => {
   } catch (err) { res.status(500).json({ success: false, message: err.message }); }
 };
 
+// PUBLIC: Recommend available plants with similar catalog attributes
+exports.getRecommendations = async (req, res, next) => {
+  try {
+    if (!/^[a-f0-9]{24}$/i.test(req.params.id)) {
+      return res.status(400).json({ success: false, message: 'Invalid product ID' });
+    }
+    const product = await Product.findOne({ _id: req.params.id, isActive: true })
+      .select('category tags').lean();
+    if (!product) {
+      return res.status(404).json({ success: false, message: 'Poudha nahi mila' });
+    }
+    const tags = product.tags || [];
+    const products = await Product.aggregate([
+      { $match: {
+        _id: { $ne: product._id },
+        isActive: true,
+        stock: { $gt: 0 },
+        $or: [{ category: product.category }, { tags: { $in: tags } }]
+      } },
+      { $addFields: {
+        relevance: { $add: [
+          { $cond: [{ $eq: ['$category', product.category] }, 2, 0] },
+          { $size: { $setIntersection: [{ $ifNull: ['$tags', []] }, { $literal: tags }] } }
+        ] }
+      } },
+      { $sort: { relevance: -1, ratings: -1, _id: 1 } },
+      { $limit: 4 },
+      { $project: { name: 1, nameHindi: 1, images: 1, price: 1, discountPrice: 1,
+        category: 1, ratings: 1, numReviews: 1, stock: 1, badge: 1 } }
+    ]);
+    res.json({ success: true, products });
+  } catch (err) { next(err); }
+};
+
 // PUBLIC: Categories with count
 exports.getCategories = async (req, res) => {
   try {

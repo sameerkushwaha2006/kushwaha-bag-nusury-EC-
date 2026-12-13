@@ -85,3 +85,35 @@ CLOUDINARY_API_SECRET=...
 | `/api/orders` | Order management |
 | `/api/reviews` | Product reviews |
 | `/api/coupons` | Coupon management |
+
+## Plant recommendations
+
+The product detail page shows up to four in-stock alternatives. Recommendations
+use shared catalog tags and category, with ratings as a tie-breaker. They work
+locally without a hosted model, API key, or customer data.
+
+## Container staging
+
+Build with `docker build -t kushwaha-baag .`. Run the image on port 5000 with
+`MONGODB_URI` and `JWT_SECRET` injected at runtime, using a staging database
+and a strong staging signing secret. Supply the Cloudinary and Brevo settings
+for staging uploads and email. The container serves the storefront and API
+on the same origin, and `GET /healthz` returns 200 once MongoDB is connected.
+
+For AWS staging on a budget, first confirm that the account's Free Tier plan
+or credits cover the selected EC2 instance, storage, and networking. The same
+container can run on a single eligible EC2 instance behind an HTTPS reverse
+proxy. Keep port 5000 private, use `/healthz` for readiness, and keep secrets
+outside the image. Restrict database access to the application, and bootstrap
+the first manager from a private staging network before allowing public
+traffic. Validate storefront navigation, catalog, and checkout in staging.
+
+## Checkout and testing
+
+Checkout currently supports cash on delivery. Razorpay is the selected
+provider for online checkout. Verify the integration with Razorpay Test Mode
+credentials and a staging webhook endpoint before enabling online payments.
+
+Run `TEST_MONGODB_URI=mongodb://127.0.0.1:27017 npm --prefix backend test`
+against a development MongoDB server. The integration test creates and
+removes its own temporary database.

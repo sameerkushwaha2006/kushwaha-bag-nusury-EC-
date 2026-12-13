@@ -1,4 +1,6 @@
 const express = require('express');
+const path = require('node:path');
+const mongoose = require('mongoose');
 const cors = require('cors');
 const dotenv = require('dotenv');
 const cron = require('node-cron');
@@ -30,7 +32,22 @@ app.use('/api/orders', require('./routes/orders'));
 app.use('/api/reviews', reviewRouter);
 app.use('/api/coupons', couponRouter);
 
-app.get('/', (req, res) => res.json({ message: '🌿 Kushwaha Baag Nursury API v1.0' }));
+app.get('/healthz', (req, res) => {
+  const ready = mongoose.connection.readyState === 1;
+  res.status(ready ? 200 : 503).json({ ready });
+});
+
+if (process.env.SERVE_STOREFRONT === 'true') {
+  const storefront = path.join(__dirname, 'public');
+  app.use('/api', (req, res) => res.status(404).json({ success: false, message: 'API route not found' }));
+  app.use(express.static(storefront, { index: false }));
+  app.get('*', (req, res, next) => {
+    if (!req.accepts('html') || path.extname(req.path)) return next();
+    res.sendFile(path.join(storefront, 'index.html'));
+  });
+} else {
+  app.get('/', (req, res) => res.json({ message: '🌿 Kushwaha Baag Nursury API v1.0' }));
+}
 
 // Global error handler
 app.use((err, req, res, next) => {

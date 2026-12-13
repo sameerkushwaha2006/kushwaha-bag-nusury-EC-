@@ -8,6 +8,7 @@ const { upload } = require('../config/cloudinary');
 router.get('/', c.getProducts);
 router.get('/categories', c.getCategories);
 router.get('/staff/all', staffProtect, c.staffGetProducts);
+router.get('/:id/recommendations', c.getRecommendations);
 router.get('/:id', c.getProduct);
 
 // Staff only

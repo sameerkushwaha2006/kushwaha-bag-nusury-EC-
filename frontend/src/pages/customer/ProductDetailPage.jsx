@@ -1,12 +1,14 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { customerAPI } from '../../services/api';
+import ProductCard from '../../components/product/ProductCard';
 import { useCart } from '../../context/CartContext';
 import { useCustomerAuth } from '../../context/AuthContexts';
 
 export default function ProductDetailPage() {
   const { id } = useParams();
   const [product, setProduct] = useState(null);
+  const [recommendations, setRecommendations] = useState(null);
   const [loading, setLoading] = useState(true);
   const [selectedImg, setSelectedImg] = useState(0);
   const [qty, setQty] = useState(1);
@@ -25,6 +27,14 @@ export default function ProductDetailPage() {
       setSelectedImg(0);
     }).finally(() => setLoading(false));
     customerAPI.get(`/reviews/${id}`).then(r => setReviews(r.data.reviews || [])).catch(() => {});
+  }, [id]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    customerAPI.get(`/products/${id}/recommendations`, { signal: controller.signal })
+      .then(({ data }) => setRecommendations({ id, products: data.products }))
+      .catch(() => {});
+    return () => controller.abort();
   }, [id]);
 
   const addReview = async () => {
@@ -108,7 +118,7 @@ export default function ProductDetailPage() {
 
           {/* Stars */}
           {product.numReviews > 0 && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 20, background: 'var(--surface2)', padding: '8px 16px', borderRadius: 50, display: 'inline-flex' }}>
+            <div style={{ alignItems: 'center', gap: 10, marginBottom: 20, background: 'var(--surface2)', padding: '8px 16px', borderRadius: 50, display: 'inline-flex' }}>
               <span className="stars" style={{ fontSize: 16 }}>{'★'.repeat(Math.round(product.ratings))}{'☆'.repeat(5 - Math.round(product.ratings))}</span>
               <span style={{ fontSize: 14, color: 'var(--text-muted)', fontWeight: 600 }}>{product.ratings?.toFixed(1)} ({product.numReviews} reviews)</span>
             </div>
@@ -282,6 +292,15 @@ export default function ProductDetailPage() {
           </div>
         )}
       </div>
+
+      {recommendations?.id === id && recommendations.products.length > 0 && (
+        <section aria-labelledby="related-plants" style={{ marginTop: 40 }}>
+          <h2 id="related-plants" style={{ marginBottom: 16 }}>You may also like</h2>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: 16 }}>
+            {recommendations.products.map(plant => <ProductCard key={plant._id} product={plant} />)}
+          </div>
+        </section>
+      )}
 
       <style>{`
         /* Desktop Default */
