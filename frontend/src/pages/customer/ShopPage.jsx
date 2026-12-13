@@ -1,12 +1,14 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { customerAPI } from '../../services/api';
+import { useLanguage } from '../../context/LanguageContext';
 import ProductCard from '../../components/product/ProductCard';
 
 const CATS = ['indoor','outdoor','medicinal','seasonal','flowering','fruit','vegetable','succulents','bonsai','herb'];
 const CAT_ICONS = { indoor:'🪴', outdoor:'🌳', medicinal:'🌿', seasonal:'🍂', flowering:'🌸', fruit:'🍋', vegetable:'🥬', succulents:'🌵', bonsai:'🎋', herb:'🌱' };
 
 export default function ShopPage() {
+  const { text } = useLanguage();
   const [searchParams] = useSearchParams();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -60,7 +62,7 @@ export default function ShopPage() {
 
   const title = filters.search ? `"${filters.search}" results`
     : filters.category ? `${filters.category.charAt(0).toUpperCase() + filters.category.slice(1)} Plants`
-    : filters.featured ? 'Featured Plants' : 'Sabhi Poudhe';
+    : filters.featured ? 'Featured Plants' : text('सभी पौधे', 'All plants');
 
   return (
     <div style={{ background: 'var(--bg)', minHeight: '100vh' }}>
@@ -72,7 +74,7 @@ export default function ShopPage() {
             <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(26px, 6vw, 36px)', fontWeight: 700, textTransform: 'capitalize', color: 'var(--gold)', margin: 0 }}>
               {title}
             </h1>
-            <p style={{ color: 'var(--text-muted)', fontSize: 14, marginTop: 4, fontWeight: 500 }}>{total} plants mile</p>
+            <p style={{ color: 'var(--text-muted)', fontSize: 14, marginTop: 4, fontWeight: 500 }}>{text(`${total} पौधे मिले`, `${total} plants found`)}</p>
           </div>
           <button 
             id="filter-toggle" 

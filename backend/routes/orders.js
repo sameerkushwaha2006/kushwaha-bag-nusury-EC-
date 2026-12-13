@@ -4,6 +4,15 @@ const router = express.Router();
 const c = require('../controllers/orderController');
 const { customerProtect, staffProtect, managerProtect } = require('../middleware/auth');
 
+const { deliveryQuote } = require('../utils/delivery');
+
+router.get('/delivery-quote', (req, res) => {
+  const subtotal = Number(req.query.subtotal);
+  if (!Number.isFinite(subtotal) || subtotal < 0) return res.status(400).json({ message: 'Invalid subtotal' });
+  res.json(deliveryQuote(req.query.pincode, subtotal));
+});
+router.post('/:id/return', customerProtect, c.requestReturn);
+router.patch('/:id/return', managerProtect, c.reviewReturn);
 router.post('/', customerProtect, c.placeOrder);
 router.get('/my', customerProtect, c.getMyOrders);
 router.get('/all', staffProtect, c.getAllOrders);

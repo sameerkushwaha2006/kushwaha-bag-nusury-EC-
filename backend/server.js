@@ -1,3 +1,4 @@
+const { sendRestockAlerts } = require('./utils/restockAlerts');
 const express = require('express');
 const path = require('node:path');
 const mongoose = require('mongoose');
@@ -59,6 +60,7 @@ app.use((err, req, res, next) => {
 cron.schedule('*/30 * * * *', () => {
   console.log('⏰ Stock alert check...');
   checkStockAlerts();
+  sendRestockAlerts().catch(error => console.error('Restock alert check failed:', error.message));
 });
 
 const PORT = process.env.PORT || 5000;

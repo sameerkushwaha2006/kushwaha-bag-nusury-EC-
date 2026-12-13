@@ -13,6 +13,14 @@ const productSchema = new mongoose.Schema({
   images: [{ type: String }],
 
   stock: { type: Number, required: true, default: 0, min: 0 },
+  stockMovements: {
+    type: [{
+      delta: Number, reason: String, batch: String, supplier: String,
+      staff: String, createdAt: { type: Date, default: Date.now }
+    }],
+    select: false,
+    default: undefined
+  },
   stockThreshold: { type: Number, default: 10 },
   sold: { type: Number, default: 0 },
 

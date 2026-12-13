@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { isEnabled, generateCareGuide } = require('../utils/plantCareAI');
+const { isEnabled, generateCareGuide, identifyPlant } = require('../utils/plantCareAI');
 
 test('AI plant care requires a configured server key', t => {
   const original = process.env.OPENAI_API_KEY;
@@ -39,4 +39,20 @@ test('sends catalog care data and reads the assistant text', async () => {
 test('rejects upstream errors and incomplete output', async () => {
   await assert.rejects(generateCareGuide({}, async () => new Response('', { status: 429 })), /provider/);
   await assert.rejects(generateCareGuide({}, async () => Response.json({ status: 'incomplete' })), /incomplete/);
+});
+
+test('photo identification forwards one image and uses a private response', async () => {
+  const photo = Buffer.from('ffd8ff', 'hex');
+  const result = await identifyPlant(photo, 'image/jpeg', async (url, options) => {
+    const body = JSON.parse(options.body);
+    const images = body.input[0].content.filter(item => item.type === 'input_image');
+    assert.equal(images.length, 1);
+    assert.equal(images[0].image_url, 'data:image/jpeg;base64,/9j/');
+    assert.equal(body.store, false);
+    return Response.json({
+      status: 'completed',
+      output: [{ type: 'message', role: 'assistant', content: [{ type: 'output_text', text: 'Possible pothos.' }] }]
+    });
+  });
+  assert.equal(result, 'Possible pothos.');
 });

@@ -72,6 +72,9 @@ const STATUS_LABELS = { placed:'Placed', confirmed:'Confirmed', packing:'Packing
 // ORDERS PAGE
 // ──────────────────────────────
 export function OrdersPage() {
+  const [returnReason, setReturnReason] = useState('');
+  const [returnMessage, setReturnMessage] = useState('');
+  const [returnPending, setReturnPending] = useState(false);
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState(null);
@@ -80,6 +83,22 @@ export function OrdersPage() {
   useEffect(() => {
     customerAPI.get('/orders/my').then(r => setOrders(r.data.orders || [])).finally(() => setLoading(false));
   }, []);
+
+  const requestReturn = async event => {
+    event.preventDefault();
+    setReturnPending(true);
+    setReturnMessage('');
+    try {
+      const { data } = await customerAPI.post(`/orders/${selected._id}/return`, { reason: returnReason });
+      setOrders(previous => previous.map(order => order._id === data.order._id ? data.order : order));
+      setSelected(current => current?._id === data.order._id ? data.order : current);
+      setReturnReason('');
+    } catch (error) {
+      setReturnMessage(error.response?.data?.message || 'Return request failed.');
+    } finally {
+      setReturnPending(false);
+    }
+  };
 
   const cancelOrder = async (orderId) => {
     if (!window.confirm('Order cancel karna chahte ho?')) return;
@@ -153,6 +172,19 @@ export function OrdersPage() {
                 <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(20px, 5vw, 24px)', color: 'var(--gold)', margin: 0 }}>{selected.orderNumber}</h3>
                 <button onClick={() => setSelected(null)} style={{ background: 'var(--surface2)', border: 'none', color: 'var(--text)', cursor: 'pointer', width: 32, height: 32, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'background .2s' }}>✕</button>
               </div>
+
+              {selected.deliverySlot && <p>Preferred delivery slot: {selected.deliverySlot}</p>}
+              {selected.returnRequest?.status && <p>Return: {selected.returnRequest.status}</p>}
+              {selected.orderStatus === 'delivered' && !selected.returnRequest?.status && (
+                <form onSubmit={requestReturn} style={{ marginBlock: 16 }}>
+                  <label>Return reason
+                    <textarea className="custom-input" value={returnReason} maxLength={500} required
+                      onChange={event => setReturnReason(event.target.value)} />
+                  </label>
+                  <button className="btn btn-primary" disabled={returnPending}>Request return</button>
+                  {returnMessage && <p role="status">{returnMessage}</p>}
+                </form>
+              )}
 
               {/* Progress */}
               {selected.orderStatus !== 'cancelled' && (

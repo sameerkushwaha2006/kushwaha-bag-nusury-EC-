@@ -19,6 +19,14 @@ const orderSchema = new mongoose.Schema({
     state: String, pincode: String, landmark: String
   },
 
+  deliverySlot: String,
+  returnRequest: {
+    status: { type: String, enum: ['requested', 'approved', 'rejected', 'refunded'] },
+    reason: String,
+    requestedAt: Date,
+    resolvedAt: Date,
+    refundReference: String
+  },
   subtotal: { type: Number, required: true },
   deliveryCharge: { type: Number, default: 50 },
   discount: { type: Number, default: 0 },

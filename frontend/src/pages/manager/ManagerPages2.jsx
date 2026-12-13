@@ -189,6 +189,7 @@ export function ManagerCustomers() {
 // ORDERS
 // ─────────────────────────────────────
 export function ManagerOrders() {
+  const [returnMessage, setReturnMessage] = useState('');
   const [orders, setOrders] = useState([]);
   const [filter, setFilter] = useState('');
   const [loading, setLoading] = useState(true);
@@ -200,10 +201,23 @@ export function ManagerOrders() {
 
   const FILTERS = ['', 'placed', 'confirmed', 'packing', 'shipped', 'out_for_delivery', 'delivered', 'cancelled'];
 
+  const reviewReturn = async (orderId, status) => {
+    const refundReference = status === 'refunded' ? window.prompt('Enter the completed refund reference') : undefined;
+    if (status === 'refunded' && !refundReference?.trim()) return;
+    setReturnMessage('');
+    try {
+      const { data } = await managerAPI.patch(`/orders/${orderId}/return`, { status, refundReference });
+      setOrders(previous => previous.map(order => order._id === orderId ? { ...order, returnRequest: data.order.returnRequest } : order));
+    } catch (error) {
+      setReturnMessage(error.response?.data?.message || 'Return update failed.');
+    }
+  };
+
   return (
     <div>
       <div style={{ marginBottom: 24 }}>
         <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 32, fontWeight: 700, marginBottom: 4 }}>📦 All Orders</h1>
+        {returnMessage && <p role="status">{returnMessage}</p>}
         <p style={{ color: 'var(--text-muted)', fontSize: 13 }}>{orders.length} orders</p>
       </div>
 
@@ -237,7 +251,19 @@ export function ManagerOrders() {
                     <td style={{ fontSize: 13, color: 'var(--text-muted)' }}>{o.items?.length} items</td>
                     <td><strong style={{ color: 'var(--gold-light)', fontSize: 14 }}>₹{o.totalAmount}</strong></td>
                     <td style={{ fontSize: 13, color: 'var(--text-muted)' }}>{new Date(o.createdAt).toLocaleDateString('hi-IN')}</td>
-                    <td><span className={`status-badge status-${o.orderStatus}`} style={{ padding: '6px 12px', borderRadius: 50, fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap' }}>{STATUS_LABELS[o.orderStatus]}</span></td>
+                    <td><span className={`status-badge status-${o.orderStatus}`} style={{ padding: '6px 12px', borderRadius: 50, fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap' }}>{STATUS_LABELS[o.orderStatus]}</span>
+                      {o.deliverySlot && <p>{o.deliverySlot}</p>}
+                      {o.returnRequest?.status && <p>Return: {o.returnRequest.status} · {o.returnRequest.reason}</p>}
+                      {o.returnRequest?.status === 'requested' && (
+                        <div>
+                          <button className="btn" onClick={() => reviewReturn(o._id, 'approved')}>Approve</button>
+                          <button className="btn" onClick={() => reviewReturn(o._id, 'rejected')}>Reject</button>
+                        </div>
+                      )}
+                      {o.returnRequest?.status === 'approved' && (
+                        <button className="btn" onClick={() => reviewReturn(o._id, 'refunded')}>Record refund</button>
+                      )}
+                    </td>
                   </tr>
                 ))}
                 {orders.length === 0 && <tr><td colSpan={6} style={{ textAlign: 'center', padding: 50, color: 'var(--text-dim)' }}>Koi order nahi mila</td></tr>}

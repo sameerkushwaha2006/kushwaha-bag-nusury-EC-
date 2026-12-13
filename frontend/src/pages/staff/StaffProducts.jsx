@@ -90,6 +90,7 @@ export function StaffProducts() {
                     <td>
                       <div style={{ display: 'flex', gap: 8 }}>
                         <button className="btn" style={{ background: 'var(--surface2)', border: '1px solid var(--border)', color: 'var(--text)', padding: '6px 14px', borderRadius: 6, fontSize: 13, fontWeight: 600 }} onClick={() => navigate(`/staff/edit-product/${p._id}`)}>Edit</button>
+                        <Link className="btn" to={`/staff/products/${p._id}/stock`}>Stock history</Link>
                         <button className="btn" style={{ background: 'rgba(229,57,53,0.1)', border: '1px solid rgba(229,57,53,0.2)', color: 'var(--danger)', padding: '6px 14px', borderRadius: 6, fontSize: 13, fontWeight: 600 }} onClick={() => del(p._id)}>Del</button>
                       </div>
                     </td>
@@ -358,5 +359,71 @@ export function AddEditProductPage() {
         }
       `}</style>
     </div>
+  );
+}
+export function StockMovementsPage() {
+  const { id } = useParams();
+  const [product, setProduct] = useState(null);
+  const [message, setMessage] = useState('');
+  const [saving, setSaving] = useState(false);
+  const url = `/products/${id}/stock/movements`;
+  const load = async () => setProduct((await staffAPI.get(url)).data.product);
+
+  useEffect(() => {
+    load().catch(() => setMessage('Stock history load nahi hui.'));
+  }, [id]);
+
+  const submit = async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const fields = Object.fromEntries(new FormData(form));
+    setSaving(true);
+    setMessage('');
+    try {
+      await staffAPI.post(url, { ...fields, delta: Number(fields.delta) });
+      form.reset();
+      setMessage('Stock adjustment saved.');
+      await load();
+    } catch (error) {
+      setMessage(error.response?.data?.message || 'Stock history refresh nahi hui.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <section>
+      <Link to="/staff/products">← Products</Link>
+      <h1>{product ? `${product.name} stock history` : 'Stock history'}</h1>
+      <p role="status">{message}</p>
+      {product && (
+        <>
+          <p>Available quantity: {product.stock}</p>
+          <form onSubmit={submit} style={{ display: 'grid', gap: 12, maxWidth: 480 }}>
+            <label>Batch reference<input className="custom-input" name="batch" required maxLength={80} /></label>
+            <label>Supplier<input className="custom-input" name="supplier" maxLength={120} /></label>
+            <label>Reason<select className="custom-input" name="reason">
+              <option value="received">Supplier receipt</option>
+              <option value="damaged">Damaged</option>
+              <option value="died">Plant loss</option>
+              <option value="correction">Stock correction</option>
+            </select></label>
+            <label>Quantity change (+ received, − removed)
+              <input className="custom-input" name="delta" type="number" min="-100000" max="100000" required />
+            </label>
+            <button className="btn btn-primary" disabled={saving}>Record adjustment</button>
+          </form>
+          <h2>Recent adjustments</h2>
+          {product.stockMovements?.length ? (
+            <ul>{[...product.stockMovements].reverse().map(entry => (
+              <li key={entry._id}>
+                {new Date(entry.createdAt).toLocaleString()} · {entry.batch} · {entry.reason} · {entry.delta}
+                {entry.supplier && ` · ${entry.supplier}`}{entry.staff && ` · ${entry.staff}`}
+              </li>
+            ))}</ul>
+          ) : <p>No adjustments recorded.</p>}
+        </>
+      )}
+    </section>
   );
 }

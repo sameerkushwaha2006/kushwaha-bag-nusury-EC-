@@ -29,6 +29,7 @@ const sendEmail = async ({ to, subject, html }) => {
         else reject(new Error(`Brevo API error: ${res.statusCode} ${body}`));
       });
     });
+    req.setTimeout(15000, () => req.destroy(new Error('Brevo request timed out')));
     req.on('error', reject);
     req.write(data);
     req.end();
@@ -271,4 +272,14 @@ exports.sendRegistrationOtp = async (email, otp, name) => {
     });
     console.log(`📧 Registration OTP email sent to ${email}`);
   } catch (err) { console.error('❌ Registration OTP email error:', err.message, err.code); throw err; }
+};
+exports.sendRestockEmail = (email, plantName) => {
+  const escaped = plantName.replace(/[&<>"']/g, character => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[character]);
+  return sendEmail({
+    to: email,
+    subject: 'A plant on your watchlist is back in stock',
+    html: `<p><strong>${escaped}</strong> is back in stock at Kushwaha Baag Nursery.</p>`
+  });
 };

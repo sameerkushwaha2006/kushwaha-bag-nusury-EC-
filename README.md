@@ -127,3 +127,29 @@ requires a customer login, sends only the product name, category, and existing
 care notes, and allows 20 generation attempts per server process per hour.
 Use a dedicated API project with a usage budget. Catalog care tips remain
 available when the assistant is disabled or unavailable.
+
+## Nursery operations
+
+- **Stock history:** Staff with stock permission can record supplier receipts,
+  losses, and corrections against a batch reference from the product list.
+  Each entry and the product quantity update are written together. The history
+  screen shows the latest 100 entries. Checkout still tracks inventory at the
+  product level, without allocating sales to individual batches.
+- **Delivery:** Set `DELIVERY_PINCODES` to a comma-separated list of serviceable
+  PIN codes, `DELIVERY_PINCODE_FEES` to optional overrides such as
+  `233001:60,221001:75`, and `DELIVERY_SLOTS` to comma-separated delivery
+  preferences such as `Morning,Evening`. The default charge is ₹50 below
+  ₹500 and free from ₹500. With no PIN allowlist, valid Indian PIN codes are
+  accepted. A preferred slot does not reserve capacity.
+- **Returns:** Customers can request a return for a delivered order. Managers
+  can approve or reject the request and record a completed refund reference.
+  Recording a reference does not transfer funds.
+- **Restock alerts:** With `BREVO_API_KEY` configured, customers with verified
+  emails can subscribe on sold-out product pages. The stock job checks for
+  restocked products every 30 minutes and sends one notification per subscription.
+- **Identify a plant:** Signed-in customers can submit a JPEG or PNG up to
+  2 MB. The image is passed to the configured OpenAI model for likely matches.
+  This uses the same API key and request budget as the AI care guide.
+- **Language:** The Hindi/English selection is saved in the browser and applies
+  to key navigation, shop, cart, and checkout labels. Other copy and catalog data
+  continue to display as authored.

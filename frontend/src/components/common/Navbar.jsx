@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCustomerAuth } from '../../context/AuthContexts';
+import { useLanguage } from '../../context/LanguageContext';
 import { useCart } from '../../context/CartContext';
 import './Navbar.css';
 
@@ -19,6 +20,7 @@ const CATS = [
 ];
 
 export default function Navbar() {
+  const { language, setLanguage, text } = useLanguage();
   const { user, logout } = useCustomerAuth();
   const { cartCount } = useCart();
   const [search, setSearch] = useState('');
@@ -67,7 +69,7 @@ export default function Navbar() {
             <input
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder="Poudha search karo..."
+              placeholder={text('पौधे खोजें…', 'Search plants…')}
               className="search-input"
             />
             <button type="submit" className="search-btn">
@@ -79,6 +81,10 @@ export default function Navbar() {
 
           {/* Right Actions */}
           <div className="navbar-actions">
+            <select aria-label="Language / भाषा" value={language} onChange={event => setLanguage(event.target.value)}>
+              <option value="hi">हिन्दी</option>
+              <option value="en">English</option>
+            </select>
             {user && (
               <Link to="/wishlist" className="nav-icon-btn wishlist-btn" title="Wishlist">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -107,7 +113,7 @@ export default function Navbar() {
                 </button>
                 {dropOpen && (
                   <div className="drop-menu">
-                    <Link to="/orders" className="drop-item" onClick={() => setDropOpen(false)}>📦 Mere Orders</Link>
+                    <Link to="/orders" className="drop-item" onClick={() => setDropOpen(false)}>{text('📦 मेरे ऑर्डर', '📦 My orders')}</Link>
                     <Link to="/profile" className="drop-item" onClick={() => setDropOpen(false)}>👤 Profile</Link>
                     <Link to="/wishlist" className="drop-item" onClick={() => setDropOpen(false)}>❤️ Wishlist</Link>
                     <button className="drop-item drop-logout" onClick={() => { logout(); setDropOpen(false); }}>🚪 Logout</button>
@@ -132,9 +138,10 @@ export default function Navbar() {
       <div className="category-bar">
         <div className="container">
           <div className="cat-list">
+            <Link to="/identify-plant" className="cat-link">{text('पौधा पहचानें', 'Identify a plant')}</Link>
             {CATS.map(c => (
               <Link key={c.key} to={c.key ? `/shop?category=${c.key}` : '/shop'} className="cat-link">
-                {c.label}
+                {c.key ? c.label : text('सभी पौधे', 'All plants')}
               </Link>
             ))}
           </div>
@@ -168,7 +175,7 @@ export default function Navbar() {
               <input 
                 value={search} 
                 onChange={e => setSearch(e.target.value)} 
-                placeholder="Poudhe dhundo..." 
+                placeholder={text('पौधे खोजें…', 'Search plants…')}
                 className="mob-search-input" 
               />
               <button type="submit" className="mob-search-btn">
@@ -179,10 +186,13 @@ export default function Navbar() {
             </div>
           </form>
           
+          <Link to="/identify-plant" className="mob-link" onClick={() => setMenuOpen(false)}>
+            {text('पौधा पहचानें', 'Identify a plant')}
+          </Link>
           {/* Mobile User Actions (If Logged In) */}
           {user && (
             <div className="mob-link-group">
-              <Link to="/orders" className="mob-link" onClick={() => setMenuOpen(false)}>📦 Mere Orders</Link>
+              <Link to="/orders" className="mob-link" onClick={() => setMenuOpen(false)}>{text('📦 मेरे ऑर्डर', '📦 My orders')}</Link>
               <Link to="/profile" className="mob-link" onClick={() => setMenuOpen(false)}>👤 Profile Settings</Link>
               <Link to="/wishlist" className="mob-link" onClick={() => setMenuOpen(false)}>❤️ Meri Wishlist</Link>
               <button className="mob-link" style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', color: '#ef9a9a', cursor: 'pointer' }} onClick={() => { logout(); setMenuOpen(false); }}>🚪 Logout</button>
@@ -194,7 +204,7 @@ export default function Navbar() {
           <div className="mob-link-group">
             {CATS.map(c => (
               <Link key={c.key} to={c.key ? `/shop?category=${c.key}` : '/shop'} className="mob-link" onClick={() => setMenuOpen(false)}>
-                <span style={{ fontSize: '18px', width: '24px' }}>{c.icon}</span> {c.label}
+                <span style={{ fontSize: '18px', width: '24px' }}>{c.icon}</span> {c.key ? c.label : text('सभी पौधे', 'All plants')}
               </Link>
             ))}
           </div>

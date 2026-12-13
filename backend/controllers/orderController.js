@@ -1,3 +1,4 @@
+const { deliveryQuote } = require('../utils/delivery');
 const { normalizeCheckoutItems } = require('../utils/checkoutItems');
 const Order = require('../models/Order');
 const Product = require('../models/Product');
@@ -9,7 +10,7 @@ const { sendOrderPlacedEmail, sendOrderDeliveredEmail } = require('../utils/emai
 // CUSTOMER: Place order
 exports.placeOrder = async (req, res) => {
   try {
-    const { phone, deliveryAddress, couponCode, notes } = req.body;
+    const { phone, deliveryAddress, deliverySlot, couponCode, notes } = req.body;
     const items = normalizeCheckoutItems(req.body.items);
     if (!items) return res.status(400).json({ success: false, message: 'Cart items ya quantity galat hai' });
 
@@ -25,6 +26,11 @@ exports.placeOrder = async (req, res) => {
       const price = product.discountPrice > 0 ? product.discountPrice : product.price;
       subtotal += price * item.quantity;
       orderItems.push({ product: product._id, name: product.name, image: product.images[0] || '', price, quantity: item.quantity, category: product.category });
+    }
+
+    const quote = deliveryQuote(deliveryAddress?.pincode, subtotal);
+    if (!quote.serviceable || (deliverySlot && !quote.slots.includes(deliverySlot))) {
+      return res.status(400).json({ success: false, message: 'Delivery PIN code ya slot available nahi hai' });
     }
 
     // Apply coupon
@@ -44,11 +50,11 @@ exports.placeOrder = async (req, res) => {
       }
     }
 
-    const deliveryCharge = subtotal >= 500 ? 0 : 50;
+    const deliveryCharge = quote.charge;
     const totalAmount = subtotal - discount + deliveryCharge;
 
     const order = await Order.create({
-      customer: req.customer._id, items: orderItems, phone, deliveryAddress,
+      customer: req.customer._id, items: orderItems, phone, deliveryAddress, deliverySlot,
       subtotal, deliveryCharge, discount, couponCode: appliedCoupon,
       totalAmount, paymentMethod: 'cod', notes,
       statusHistory: [{ status: 'placed', note: 'Order placed by customer', updatedBy: req.customer.name }]
@@ -152,4 +158,34 @@ exports.updateOrderStatus = async (req, res) => {
     }
     res.json({ success: true, order });
   } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+};
+exports.requestReturn = async (req, res, next) => {
+  const reason = typeof req.body.reason === 'string' && req.body.reason.trim();
+  if (!reason || reason.length > 500) return res.status(400).json({ message: 'Enter a return reason up to 500 characters' });
+  try {
+    const order = await Order.findOneAndUpdate({
+      _id: req.params.id, customer: req.customer._id, orderStatus: 'delivered',
+      'returnRequest.status': { $exists: false }
+    }, { $set: { returnRequest: { reason, status: 'requested', requestedAt: new Date() } } }, { new: true });
+    if (!order) return res.status(409).json({ message: 'Return unavailable for this order' });
+    res.status(201).json({ order });
+  } catch (error) { next(error); }
+};
+
+exports.reviewReturn = async (req, res, next) => {
+  const { status } = req.body;
+  const reference = typeof req.body.refundReference === 'string' && req.body.refundReference.trim();
+  if (!['approved', 'rejected', 'refunded'].includes(status) ||
+      (status === 'refunded' && (!reference || reference.length > 120))) {
+    return res.status(400).json({ message: 'Invalid return decision or refund reference' });
+  }
+  const updates = { 'returnRequest.status': status, 'returnRequest.resolvedAt': new Date() };
+  if (status === 'refunded') updates['returnRequest.refundReference'] = reference;
+  try {
+    const order = await Order.findOneAndUpdate({
+      _id: req.params.id, 'returnRequest.status': status === 'refunded' ? 'approved' : 'requested'
+    }, { $set: updates }, { new: true });
+    if (!order) return res.status(409).json({ message: 'Return status has already changed' });
+    res.json({ order });
+  } catch (error) { next(error); }
 };

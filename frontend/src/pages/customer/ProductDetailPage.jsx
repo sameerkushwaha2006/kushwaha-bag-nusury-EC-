@@ -1,3 +1,4 @@
+import RestockAlertButton from '../../components/product/RestockAlertButton';
 import PlantCareGuide from '../../components/product/PlantCareGuide';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -8,6 +9,7 @@ import { useCustomerAuth } from '../../context/AuthContexts';
 
 export default function ProductDetailPage() {
   const { id } = useParams();
+  const [restockAlertsAvailable, setRestockAlertsAvailable] = useState(false);
   const [aiCareAvailable, setAiCareAvailable] = useState(false);
   const [product, setProduct] = useState(null);
   const [recommendations, setRecommendations] = useState(null);
@@ -26,6 +28,7 @@ export default function ProductDetailPage() {
     setLoading(true);
     customerAPI.get(`/products/${id}`).then(r => {
       setProduct(r.data.product);
+      setRestockAlertsAvailable(r.data.restockAlertsAvailable === true);
       setAiCareAvailable(r.data.aiCareAvailable === true);
       setSelectedImg(0);
     }).finally(() => setLoading(false));
@@ -299,6 +302,9 @@ export default function ProductDetailPage() {
         )}
       </div>
 
+      {restockAlertsAvailable && product.stock === 0 && (
+        <RestockAlertButton key={product._id} id={product._id} signedIn={Boolean(user)} />
+      )}
       {recommendations?.id === id && recommendations.products.length > 0 && (
         <section aria-labelledby="related-plants" style={{ marginTop: 40 }}>
           <h2 id="related-plants" style={{ marginBottom: 16 }}>You may also like</h2>

@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useLanguage } from '../../context/LanguageContext';
 import { useCart } from '../../context/CartContext';
 import { useCustomerAuth } from '../../context/AuthContexts';
 import { customerAPI } from '../../services/api';
@@ -8,6 +9,7 @@ import { customerAPI } from '../../services/api';
 // CART PAGE
 // ──────────────────────────────
 export function CartPage() {
+  const { text } = useLanguage();
   const { cart, removeFromCart, updateQty, cartTotal, clearCart } = useCart();
   const { user } = useCustomerAuth();
   const navigate = useNavigate();
@@ -89,7 +91,7 @@ export function CartPage() {
 
         {/* Summary */}
         <div className="sticky-summary" style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: 24, boxShadow: '0 4px 16px rgba(0,0,0,0.03)' }}>
-          <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 22, marginBottom: 20, borderBottom: '1px dashed var(--border)', paddingBottom: 12 }}>Order Summary</h3>
+          <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 22, marginBottom: 20, borderBottom: '1px dashed var(--border)', paddingBottom: 12 }}>{text('ऑर्डर का सारांश', 'Order summary')}</h3>
 
           <div style={{ paddingBottom: 16, marginBottom: 16 }}>
             {cart.map(item => (
@@ -101,11 +103,11 @@ export function CartPage() {
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 12, fontSize: 15 }}>
-            <span style={{ color: 'var(--text-muted)' }}>Subtotal</span>
+            <span style={{ color: 'var(--text-muted)' }}>{text('उप-योग', 'Subtotal')}</span>
             <span style={{ fontWeight: 600 }}>₹{cartTotal}</span>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16, fontSize: 15 }}>
-            <span style={{ color: 'var(--text-muted)' }}>Delivery</span>
+            <span style={{ color: 'var(--text-muted)' }}>{text('डिलीवरी', 'Delivery')}</span>
             <span style={{ color: delivery === 0 ? 'var(--success)' : 'var(--text)', fontWeight: 700, background: delivery === 0 ? 'rgba(76,175,80,0.1)' : 'transparent', padding: delivery === 0 ? '2px 8px' : '0', borderRadius: 4 }}>
               {delivery === 0 ? '🎉 FREE' : `₹${delivery}`}
             </span>
@@ -124,22 +126,22 @@ export function CartPage() {
             display: 'flex', justifyContent: 'space-between', alignItems: 'center',
             borderTop: '2px dashed var(--border)', paddingTop: 16, marginBottom: 24,
           }}>
-            <span style={{ fontWeight: 800, fontSize: 18 }}>Total</span>
+            <span style={{ fontWeight: 800, fontSize: 18 }}>{text('कुल', 'Total')}</span>
             <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 28, fontWeight: 800, color: 'var(--gold-light)' }}>₹{total}</span>
           </div>
 
           {user ? (
             <button onClick={() => navigate('/checkout')} className="btn btn-primary btn-block" style={{ width: '100%', padding: '14px', fontSize: 16, fontWeight: 700, borderRadius: 8 }}>
-              Checkout Karo →
+              {text('चेकआउट करें →', 'Continue to checkout →')}
             </button>
           ) : (
             <Link to="/login" className="btn btn-primary btn-block" style={{ textAlign: 'center', display: 'block', width: '100%', padding: '14px', fontSize: 15, borderRadius: 8, textDecoration: 'none' }}>
-              Login Karke Checkout Karo
+              {text('चेकआउट के लिए लॉग इन करें', 'Log in to check out')}
             </Link>
           )}
 
           <Link to="/shop" style={{ display: 'block', textAlign: 'center', marginTop: 16, fontSize: 14, color: 'var(--text-muted)', textDecoration: 'none', fontWeight: 600 }}>
-            ← Shopping Continue Karo
+            {text('← खरीदारी जारी रखें', '← Continue shopping')}
           </Link>
         </div>
       </div>
@@ -169,6 +171,7 @@ export function CartPage() {
 // CHECKOUT PAGE
 // ──────────────────────────────
 export function CheckoutPage() {
+  const { text } = useLanguage();
   const { cart, cartTotal, clearCart } = useCart();
   const { user } = useCustomerAuth();
   const navigate = useNavigate();
@@ -178,7 +181,9 @@ export function CheckoutPage() {
   const [couponData, setCouponData] = useState(null);
   const [couponError, setCouponError] = useState('');
   
-  const delivery = cartTotal >= 500 ? 0 : 50;
+  const [quote, setQuote] = useState(null);
+  const [deliverySlot, setDeliverySlot] = useState('');
+  const delivery = quote?.charge ?? (cartTotal >= 500 ? 0 : 50);
   const discount = couponData?.discount || 0;
   const total = cartTotal + delivery - discount;
 
@@ -188,6 +193,17 @@ export function CheckoutPage() {
     state: 'Uttar Pradesh', landmark: '',
   });
   const set = (k) => (e) => setAddr(p => ({ ...p, [k]: e.target.value }));
+
+  useEffect(() => {
+    setQuote(null);
+    setDeliverySlot('');
+    if (!/^[1-9]\d{5}$/.test(addr.pincode)) return;
+    const controller = new AbortController();
+    customerAPI.get('/orders/delivery-quote', {
+      params: { pincode: addr.pincode, subtotal: cartTotal }, signal: controller.signal
+    }).then(({ data }) => setQuote({ ...data, pincode: addr.pincode })).catch(() => {});
+    return () => controller.abort();
+  }, [addr.pincode, cartTotal]);
 
   const applyCoupon = async () => {
     if (!coupon.trim()) return;
@@ -201,12 +217,13 @@ export function CheckoutPage() {
 
   const placeOrder = async () => {
     if (!addr.street || !addr.city || !addr.pincode) return setError('Puri address bharo!');
+    if (quote?.pincode !== addr.pincode || !quote.serviceable) return setError('Delivery PIN code check karo.');
     setLoading(true); setError('');
     try {
       const items = cart.map(i => ({ product: i._id, quantity: i.cartQty, price: Number(i.discountPrice) > 0 ? Number(i.discountPrice) : Number(i.price), name: i.name }));
-      await customerAPI.post('/orders', { items, phone: addr.phone, deliveryAddress: addr, couponCode: couponData?.code });
+      const { data } = await customerAPI.post('/orders', { items, phone: addr.phone, deliveryAddress: addr, deliverySlot, couponCode: couponData?.code });
       clearCart();
-      navigate('/order-success');
+      navigate(`/order-success/${data.order._id}`);
     } catch (e) { setError(e.response?.data?.message || 'Order place nahi hua'); }
     finally { setLoading(false); }
   };
@@ -214,14 +231,23 @@ export function CheckoutPage() {
   return (
     <div className="container page-wrap">
       <div className="page-header" style={{ marginBottom: 24 }}>
-        <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 36, fontWeight: 700, marginBottom: 4 }}>🛍️ Checkout</h1>
-        <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>Bas aakhri step, apni delivery details bharo</p>
+        <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 36, fontWeight: 700, marginBottom: 4 }}>{text('🛍️ चेकआउट', '🛍️ Checkout')}</h1>
+        <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>{text('अपनी डिलीवरी की जानकारी भरें', 'Enter your delivery details')}</p>
       </div>
 
       <div className="checkout-layout">
         {/* Left Side (Forms) */}
         <div>
           {/* Address */}
+          {quote?.serviceable === false && <p role="status">{text('इस पिन कोड पर डिलीवरी उपलब्ध नहीं है।', 'Delivery is unavailable for this PIN code.')}</p>}
+          {quote?.slots.length > 0 && (
+            <label>{text('पसंदीदा डिलीवरी समय', 'Preferred delivery slot')}
+              <select className="custom-input" value={deliverySlot} onChange={e => setDeliverySlot(e.target.value)}>
+                <option value="">{text('कोई भी उपलब्ध समय', 'Any available slot')}</option>
+                {quote.slots.map(slot => <option key={slot}>{slot}</option>)}
+              </select>
+            </label>
+          )}
           <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: 24, marginBottom: 20, boxShadow: '0 4px 12px rgba(0,0,0,0.02)' }}>
             <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 22, marginBottom: 20, color: 'var(--gold)', fontWeight: 700 }}>📍 Delivery Address</h3>
             {error && <div style={{ background: 'rgba(229,57,53,0.1)', color: 'var(--danger)', padding: '12px 16px', borderRadius: 8, marginBottom: 20, fontSize: 14, fontWeight: 600 }}>{error}</div>}
@@ -275,7 +301,7 @@ export function CheckoutPage() {
             }}>
               <span style={{ fontSize: 28, background: 'var(--surface)', padding: 8, borderRadius: 8, boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}>💵</span>
               <div style={{ flex: 1 }}>
-                <div style={{ fontWeight: 800, fontSize: 16, color: 'var(--text)' }}>Cash on Delivery (COD)</div>
+                <div style={{ fontWeight: 800, fontSize: 16, color: 'var(--text)' }}>{text('डिलीवरी पर भुगतान', 'Cash on delivery (COD)')}</div>
                 <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 2 }}>Delivery ke time cash dena hoga</div>
               </div>
               <div style={{ width: 24, height: 24, borderRadius: '50%', background: 'var(--success)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 800 }}>✓</div>
@@ -301,7 +327,7 @@ export function CheckoutPage() {
 
         {/* Right Side (Summary) */}
         <div className="sticky-summary" style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: 24, boxShadow: '0 4px 16px rgba(0,0,0,0.03)' }}>
-          <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 24, marginBottom: 20, borderBottom: '1px dashed var(--border)', paddingBottom: 12 }}>Order Summary</h3>
+          <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 24, marginBottom: 20, borderBottom: '1px dashed var(--border)', paddingBottom: 12 }}>{text('ऑर्डर का सारांश', 'Order summary')}</h3>
           
           <div style={{ borderBottom: '1px dashed var(--border)', paddingBottom: 16, marginBottom: 16 }}>
             {cart.map(item => (
@@ -315,7 +341,7 @@ export function CheckoutPage() {
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10, fontSize: 15 }}>
-            <span style={{ color: 'var(--text-muted)' }}>Subtotal</span>
+            <span style={{ color: 'var(--text-muted)' }}>{text('उप-योग', 'Subtotal')}</span>
             <span style={{ fontWeight: 600 }}>₹{cartTotal}</span>
           </div>
           
@@ -327,7 +353,7 @@ export function CheckoutPage() {
           )}
           
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 20, fontSize: 15 }}>
-            <span style={{ color: 'var(--text-muted)' }}>Delivery</span>
+            <span style={{ color: 'var(--text-muted)' }}>{text('डिलीवरी', 'Delivery')}</span>
             <span style={{ color: delivery === 0 ? 'var(--success)' : 'var(--text)', fontWeight: 700 }}>{delivery === 0 ? '🎉 FREE' : `₹${delivery}`}</span>
           </div>
           

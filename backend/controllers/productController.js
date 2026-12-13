@@ -1,4 +1,5 @@
 const Product = require('../models/Product');
+const RestockAlert = require('../models/RestockAlert');
 const { isEnabled: isPlantCareEnabled } = require('../utils/plantCareAI');
 const { checkStockAlerts } = require('../utils/stockChecker');
 const { cloudinary } = require('../config/cloudinary');
@@ -36,7 +37,7 @@ exports.getProduct = async (req, res) => {
   try {
     const product = await Product.findOne({ _id: req.params.id, isActive: true });
     if (!product) return res.status(404).json({ success: false, message: 'Poudha nahi mila' });
-    res.json({ success: true, product, aiCareAvailable: isPlantCareEnabled() });
+    res.json({ success: true, product, aiCareAvailable: isPlantCareEnabled(), restockAlertsAvailable: Boolean(process.env.BREVO_API_KEY) });
   } catch (err) { res.status(500).json({ success: false, message: err.message }); }
 };
 
@@ -113,6 +114,7 @@ exports.createProduct = async (req, res) => {
       images = req.files.map(f => f.path);
     }
     const productData = { ...req.body, images };
+    delete productData.stockMovements;
     if (typeof productData.tags === 'string') productData.tags = productData.tags.split(',').map(t => t.trim());
     if (productData.careTips && typeof productData.careTips === 'string') productData.careTips = JSON.parse(productData.careTips);
     if (productData.specifications && typeof productData.specifications === 'string') productData.specifications = JSON.parse(productData.specifications);
@@ -126,6 +128,9 @@ exports.createProduct = async (req, res) => {
 exports.updateProduct = async (req, res) => {
   try {
     const updateData = { ...req.body };
+    for (const key of Object.keys(updateData)) {
+      if (key.startsWith('$') || key.includes('.') || key === 'stockMovements') delete updateData[key];
+    }
     if (req.files && req.files.length > 0) {
       updateData.images = req.files.map(f => f.path);
     }
@@ -162,4 +167,59 @@ exports.updateStock = async (req, res) => {
     checkStockAlerts();
     res.json({ success: true, product });
   } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+};
+
+exports.getStockMovements = async (req, res, next) => {
+  try {
+    const product = await Product.findById(req.params.id)
+      .select('name stock +stockMovements').slice('stockMovements', -100).lean();
+    if (!product) return res.status(404).json({ message: 'Product nahi mila' });
+    res.json({ product });
+  } catch (error) { next(error); }
+};
+
+exports.addStockMovement = async (req, res, next) => {
+  const { delta, reason, batch, supplier = '' } = req.body;
+  if (!Number.isSafeInteger(delta) || delta === 0 || Math.abs(delta) > 100000 ||
+      !['received', 'damaged', 'died', 'correction'].includes(reason) ||
+      (reason === 'received' && delta < 0) ||
+      (['damaged', 'died'].includes(reason) && delta > 0) ||
+      typeof batch !== 'string' || !batch.trim() || batch.length > 80 ||
+      typeof supplier !== 'string' || supplier.length > 120) {
+    return res.status(400).json({ message: 'Valid batch, reason and stock change required' });
+  }
+
+  try {
+    const product = await Product.findOneAndUpdate(
+      { _id: req.params.id, stock: { $gte: Math.max(0, -delta) } },
+      {
+        $inc: { stock: delta },
+        $set: { lowStockNotified: false, outOfStockNotified: false },
+        $push: { stockMovements: {
+          delta, reason, batch: batch.trim(), supplier: supplier.trim(), staff: req.staff.name
+        } }
+      },
+      { new: true, projection: { name: 1, stock: 1 } }
+    );
+    if (!product) return res.status(409).json({ message: 'Product missing or insufficient stock' });
+    checkStockAlerts();
+    res.status(201).json({ product });
+  } catch (error) { next(error); }
+};
+
+exports.addRestockAlert = async (req, res, next) => {
+  if (!process.env.BREVO_API_KEY) return res.status(503).json({ message: 'Restock emails are unavailable' });
+  if (!req.customer.isEmailVerified || !req.customer.email) {
+    return res.status(400).json({ message: 'Verify your email first' });
+  }
+  try {
+    const product = await Product.exists({ _id: req.params.id, isActive: true, stock: { $lte: 0 } });
+    if (!product) return res.status(409).json({ message: 'This product is no longer sold out' });
+    const key = { product: req.params.id, customer: req.customer._id };
+    await RestockAlert.updateOne(key, { $setOnInsert: key }, { upsert: true });
+    res.status(201).json({ success: true });
+  } catch (error) {
+    if (error.code === 11000) return res.json({ success: true });
+    next(error);
+  }
 };

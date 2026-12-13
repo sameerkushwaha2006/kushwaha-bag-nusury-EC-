@@ -2,12 +2,14 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import '../src/styles/global.css';
 
 import { CustomerAuthProvider, StaffAuthProvider, ManagerAuthProvider, useCustomerAuth, useStaffAuth, useManagerAuth } from './context/AuthContexts';
+import { LanguageProvider } from './context/LanguageContext';
 import { CartProvider } from './context/CartContext';
 
 import Navbar from './components/common/Navbar';
 import Footer from './components/common/Footer';
 
 // Customer pages
+import IdentifyPlantPage from './pages/customer/IdentifyPlantPage';
 import HomePage from './pages/customer/HomePage';
 import ShopPage from './pages/customer/ShopPage';
 import ProductDetailPage from './pages/customer/ProductDetailPage';
@@ -18,7 +20,7 @@ import { LoginPage, RegisterPage, ForgotPasswordPage } from './pages/customer/Au
 // Staff
 import { StaffLoginPage, StaffLayout, StaffForgotPasswordPage } from './pages/staff/StaffLayout';
 import { StaffDashboard, StaffOrders, StaffStock, StaffCoupons } from './pages/staff/StaffPages';
-import { StaffProducts, AddEditProductPage } from './pages/staff/StaffProducts';
+import { StaffProducts, AddEditProductPage, StockMovementsPage } from './pages/staff/StaffProducts';
 
 // Manager
 import { ManagerLoginPage, ManagerLayout } from './pages/manager/ManagerLayout';
@@ -49,6 +51,7 @@ function CustomerLayout({ children }) {
 
 export default function App() {
   return (
+    <LanguageProvider>
     <BrowserRouter>
       <CustomerAuthProvider>
         <StaffAuthProvider>
@@ -59,6 +62,7 @@ export default function App() {
                 <Route path="/" element={<CustomerLayout><HomePage /></CustomerLayout>} />
                 <Route path="/shop" element={<CustomerLayout><ShopPage /></CustomerLayout>} />
                 <Route path="/product/:id" element={<CustomerLayout><ProductDetailPage /></CustomerLayout>} />
+                <Route path="/identify-plant" element={<CustomerLayout><CustomerGuard><IdentifyPlantPage /></CustomerGuard></CustomerLayout>} />
                 <Route path="/cart" element={<CustomerLayout><CartPage /></CustomerLayout>} />
                 <Route path="/login" element={<CustomerLayout><LoginPage /></CustomerLayout>} />
                 <Route path="/register" element={<CustomerLayout><RegisterPage /></CustomerLayout>} />
@@ -75,6 +79,7 @@ export default function App() {
                 <Route path="/staff" element={<StaffGuard><StaffLayout /></StaffGuard>}>
                   <Route path="dashboard" element={<StaffDashboard />} />
                   <Route path="products" element={<StaffProducts />} />
+                  <Route path="products/:id/stock" element={<StockMovementsPage />} />
                   <Route path="add-product" element={<AddEditProductPage />} />
                   <Route path="edit-product/:id" element={<AddEditProductPage />} />
                   <Route path="orders" element={<StaffOrders />} />
@@ -103,5 +108,6 @@ export default function App() {
         </StaffAuthProvider>
       </CustomerAuthProvider>
     </BrowserRouter>
+    </LanguageProvider>
   );
 }
