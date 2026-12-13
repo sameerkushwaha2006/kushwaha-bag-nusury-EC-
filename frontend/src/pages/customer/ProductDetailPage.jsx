@@ -1,3 +1,4 @@
+import PlantCareGuide from '../../components/product/PlantCareGuide';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { customerAPI } from '../../services/api';
@@ -7,6 +8,7 @@ import { useCustomerAuth } from '../../context/AuthContexts';
 
 export default function ProductDetailPage() {
   const { id } = useParams();
+  const [aiCareAvailable, setAiCareAvailable] = useState(false);
   const [product, setProduct] = useState(null);
   const [recommendations, setRecommendations] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -24,6 +26,7 @@ export default function ProductDetailPage() {
     setLoading(true);
     customerAPI.get(`/products/${id}`).then(r => {
       setProduct(r.data.product);
+      setAiCareAvailable(r.data.aiCareAvailable === true);
       setSelectedImg(0);
     }).finally(() => setLoading(false));
     customerAPI.get(`/reviews/${id}`).then(r => setReviews(r.data.reviews || [])).catch(() => {});
@@ -222,6 +225,9 @@ export default function ProductDetailPage() {
           </div>
         )}
 
+        {activeTab === 'careTips' && aiCareAvailable && (
+          <PlantCareGuide key={id} productId={id} signedIn={Boolean(user)} />
+        )}
         {activeTab === 'careTips' && (
           <div className="care-tips-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 20 }}>
             {product.careTips && Object.entries(product.careTips).filter(([,v]) => v).map(([key, val]) => {

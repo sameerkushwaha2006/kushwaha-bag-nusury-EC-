@@ -1,4 +1,5 @@
 const Product = require('../models/Product');
+const { isEnabled: isPlantCareEnabled } = require('../utils/plantCareAI');
 const { checkStockAlerts } = require('../utils/stockChecker');
 const { cloudinary } = require('../config/cloudinary');
 
@@ -35,7 +36,7 @@ exports.getProduct = async (req, res) => {
   try {
     const product = await Product.findOne({ _id: req.params.id, isActive: true });
     if (!product) return res.status(404).json({ success: false, message: 'Poudha nahi mila' });
-    res.json({ success: true, product });
+    res.json({ success: true, product, aiCareAvailable: isPlantCareEnabled() });
   } catch (err) { res.status(500).json({ success: false, message: err.message }); }
 };
 

@@ -1,3 +1,4 @@
+const { normalizeCheckoutItems } = require('../utils/checkoutItems');
 const Order = require('../models/Order');
 const Product = require('../models/Product');
 const Customer = require('../models/Customer');
@@ -8,8 +9,9 @@ const { sendOrderPlacedEmail, sendOrderDeliveredEmail } = require('../utils/emai
 // CUSTOMER: Place order
 exports.placeOrder = async (req, res) => {
   try {
-    const { items, phone, deliveryAddress, couponCode, notes } = req.body;
-    if (!items?.length) return res.status(400).json({ success: false, message: 'Cart khali hai' });
+    const { phone, deliveryAddress, couponCode, notes } = req.body;
+    const items = normalizeCheckoutItems(req.body.items);
+    if (!items) return res.status(400).json({ success: false, message: 'Cart items ya quantity galat hai' });
 
     // Validate items + calculate subtotal
     let subtotal = 0;

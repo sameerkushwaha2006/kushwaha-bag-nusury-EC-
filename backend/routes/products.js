@@ -1,13 +1,15 @@
 const express = require('express');
 const router = express.Router();
 const c = require('../controllers/productController');
-const { staffProtect, checkPermission } = require('../middleware/auth');
+const { customerProtect, staffProtect, checkPermission } = require('../middleware/auth');
+const { getCareGuide } = require('../controllers/plantCareController');
 const { upload } = require('../config/cloudinary');
 
 // Public
 router.get('/', c.getProducts);
 router.get('/categories', c.getCategories);
 router.get('/staff/all', staffProtect, c.staffGetProducts);
+router.post('/:id/care-guide', customerProtect, getCareGuide);
 router.get('/:id/recommendations', c.getRecommendations);
 router.get('/:id', c.getProduct);
 

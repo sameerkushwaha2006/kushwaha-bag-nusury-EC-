@@ -117,3 +117,13 @@ credentials and a staging webhook endpoint before enabling online payments.
 Run `TEST_MONGODB_URI=mongodb://127.0.0.1:27017 npm --prefix backend test`
 against a development MongoDB server. The integration test creates and
 removes its own temporary database.
+
+### AI care guide
+
+Set `OPENAI_API_KEY` on the backend to show the **AI care guide** button in the
+product's Care Tips tab. The default model is `gpt-4.1-mini`. Set
+`OPENAI_PLANT_CARE_MODEL` to use another Responses API model. The feature
+requires a customer login, sends only the product name, category, and existing
+care notes, and allows 20 generation attempts per server process per hour.
+Use a dedicated API project with a usage budget. Catalog care tips remain
+available when the assistant is disabled or unavailable.
