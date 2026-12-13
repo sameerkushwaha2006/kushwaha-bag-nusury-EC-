@@ -12,6 +12,7 @@ COPY backend/package*.json ./
 RUN npm ci --omit=dev
 COPY backend/ ./
 COPY --from=frontend /app/dist ./public
+RUN chmod -R a+rX /app
 USER node
 EXPOSE 5000
 CMD ["node", "server.js"]
