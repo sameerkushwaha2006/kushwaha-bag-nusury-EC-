@@ -252,7 +252,7 @@ export function ManagerOrders() {
                     <td><strong style={{ color: 'var(--gold-light)', fontSize: 14 }}>₹{o.totalAmount}</strong></td>
                     <td style={{ fontSize: 13, color: 'var(--text-muted)' }}>{new Date(o.createdAt).toLocaleDateString('hi-IN')}</td>
                     <td><span className={`status-badge status-${o.orderStatus}`} style={{ padding: '6px 12px', borderRadius: 50, fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap' }}>{STATUS_LABELS[o.orderStatus]}</span>
-                      {o.deliverySlot && <p>{o.deliverySlot}</p>}
+                      {o.deliverySlot && <p>{o.deliveryDate && `${o.deliveryDate} · `}{o.deliverySlot}</p>}
                       {o.returnRequest?.status && <p>Return: {o.returnRequest.status} · {o.returnRequest.reason}</p>}
                       {o.returnRequest?.status === 'requested' && (
                         <div>

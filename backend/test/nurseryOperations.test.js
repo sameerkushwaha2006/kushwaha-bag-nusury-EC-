@@ -65,3 +65,26 @@ test('stock adjustment updates the quantity and history together', async t => {
   const refund = await invoke(orders.reviewReturn, { ...request, body: { status: 'refunded', refundReference: 'ABC' } });
   assert.equal(refund.body.order.returnRequest.status, 'refunded');
 });
+
+test('concurrent delivery orders cannot exceed slot capacity and cancelled seats can be reused', async t => {
+  const { bookingOptions, createBookedOrder, deliveryDates } = require('../utils/deliveryBooking');
+  process.env.DELIVERY_SLOT_CAPACITY = '1';
+  await mongoose.connect(process.env.TEST_MONGODB_URI, { dbName: `booking_test_${randomUUID()}` });
+  t.after(async () => {
+    delete process.env.DELIVERY_SLOT_CAPACITY;
+    try { await mongoose.connection.dropDatabase(); } finally { await mongoose.disconnect(); }
+  });
+  // The model was initialized on a temporary database in the preceding test.
+  await Order.createIndexes();
+  const date = deliveryDates()[0];
+  const customer = new mongoose.Types.ObjectId();
+  const details = { customer, phone: '1234567890', subtotal: 75, totalAmount: 125, deliveryDate: date, deliverySlot: 'Morning' };
+  const results = await Promise.all([createBookedOrder(details), createBookedOrder(details)]);
+  const winner = results.find(Boolean);
+  assert.equal(results.filter(Boolean).length, 1);
+  const unavailable = await bookingOptions('233001', date);
+  assert.deepEqual(unavailable.slots[0], { slot: 'Morning', available: false });
+  const cancelled = await invoke(orders.cancelOrder, { params: { id: winner.id }, customer: { _id: customer }, body: {} });
+  assert.equal(cancelled.status, 200);
+  assert.ok(await createBookedOrder(details));
+});

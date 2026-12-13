@@ -183,6 +183,8 @@ export function CheckoutPage() {
   
   const [quote, setQuote] = useState(null);
   const [deliverySlot, setDeliverySlot] = useState('');
+  const [deliveryDate, setDeliveryDate] = useState('');
+  const [booking, setBooking] = useState(null);
   const delivery = quote?.charge ?? (cartTotal >= 500 ? 0 : 50);
   const discount = couponData?.discount || 0;
   const total = cartTotal + delivery - discount;
@@ -197,6 +199,8 @@ export function CheckoutPage() {
   useEffect(() => {
     setQuote(null);
     setDeliverySlot('');
+    setDeliveryDate('');
+    setBooking(null);
     if (!/^[1-9]\d{5}$/.test(addr.pincode)) return;
     const controller = new AbortController();
     customerAPI.get('/orders/delivery-quote', {
@@ -204,6 +208,16 @@ export function CheckoutPage() {
     }).then(({ data }) => setQuote({ ...data, pincode: addr.pincode })).catch(() => {});
     return () => controller.abort();
   }, [addr.pincode, cartTotal]);
+
+  useEffect(() => {
+    if (!deliveryDate || !quote?.booking?.dates.length) return;
+    const controller = new AbortController();
+    customerAPI.get('/orders/delivery-quote', {
+      params: { pincode: addr.pincode, subtotal: cartTotal, date: deliveryDate }, signal: controller.signal
+    }).then(({ data }) => setBooking({ date: deliveryDate, pincode: addr.pincode, slots: data.booking.slots }))
+      .catch(() => {});
+    return () => controller.abort();
+  }, [deliveryDate, addr.pincode, cartTotal, quote]);
 
   const applyCoupon = async () => {
     if (!coupon.trim()) return;
@@ -218,10 +232,11 @@ export function CheckoutPage() {
   const placeOrder = async () => {
     if (!addr.street || !addr.city || !addr.pincode) return setError('Puri address bharo!');
     if (quote?.pincode !== addr.pincode || !quote.serviceable) return setError('Delivery PIN code check karo.');
+    if (deliveryDate && !deliverySlot) return setError(text('डिलीवरी समय चुनें।', 'Choose a delivery slot.'));
     setLoading(true); setError('');
     try {
       const items = cart.map(i => ({ product: i._id, quantity: i.cartQty, price: Number(i.discountPrice) > 0 ? Number(i.discountPrice) : Number(i.price), name: i.name }));
-      const { data } = await customerAPI.post('/orders', { items, phone: addr.phone, deliveryAddress: addr, deliverySlot, couponCode: couponData?.code });
+      const { data } = await customerAPI.post('/orders', { items, phone: addr.phone, deliveryAddress: addr, deliverySlot, deliveryDate, couponCode: couponData?.code });
       clearCart();
       navigate(`/order-success/${data.order._id}`);
     } catch (e) { setError(e.response?.data?.message || 'Order place nahi hua'); }
@@ -240,7 +255,29 @@ export function CheckoutPage() {
         <div>
           {/* Address */}
           {quote?.serviceable === false && <p role="status">{text('इस पिन कोड पर डिलीवरी उपलब्ध नहीं है।', 'Delivery is unavailable for this PIN code.')}</p>}
-          {quote?.slots.length > 0 && (
+          {quote?.booking?.dates.length > 0 && (
+            <label>{text('डिलीवरी की तारीख', 'Delivery date')}
+              <select className="custom-input" value={deliveryDate} onChange={event => {
+                setDeliveryDate(event.target.value);
+                setDeliverySlot('');
+                setBooking(null);
+              }}>
+                <option value="">{text('कोई भी तारीख', 'Any date')}</option>
+                {quote.booking.dates.map(date => <option key={date}>{date}</option>)}
+              </select>
+            </label>
+          )}
+          {deliveryDate && booking?.date === deliveryDate && booking.pincode === addr.pincode && (
+            <label>{text('डिलीवरी समय', 'Delivery slot')}
+              <select className="custom-input" value={deliverySlot} onChange={event => setDeliverySlot(event.target.value)}>
+                <option value="">{text('समय चुनें', 'Choose a time')}</option>
+                {booking.slots.map(({ slot, available }) => (
+                  <option key={slot} value={slot} disabled={!available}>{slot}{available ? '' : text(' (भरा हुआ)', ' (full)')}</option>
+                ))}
+              </select>
+            </label>
+          )}
+          {!quote?.booking?.dates.length && quote?.slots.length > 0 && (
             <label>{text('पसंदीदा डिलीवरी समय', 'Preferred delivery slot')}
               <select className="custom-input" value={deliverySlot} onChange={e => setDeliverySlot(e.target.value)}>
                 <option value="">{text('कोई भी उपलब्ध समय', 'Any available slot')}</option>
@@ -249,7 +286,7 @@ export function CheckoutPage() {
             </label>
           )}
           <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: 24, marginBottom: 20, boxShadow: '0 4px 12px rgba(0,0,0,0.02)' }}>
-            <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 22, marginBottom: 20, color: 'var(--gold)', fontWeight: 700 }}>📍 Delivery Address</h3>
+            <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 22, marginBottom: 20, color: 'var(--gold)', fontWeight: 700 }}>{text('📍 डिलीवरी का पता', '📍 Delivery address')}</h3>
             {error && <div style={{ background: 'rgba(229,57,53,0.1)', color: 'var(--danger)', padding: '12px 16px', borderRadius: 8, marginBottom: 20, fontSize: 14, fontWeight: 600 }}>{error}</div>}
             
             <div className="form-row">
@@ -281,11 +318,11 @@ export function CheckoutPage() {
             
             <div className="form-row">
               <div className="form-group">
-                <label>State</label>
+                <label>{text('राज्य', 'State')}</label>
                 <input className="custom-input" value={addr.state} onChange={set('state')} />
               </div>
               <div className="form-group">
-                <label>Landmark</label>
+                <label>{text('नज़दीकी पहचान', 'Landmark')}</label>
                 <input className="custom-input" value={addr.landmark} onChange={set('landmark')} placeholder="Jaise: School/mandir ke paas" />
               </div>
             </div>

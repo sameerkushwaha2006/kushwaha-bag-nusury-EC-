@@ -10,6 +10,8 @@ import Footer from './components/common/Footer';
 
 // Customer pages
 import IdentifyPlantPage from './pages/customer/IdentifyPlantPage';
+import PlantCarePage from './pages/customer/PlantCarePage';
+import PlantCareTagPage from './pages/staff/PlantCareTagPage';
 import HomePage from './pages/customer/HomePage';
 import ShopPage from './pages/customer/ShopPage';
 import ProductDetailPage from './pages/customer/ProductDetailPage';
@@ -61,6 +63,7 @@ export default function App() {
                 {/* Customer Routes */}
                 <Route path="/" element={<CustomerLayout><HomePage /></CustomerLayout>} />
                 <Route path="/shop" element={<CustomerLayout><ShopPage /></CustomerLayout>} />
+                <Route path="/plant-care/:id" element={<CustomerLayout><PlantCarePage /></CustomerLayout>} />
                 <Route path="/product/:id" element={<CustomerLayout><ProductDetailPage /></CustomerLayout>} />
                 <Route path="/identify-plant" element={<CustomerLayout><CustomerGuard><IdentifyPlantPage /></CustomerGuard></CustomerLayout>} />
                 <Route path="/cart" element={<CustomerLayout><CartPage /></CustomerLayout>} />
@@ -79,6 +82,7 @@ export default function App() {
                 <Route path="/staff" element={<StaffGuard><StaffLayout /></StaffGuard>}>
                   <Route path="dashboard" element={<StaffDashboard />} />
                   <Route path="products" element={<StaffProducts />} />
+                  <Route path="products/:id/care-tag" element={<PlantCareTagPage />} />
                   <Route path="products/:id/stock" element={<StockMovementsPage />} />
                   <Route path="add-product" element={<AddEditProductPage />} />
                   <Route path="edit-product/:id" element={<AddEditProductPage />} />

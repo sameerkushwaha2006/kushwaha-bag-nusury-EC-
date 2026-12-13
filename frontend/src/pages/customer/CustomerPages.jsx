@@ -1,3 +1,4 @@
+import { useLanguage } from '../../context/LanguageContext';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useCustomerAuth } from '../../context/AuthContexts';
@@ -38,6 +39,7 @@ export function ProductCardWishlist({ product: p }) {
 // ORDER SUCCESS
 // ──────────────────────────────
 export function OrderSuccessPage() {
+  const { text } = useLanguage();
   return (
     <div style={{
       minHeight: '80vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -56,7 +58,7 @@ export function OrderSuccessPage() {
           📧 Confirmation email check karo (spam bhi check karo!)
         </p>
         <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-          <Link to="/orders" className="btn btn-primary" style={{ padding: '12px 24px', borderRadius: 8, fontWeight: 700, flex: '1 1 auto', textAlign: 'center' }}>📦 Mere Orders</Link>
+          <Link to="/orders" className="btn btn-primary" style={{ padding: '12px 24px', borderRadius: 8, fontWeight: 700, flex: '1 1 auto', textAlign: 'center' }}>{text('📦 मेरे ऑर्डर', '📦 My orders')}</Link>
           <Link to="/shop" className="btn btn-outline" style={{ padding: '12px 24px', borderRadius: 8, fontWeight: 700, flex: '1 1 auto', textAlign: 'center' }}>🌿 Aur Kharido</Link>
         </div>
       </div>
@@ -72,6 +74,7 @@ const STATUS_LABELS = { placed:'Placed', confirmed:'Confirmed', packing:'Packing
 // ORDERS PAGE
 // ──────────────────────────────
 export function OrdersPage() {
+  const { text } = useLanguage();
   const [returnReason, setReturnReason] = useState('');
   const [returnMessage, setReturnMessage] = useState('');
   const [returnPending, setReturnPending] = useState(false);
@@ -115,15 +118,15 @@ export function OrdersPage() {
   return (
     <div className="container page-wrap" style={{ padding: '0 12px', maxWidth: 1200, margin: '0 auto' }}>
       <div className="page-header" style={{ marginBottom: 24 }}>
-        <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(28px, 6vw, 36px)', fontWeight: 700 }}>📦 Mere Orders</h1>
+        <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(28px, 6vw, 36px)', fontWeight: 700 }}>{text('📦 मेरे ऑर्डर', '📦 My orders')}</h1>
         <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>{orders.length} orders total</p>
       </div>
 
       {orders.length === 0 ? (
         <div className="empty-state" style={{ textAlign: 'center', padding: '60px 20px', background: 'var(--surface)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border)' }}>
           <div className="icon" style={{ fontSize: 60, marginBottom: 16 }}>📦</div>
-          <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 24, color: 'var(--gold)', marginBottom: 8 }}>Koi order nahi hai abhi</h3>
-          <p style={{ color: 'var(--text-muted)' }}>Pehla order karo!</p>
+          <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 24, color: 'var(--gold)', marginBottom: 8 }}>{text('अभी कोई ऑर्डर नहीं है', 'No orders yet')}</h3>
+          <p style={{ color: 'var(--text-muted)' }}>{text('अपना पहला ऑर्डर करें', 'Place your first order')}</p>
           <Link to="/shop" className="btn btn-primary" style={{ marginTop: 20, display: 'inline-block', padding: '12px 24px', borderRadius: 8, fontWeight: 600 }}>🌿 Shop Karo</Link>
         </div>
       ) : (
@@ -173,15 +176,15 @@ export function OrdersPage() {
                 <button onClick={() => setSelected(null)} style={{ background: 'var(--surface2)', border: 'none', color: 'var(--text)', cursor: 'pointer', width: 32, height: 32, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'background .2s' }}>✕</button>
               </div>
 
-              {selected.deliverySlot && <p>Preferred delivery slot: {selected.deliverySlot}</p>}
+              {selected.deliverySlot && <p>{text('डिलीवरी समय', 'Delivery slot')}: {selected.deliveryDate && `${selected.deliveryDate} · `}{selected.deliverySlot}</p>}
               {selected.returnRequest?.status && <p>Return: {selected.returnRequest.status}</p>}
               {selected.orderStatus === 'delivered' && !selected.returnRequest?.status && (
                 <form onSubmit={requestReturn} style={{ marginBlock: 16 }}>
-                  <label>Return reason
+                  <label>{text('वापसी का कारण', 'Return reason')}
                     <textarea className="custom-input" value={returnReason} maxLength={500} required
                       onChange={event => setReturnReason(event.target.value)} />
                   </label>
-                  <button className="btn btn-primary" disabled={returnPending}>Request return</button>
+                  <button className="btn btn-primary" disabled={returnPending}>{text('वापसी का अनुरोध', 'Request return')}</button>
                   {returnMessage && <p role="status">{returnMessage}</p>}
                 </form>
               )}
@@ -245,7 +248,7 @@ export function OrdersPage() {
 
               {/* Address */}
               <div style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 20, lineHeight: 1.6, background: 'var(--bg)', padding: 12, borderRadius: 8, border: '1px solid var(--border)' }}>
-                <strong style={{ color: 'var(--text)', display: 'block', marginBottom: 4 }}>📍 Delivery Address</strong>
+                <strong style={{ color: 'var(--text)', display: 'block', marginBottom: 4 }}>{text('📍 डिलीवरी का पता', '📍 Delivery address')}</strong>
                 {selected.deliveryAddress?.name}<br/>
                 {selected.deliveryAddress?.street}, {selected.deliveryAddress?.city} - {selected.deliveryAddress?.pincode}
               </div>
@@ -277,6 +280,7 @@ export function OrdersPage() {
 // PROFILE PAGE
 // ──────────────────────────────
 export function ProfilePage() {
+  const { text } = useLanguage();
   const { user, updateProfile } = useCustomerAuth();
   const [form, setForm] = useState({ name: user?.name || '', email: user?.email || '', phone: user?.phone || '' });
   const [pwForm, setPwForm] = useState({ current: '', newPw: '', confirm: '' });
@@ -309,7 +313,7 @@ export function ProfilePage() {
   return (
     <div className="container page-wrap" style={{ padding: '0 12px', maxWidth: 1000, margin: '0 auto' }}>
       <div className="page-header" style={{ marginBottom: 24 }}>
-        <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(28px, 6vw, 36px)', fontWeight: 700 }}>👤 Mera Profile</h1>
+        <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(28px, 6vw, 36px)', fontWeight: 700 }}>{text('👤 मेरी प्रोफ़ाइल', '👤 My profile')}</h1>
       </div>
 
       {/* Stats - Auto fitting Grid */}
@@ -337,7 +341,7 @@ export function ProfilePage() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))', gap: 24 }}>
         {/* Edit Profile */}
         <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: 'clamp(16px, 4vw, 24px)' }}>
-          <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 22, marginBottom: 20, color: 'var(--gold)' }}>✏️ Profile Edit Karo</h3>
+          <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 22, marginBottom: 20, color: 'var(--gold)' }}>{text('✏️ प्रोफ़ाइल संपादित करें', '✏️ Edit profile')}</h3>
           {msg && <div style={{ padding: 12, borderRadius: 8, marginBottom: 16, fontSize: 14, background: msg.startsWith('✅') ? 'rgba(76,175,80,0.1)' : 'rgba(244,67,54,0.1)', color: msg.startsWith('✅') ? 'var(--success)' : 'var(--danger)' }}>{msg}</div>}
           
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>

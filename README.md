@@ -153,3 +153,19 @@ available when the assistant is disabled or unavailable.
 - **Language:** The Hindi/English selection is saved in the browser and applies
   to key navigation, shop, cart, and checkout labels. Other copy and catalog data
   continue to display as authored.
+
+### Dated delivery bookings
+
+Set `DELIVERY_SLOT_CAPACITY` to a value from 1 to 100 alongside `DELIVERY_SLOTS`
+to enable capacity-limited bookings. Customers can choose one of the next 14
+dates in India Standard Time. MongoDB's unique delivery-seat index prevents
+two orders from booking the last seat. Cancelled orders release the seat.
+When the setting is unset, configured slots remain preferences.
+
+### Printable plant care tags
+
+From **Staff → Products**, open **QR care tag** for an active plant. Download
+the QR image or print the label. Scanning it opens the public plant care page
+without requiring a customer account. Set the frontend build variable
+`VITE_PUBLIC_STOREFRONT_URL` to the permanent storefront origin before printing
+labels for distribution. With Docker, pass it as a build argument.

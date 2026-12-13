@@ -20,6 +20,8 @@ const orderSchema = new mongoose.Schema({
   },
 
   deliverySlot: String,
+  deliveryDate: String,
+  deliverySeat: Number,
   returnRequest: {
     status: { type: String, enum: ['requested', 'approved', 'rejected', 'refunded'] },
     reason: String,
@@ -54,6 +56,11 @@ const orderSchema = new mongoose.Schema({
   deliveredAt: Date,
   cancelledAt: Date
 }, { timestamps: true });
+
+orderSchema.index({ deliveryDate: 1, deliverySlot: 1, deliverySeat: 1 }, {
+  unique: true,
+  partialFilterExpression: { deliverySeat: { $exists: true } }
+});
 
 orderSchema.pre('save', async function (next) {
   if (!this.orderNumber) {

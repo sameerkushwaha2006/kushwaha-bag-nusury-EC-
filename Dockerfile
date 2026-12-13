@@ -3,6 +3,7 @@ WORKDIR /app
 COPY frontend/package*.json ./
 RUN npm ci
 COPY frontend/ ./
+ARG VITE_PUBLIC_STOREFRONT_URL
 RUN VITE_API_URL=/api npm run build
 
 FROM node:24-bookworm-slim

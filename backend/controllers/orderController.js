@@ -1,3 +1,4 @@
+const { bookingCapacity, createBookedOrder } = require('../utils/deliveryBooking');
 const { deliveryQuote } = require('../utils/delivery');
 const { normalizeCheckoutItems } = require('../utils/checkoutItems');
 const Order = require('../models/Order');
@@ -10,7 +11,7 @@ const { sendOrderPlacedEmail, sendOrderDeliveredEmail } = require('../utils/emai
 // CUSTOMER: Place order
 exports.placeOrder = async (req, res) => {
   try {
-    const { phone, deliveryAddress, deliverySlot, couponCode, notes } = req.body;
+    const { phone, deliveryAddress, deliverySlot, deliveryDate, couponCode, notes } = req.body;
     const items = normalizeCheckoutItems(req.body.items);
     if (!items) return res.status(400).json({ success: false, message: 'Cart items ya quantity galat hai' });
 
@@ -36,6 +37,7 @@ exports.placeOrder = async (req, res) => {
     // Apply coupon
     let discount = 0;
     let appliedCoupon = null;
+    let appliedCouponId;
     if (couponCode) {
       const coupon = await Coupon.findOne({ code: couponCode.toUpperCase(), isActive: true });
       if (coupon && coupon.usedCount < coupon.usageLimit && subtotal >= coupon.minOrderAmount) {
@@ -43,8 +45,7 @@ exports.placeOrder = async (req, res) => {
           discount = coupon.discountType === 'percentage'
             ? Math.min((subtotal * coupon.discountValue) / 100, coupon.maxDiscount || Infinity)
             : coupon.discountValue;
-          coupon.usedCount += 1;
-          await coupon.save();
+          appliedCouponId = coupon._id;
           appliedCoupon = couponCode.toUpperCase();
         }
       }
@@ -53,12 +54,18 @@ exports.placeOrder = async (req, res) => {
     const deliveryCharge = quote.charge;
     const totalAmount = subtotal - discount + deliveryCharge;
 
-    const order = await Order.create({
+    const details = {
       customer: req.customer._id, items: orderItems, phone, deliveryAddress, deliverySlot,
       subtotal, deliveryCharge, discount, couponCode: appliedCoupon,
       totalAmount, paymentMethod: 'cod', notes,
       statusHistory: [{ status: 'placed', note: 'Order placed by customer', updatedBy: req.customer.name }]
-    });
+    };
+    const bookingRequested = Boolean(deliveryDate || (bookingCapacity() && deliverySlot));
+    const order = bookingRequested
+      ? await createBookedOrder({ ...details, deliveryDate })
+      : await Order.create(details);
+    if (!order) return res.status(409).json({ success: false, message: 'Delivery slot unavailable. Choose a different date or time.' });
+    if (appliedCouponId) await Coupon.findByIdAndUpdate(appliedCouponId, { $inc: { usedCount: 1 } });
 
     // Reduce stock
     for (const item of orderItems) {
@@ -114,6 +121,7 @@ exports.cancelOrder = async (req, res) => {
     if (!['placed', 'confirmed'].includes(order.orderStatus))
       return res.status(400).json({ success: false, message: 'Ab cancel nahi ho sakta' });
     order.orderStatus = 'cancelled';
+    order.deliverySeat = undefined;
     order.cancelledAt = Date.now();
     order.cancelReason = req.body.reason || 'Customer ne cancel kiya';
     order.statusHistory.push({ status: 'cancelled', note: order.cancelReason, updatedBy: req.customer.name });
@@ -147,7 +155,11 @@ exports.updateOrderStatus = async (req, res) => {
     const { status, note } = req.body;
     const order = await Order.findById(req.params.id);
     if (!order) return res.status(404).json({ success: false, message: 'Order nahi mila' });
+    if (order.orderStatus === 'cancelled' && status !== 'cancelled') {
+      return res.status(409).json({ success: false, message: 'Cancelled orders cannot be reopened' });
+    }
     order.orderStatus = status;
+    if (status === 'cancelled') order.deliverySeat = undefined;
     order.statusHistory.push({ status, note: note || '', updatedBy: req.staff.name });
     if (status === 'delivered') { order.deliveredAt = Date.now(); order.paymentStatus = 'paid'; }
     if (status === 'cancelled') { order.cancelledAt = Date.now(); order.cancelReason = note; }

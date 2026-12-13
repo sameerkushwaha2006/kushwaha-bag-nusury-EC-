@@ -91,6 +91,7 @@ export function StaffProducts() {
                       <div style={{ display: 'flex', gap: 8 }}>
                         <button className="btn" style={{ background: 'var(--surface2)', border: '1px solid var(--border)', color: 'var(--text)', padding: '6px 14px', borderRadius: 6, fontSize: 13, fontWeight: 600 }} onClick={() => navigate(`/staff/edit-product/${p._id}`)}>Edit</button>
                         <Link className="btn" to={`/staff/products/${p._id}/stock`}>Stock history</Link>
+                        {p.isActive && <Link className="btn" to={`/staff/products/${p._id}/care-tag`}>QR care tag</Link>}
                         <button className="btn" style={{ background: 'rgba(229,57,53,0.1)', border: '1px solid rgba(229,57,53,0.2)', color: 'var(--danger)', padding: '6px 14px', borderRadius: 6, fontSize: 13, fontWeight: 600 }} onClick={() => del(p._id)}>Del</button>
                       </div>
                     </td>
