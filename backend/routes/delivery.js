@@ -20,7 +20,7 @@ router.put('/', ownerProtect, async (req, res, next) => {
     const settings = await DeliverySettings.findByIdAndUpdate('store', {
       deliveryFee, freeDeliveryAt, pincodes: [...new Set(pincodes)],
       pickupEnabled, pickupLocation: pickupLocation.trim(),
-    }, { new: true, upsert: true, projection: { _id: 0 } });
+    }, { returnDocument: 'after', upsert: true, projection: { _id: 0 } });
     res.json({ success: true, settings });
   } catch (err) { next(err); }
 });

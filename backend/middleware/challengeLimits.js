@@ -34,10 +34,10 @@ async function consume(scope, identifier, max) {
   } }];
   let record;
   try {
-    record = await ChallengeWindow.findOneAndUpdate({ _id: key }, update, { upsert: true, new: true });
+    record = await ChallengeWindow.findOneAndUpdate({ _id: key }, update, { upsert: true, returnDocument: 'after', updatePipeline: true });
   } catch (err) {
     if (err.code !== 11000) throw err;
-    record = await ChallengeWindow.findByIdAndUpdate(key, update, { new: true });
+    record = await ChallengeWindow.findByIdAndUpdate(key, update, { returnDocument: 'after', updatePipeline: true });
   }
   return record.count <= max;
 }

@@ -53,10 +53,9 @@ const customerSchema = new mongoose.Schema({
 
 customerSchema.index({ googleSubject: 1 }, { unique: true, partialFilterExpression: { googleSubject: { $type: 'string' } } });
 
-customerSchema.pre('save', async function (next) {
-  if (!this.isModified('password')) return next();
+customerSchema.pre('save', async function () {
+  if (!this.isModified('password')) return;
   this.password = await bcrypt.hash(this.password, 12);
-  next();
 });
 
 customerSchema.methods.matchPassword = async function (entered) {

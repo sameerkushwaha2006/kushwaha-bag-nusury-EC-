@@ -134,7 +134,7 @@ exports.updateCoupon = saveCoupon;
 
 exports.deleteCoupon = async (req, res) => {
   try {
-    const coupon = await Coupon.findOneAndUpdate({ _id: req.params.id, ...couponScope(req) }, { isActive: false }, { new: true });
+    const coupon = await Coupon.findOneAndUpdate({ _id: req.params.id, ...couponScope(req) }, { isActive: false }, { returnDocument: 'after' });
     if (!coupon) return res.status(404).json({ success: false, message: 'Coupon unavailable' });
     res.json({ success: true, message: 'Coupon disabled' });
   } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }

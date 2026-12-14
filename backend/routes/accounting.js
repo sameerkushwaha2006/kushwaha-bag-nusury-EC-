@@ -28,7 +28,7 @@ router.put('/profile', wrap(async (req, res) => {
     return fail(res, 400, 'Check the legal name, address and optional GSTIN and state code.');
   const profile = await AccountingProfile.findByIdAndUpdate('nursery', {
     $set: { legalName: legalName.trim(), address: address.trim(), gstin, stateCode, updatedBy: req.owner._id },
-  }, { upsert: true, new: true }).select('legalName gstin address stateCode').lean();
+  }, { upsert: true, returnDocument: 'after' }).select('legalName gstin address stateCode').lean();
   res.json({ profile });
 }));
 router.get('/suppliers', wrap(async (req, res) => {
@@ -59,7 +59,7 @@ router.put('/suppliers/:id', wrap(async (req, res) => {
   if (!id(req.params.id)) return fail(res, 404, 'Supplier unavailable.');
   const fields = supplierInfo(req.body);
   if (!fields) return fail(res, 400, 'Check the supplier contact and GST details.');
-  const supplier = await Supplier.findByIdAndUpdate(req.params.id, { $set: fields }, { new: true });
+  const supplier = await Supplier.findByIdAndUpdate(req.params.id, { $set: fields }, { returnDocument: 'after' });
   if (!supplier) return fail(res, 404, 'Supplier unavailable.');
   res.json({ supplier });
 }));
@@ -96,7 +96,7 @@ router.post('/purchases/:id/payments', wrap(async (req, res) => {
   const amount = paise(rupees);
   const payment = { key, amount, method, reference: reference.trim(), actor: employee(req), recordedAt: new Date() };
   const target = { _id: req.params.id, outstanding: { $gte: amount }, 'payments.key': { $ne: key }, 'payments.199': { $exists: false } };
-  const purchase = await Purchase.findOneAndUpdate(target, { $inc: { outstanding: -amount }, $push: { payments: payment } }, { new: true });
+  const purchase = await Purchase.findOneAndUpdate(target, { $inc: { outstanding: -amount }, $push: { payments: payment } }, { returnDocument: 'after' });
   if (purchase) return res.json({ purchase });
   const saved = await Purchase.findById(req.params.id);
   if (!saved) return fail(res, 404, 'Purchase unavailable.');

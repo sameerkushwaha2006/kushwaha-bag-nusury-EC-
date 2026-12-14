@@ -110,7 +110,7 @@ supervisors.patch('/:id/status', wrap(async (req, res) => {
   const eligible = status === 'completed' ? ['reported'] : ['assigned', 'started', 'reported'];
   const task = await WorkTask.findOneAndUpdate({ _id: id, booking: { $exists: false }, project: { $exists: false }, status: { $in: eligible } }, {
     $set: { status }, $push: { history: event(req, status) },
-  }, { new: true }).populate('assignedTo', 'name');
+  }, { returnDocument: 'after' }).populate('assignedTo', 'name');
   if (!task) return fail(res, 409, 'Task changed. Reload and try again.');
   res.json({ success: true, task: publicTask(task) });
 }));
@@ -148,7 +148,7 @@ personal.patch('/:id/status', upload, wrap(async (req, res) => {
   const changes = { status, completionNote, ...(evidence && { evidence, hasPhoto: true }) };
   const task = await WorkTask.findOneAndUpdate({ ...selector, status: previous }, {
     $set: changes, $push: { history: event(req, status) },
-  }, { new: true });
+  }, { returnDocument: 'after' });
   if (!task) return fail(res, 409, 'Task changed. Reload and try again.');
   res.json({ success: true, task: publicTask(task) });
 }));

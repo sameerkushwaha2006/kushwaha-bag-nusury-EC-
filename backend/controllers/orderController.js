@@ -105,7 +105,7 @@ exports.requestReturn = async (req, res, next) => {
     if (existing.returnRequest?.status) return res.json({ success: true, returnRequest: existing.returnRequest });
     const returnRequest = { reason: reason.trim(), requestedAt: new Date(), status: 'requested' };
     const order = await Order.findOneAndUpdate({ ...target, orderStatus: 'delivered', 'returnRequest.status': null },
-      { $set: { returnRequest } }, { new: true });
+      { $set: { returnRequest } }, { returnDocument: 'after' });
     if (!order) return res.status(409).json({ success: false, message: 'Order changed. Reload and try again.' });
     res.status(201).json({ success: true, returnRequest: order.returnRequest });
   } catch (err) { next(err); }

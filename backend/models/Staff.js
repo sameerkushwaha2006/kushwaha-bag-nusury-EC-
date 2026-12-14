@@ -28,10 +28,9 @@ const staffSchema = new mongoose.Schema({
   lastLogin: { type: Date }
 }, { timestamps: true, optimisticConcurrency: true });
 
-staffSchema.pre('save', async function (next) {
-  if (!this.isModified('password')) return next();
+staffSchema.pre('save', async function () {
+  if (!this.isModified('password')) return;
   this.password = await bcrypt.hash(this.password, 12);
-  next();
 });
 
 staffSchema.methods.matchPassword = async function (entered) {

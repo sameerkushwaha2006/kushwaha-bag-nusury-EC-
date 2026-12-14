@@ -17,7 +17,7 @@
     "express-rate-limit": "^8.7.5",
     "google-auth-library": "^11.4.0",
     "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.0.3",
+    "mongoose": "^9.13.4",
     "multer": "^2.5.0",
     "node-cron": "^4.6.0",
     "read-excel-file": "^9.3.25",

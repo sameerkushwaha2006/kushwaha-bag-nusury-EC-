@@ -290,3 +290,16 @@ Frontend build and Git whitespace checks passed. Chromium verified the visit anc
 The customer login page now shows the active session and opens Google settings directly or lets customers switch accounts. If Google identifies an existing unlinked email, password sign-in now opens the profile's Google linking panel. The existing backend checks still require a signed-in customer, verified matching email, and the current password.
 
 Frontend build and Git whitespace checks passed. Isolated Chromium fixtures verified the existing session screen, switch account, password handoff after the Google conflict, linking, and subsequent Google sign-in. Live Google consent and account linking require the customer's own account. No migration or backend deployment needed.
+
+## Render trial release security patch
+
+Updated Mongoose and its MongoDB driver to remove the current critical npm
+advisories. Converted save hooks to promise-based middleware and explicitly
+enabled the existing aggregation update pipelines under Mongoose 9.
+No application data migration is required.
+
+All 25 serial backend tests passed on an isolated MongoDB 8 replica set.
+The Node.js 24 production-mode startup passed both health and readiness
+probes. Both production dependency audits report zero known npm
+vulnerabilities. The frontend production build passed with the Render trial
+API origin. Live Render deployment and provider checks remain unverified.

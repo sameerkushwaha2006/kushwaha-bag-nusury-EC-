@@ -69,7 +69,7 @@ function photo(req, res) {
 }
 
 async function change(req, res, conditions, update) {
-  const booking = await MaliBooking.findOneAndUpdate({ _id: req.booking._id, ...conditions }, update, { new: true }).lean();
+  const booking = await MaliBooking.findOneAndUpdate({ _id: req.booking._id, ...conditions }, update, { returnDocument: 'after' }).lean();
   if (!booking) return fail(res, 409, 'Booking changed. Reload and try again.');
   res.json({ booking: view(booking, Boolean(req.owner || req.manager)) });
 }
@@ -126,7 +126,7 @@ operations.post('/services', wrap(async (req, res) => {
 operations.patch('/services/:id', wrap(async (req, res) => {
   if (!req.owner) return fail(res, 403, 'Owner access required');
   if (!id(req.params.id) || typeof req.body.active !== 'boolean') return fail(res, 400, 'Invalid service update');
-  const service = await MaliService.findOneAndUpdate({ _id: req.params.id, ...scope(req) }, { active: req.body.active }, { new: true });
+  const service = await MaliService.findOneAndUpdate({ _id: req.params.id, ...scope(req) }, { active: req.body.active }, { returnDocument: 'after' });
   if (!service) return fail(res, 404, 'Service unavailable');
   res.json({ service });
 }));
@@ -248,7 +248,7 @@ operations.post('/:id/assign', load(false), wrap(async (req, res) => {
     const taskId = new mongoose.Types.ObjectId();
     const record = await MaliBooking.findOneAndUpdate({
       _id: req.booking._id, status: 'accepted', 'quote.revision': quote.revision,
-    }, { $set: { status: 'scheduled', assignment: { staff, task: taskId, from: date.from, until: date.until } } }, { session, new: true }).lean();
+    }, { $set: { status: 'scheduled', assignment: { staff, task: taskId, from: date.from, until: date.until } } }, { session, returnDocument: 'after' }).lean();
     if (!record) return null;
     const details = ('Appointment at ' + clock + ' IST\n' + record.location + '\nContact ' + record.contact + (doctor(req) ? '' : '\n' + record.requirements)).slice(0, 1000);
     await WorkTask.create([{

@@ -123,7 +123,7 @@ customer.post('/:id/read', wrap(async (req, res) => {
   if (!marker || !Number.isFinite(+marker) || marker > new Date()) return fail(res, 400, 'Invalid read marker.');
   const ticket = await Ticket.findOneAndUpdate({
     ...scope(req, true), lastReplyAt: { $gte: marker },
-  }, { $max: { customerReadAt: marker } }, { new: true, timestamps: false }).lean();
+  }, { $max: { customerReadAt: marker } }, { returnDocument: 'after', timestamps: false }).lean();
   if (!ticket) return fail(res, 404, 'Support ticket unavailable.');
   res.json({ ticket: view(ticket, false) });
 }));
@@ -141,7 +141,7 @@ function reply(own) {
     }, {
       $set: own ? { status: 'open' } : { status: 'answered', lastReplyAt: time },
       $push: { messages: message, notices: notice },
-    }, { new: true }).lean();
+    }, { returnDocument: 'after' }).lean();
     if (!ticket) return fail(res, 409, 'The ticket is unavailable, resolved or at its message limit.');
     notify(ticket, notice);
     res.json({ ticket: view(ticket, !own) });
@@ -156,7 +156,7 @@ ops.post('/:id/resolve', wrap(async (req, res) => {
     ...scope(req, false), status: 'answered',
   }, { $set: { status: 'resolved' }, $push: { messages: {
     role: req.owner ? 'owner' : 'manager', actor: actor._id, text: 'Ticket resolved.', time: new Date(),
-  } } }, { new: true }).lean();
+  } } }, { returnDocument: 'after' }).lean();
   if (!ticket) return fail(res, 409, 'Reply to the customer before resolving the ticket.');
   res.json({ ticket: view(ticket, true) });
 }));

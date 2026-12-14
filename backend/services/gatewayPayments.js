@@ -47,7 +47,7 @@ async function openPayment(scope, id, kind, customer) {
   try {
     payment = await GatewayPayment.findOneAndUpdate(identity, {
       $setOnInsert: { customer, amount: current.amount },
-    }, { new: true, upsert: true }).lean();
+    }, { returnDocument: 'after', upsert: true }).lean();
   } catch (error) {
     if (error.code !== 11000) throw error;
     payment = await GatewayPayment.findOne(identity).lean();
@@ -62,7 +62,7 @@ async function openPayment(scope, id, kind, customer) {
       reject(502, 'Invalid sandbox order response');
     payment = await GatewayPayment.findOneAndUpdate({ _id: payment._id, state: 'pending', providerOrder: null }, {
       $set: { providerOrder: order.id },
-    }, { new: true }).lean() || await GatewayPayment.findById(payment._id).lean();
+    }, { returnDocument: 'after' }).lean() || await GatewayPayment.findById(payment._id).lean();
   }
   if (payment.state !== 'pending') reject(409, 'Payment already recorded.');
   return { id: payment._id, key: credentials.key, orderId: payment.providerOrder, amount: payment.amount, currency: 'INR' };
@@ -159,7 +159,7 @@ async function refundTestPayment(id, owner) {
   }
   intent = await GatewayPayment.findOneAndUpdate({ _id: id, state: { $in: ['paid', 'review'] }, 'refund.status': null }, {
     $set: { 'refund.requestedAt': new Date(), 'refund.requestedBy': owner, 'refund.status': 'requested' },
-  }, { new: true });
+  }, { returnDocument: 'after' });
   if (!intent) reject(409, 'Refund already requested. Reconcile it before retrying.');
   const refund = await gateway.request('/payments/' + intent.providerPayment + '/refund', {
     method: 'POST',
@@ -171,7 +171,7 @@ async function refundTestPayment(id, owner) {
   if (refund.status === 'processed') return recordRefund(refund);
   return await GatewayPayment.findOneAndUpdate({ _id: id, 'refund.status': 'requested' }, {
     $set: { 'refund.id': refund.id, 'refund.status': refund.status === 'failed' ? 'failed' : 'pending' },
-  }, { new: true }) || intent;
+  }, { returnDocument: 'after' }) || intent;
 }
 
 async function reconcile(id) {

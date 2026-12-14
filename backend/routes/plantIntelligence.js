@@ -89,7 +89,7 @@ owner.put('/:id', photo, wrap(async (req, res) => {
   if (!existing && await Reference.countDocuments({}) >= 200) return fail(res, 409, 'The reference library is full.');
   const reference = await Reference.findOneAndUpdate({ product: product._id }, {
     $set: { botanicalName: product.botanicalName, light, space, effort, descriptor, active: true, verifiedBy: req.owner._id, verifiedAt: new Date() },
-  }, { upsert: true, new: true }).select('product botanicalName light space effort active verifiedAt').lean();
+  }, { upsert: true, returnDocument: 'after' }).select('product botanicalName light space effort active verifiedAt').lean();
   res.json({ reference });
 }));
 

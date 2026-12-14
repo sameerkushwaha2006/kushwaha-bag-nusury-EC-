@@ -49,7 +49,7 @@ management.patch('/:slug', wrap(async (req, res) => {
     ...(position === undefined && { position: [...legacy.keys()].indexOf(slug) }),
   } : {};
   const update = { $set: changes, ...(original && { $setOnInsert: insert }) };
-  const category = await Category.findOneAndUpdate({ slug }, update, { upsert: Boolean(original), new: true, runValidators: true });
+  const category = await Category.findOneAndUpdate({ slug }, update, { upsert: Boolean(original), returnDocument: 'after', runValidators: true });
   if (!category) return reject(res, 404, 'Category unavailable');
   res.json({ success: true, category });
 }));

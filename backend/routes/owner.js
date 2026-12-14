@@ -114,7 +114,7 @@ router.patch('/employees/:role/:id', wrap(async (req, res) => {
   const query = { _id: req.params.id };
   if (isActive === true) query.activationExpiry = null;
   const update = { $set: changes, $inc: { sessionVersion: 1, __v: 1 } };
-  const employee = await Model.findOneAndUpdate(query, update, { new: true, runValidators: true })
+  const employee = await Model.findOneAndUpdate(query, update, { returnDocument: 'after', runValidators: true })
     .select('name email isActive permissions couponLimits activationExpiry');
   if (!employee) return bad(res, 404, 'Employee unavailable or activation pending');
   res.json({ success: true, employee: { ...projectEmployee(employee), role: req.params.role } });
@@ -128,7 +128,7 @@ router.post('/employees/:role/:id/invitation', wrap(async (req, res) => {
     $set: { isActive: false, activationDigest: digest(token), activationExpiry: new Date(Date.now() + 86400000) },
     $unset: { resetOtp: '', resetOtpExpiry: '' },
     $inc: { sessionVersion: 1, __v: 1 },
-  }, { new: true }).select('name email isActive permissions couponLimits activationExpiry');
+  }, { returnDocument: 'after' }).select('name email isActive permissions couponLimits activationExpiry');
   if (!employee) return bad(res, 404, 'Employee unavailable');
   res.set('Cache-Control', 'no-store');
   res.json({ success: true, employee: { ...projectEmployee(employee), role: req.params.role }, token });

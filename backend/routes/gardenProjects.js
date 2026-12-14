@@ -72,7 +72,7 @@ function write(req, action, update, session) {
     ...update,
     $inc: { __v: 1 },
     $push: { ...update.$push, history: { action, ...actor(req) } },
-  }, { new: true, session }).lean();
+  }, { returnDocument: 'after', session }).lean();
 }
 function result(req, res, project) {
   if (!project) return fail(res, 409, 'The project changed. Reload and try again.');

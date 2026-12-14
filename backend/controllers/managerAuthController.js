@@ -73,7 +73,7 @@ exports.updateStaff = async (req, res) => {
     if (isActive === false) updateData.$inc = { sessionVersion: 1 };
     if (name) updateData.name = name;
     if (phone) updateData.phone = phone;
-    const staff = await Staff.findOneAndUpdate({ _id: req.params.staffId, createdBy: req.manager._id }, updateData, { new: true }).select('name email phone permissions isActive createdAt lastLogin');
+    const staff = await Staff.findOneAndUpdate({ _id: req.params.staffId, createdBy: req.manager._id }, updateData, { returnDocument: 'after' }).select('name email phone permissions isActive createdAt lastLogin');
     if (!staff) return res.status(404).json({ success: false, message: 'Staff nahi mila' });
     res.json({ success: true, staff });
   } catch (err) { res.status(500).json({ success: false, message: 'Request could not be completed' }); }

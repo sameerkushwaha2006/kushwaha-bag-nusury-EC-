@@ -52,7 +52,7 @@ router.post('/closing', wrap(async (req, res) => {
   const record = await PosDay.findOneAndUpdate({ _id: day, closedAt: null }, [{ $set: {
     closedAt: new Date(), closedBy: actor, countedCashPaise: cash, note: { $literal: note.trim() },
     differencePaise: { $subtract: [cash, '$cashPaise'] },
-  } }], { new: true });
+  } }], { returnDocument: 'after', updatePipeline: true });
   if (!record) return fail(res, 409, 'POS already closed for this date');
   res.json({ success: true, day, records: record });
 }));
