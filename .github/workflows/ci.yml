@@ -35,6 +35,15 @@ jobs:
         working-directory: backend
         env:
           TEST_MONGODB_URI: mongodb://127.0.0.1:27017
+      - name: Verify checkout with a MongoDB replica set
+        working-directory: backend
+        run: |
+          docker run --rm -d --name checkout-mongo -p 127.0.0.1:27019:27019 mongo:8.0 --replSet checkout --bind_ip_all --port 27019
+          trap 'docker stop checkout-mongo >/dev/null' EXIT
+          timeout 45s bash -c 'until docker exec checkout-mongo mongosh --quiet --port 27019 --eval "quit(db.adminCommand({ping:1}).ok ? 0 : 1)" >/dev/null 2>&1; do sleep 1; done'
+          docker exec checkout-mongo mongosh --quiet --port 27019 --eval 'rs.initiate({_id:"checkout",members:[{_id:0,host:"localhost:27019"}]})'
+          timeout 45s bash -c 'until docker exec checkout-mongo mongosh --quiet --port 27019 --eval "quit(db.hello().isWritablePrimary ? 0 : 1)" >/dev/null 2>&1; do sleep 1; done'
+          TEST_MONGODB_URI='mongodb://127.0.0.1:27019/?replicaSet=checkout' node --test test/orderReliability.test.js test/batchInventory.test.js
       - run: npm ci
         working-directory: frontend
       - run: npm run build

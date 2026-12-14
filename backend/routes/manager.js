@@ -1,12 +1,15 @@
 const express = require('express');
 const router = express.Router();
+const { requireSessionHeader, endSession } = require('../utils/authSession');
+const authRateLimit = require('../middleware/authRateLimit');
 const auth = require('../controllers/managerAuthController');
 const analytics = require('../controllers/analyticsController');
 const { managerProtect } = require('../middleware/auth');
 
 // Auth
-router.post('/setup', auth.setupManager);
-router.post('/login', auth.managerLogin);
+router.post('/setup', authRateLimit('manager-setup', null, 10), auth.setupManager);
+router.post('/logout', requireSessionHeader, endSession('manager'));
+router.post('/login', requireSessionHeader, authRateLimit('manager-login', 'email', 10), auth.managerLogin);
 router.get('/me', managerProtect, auth.getManagerProfile);
 
 // Staff management

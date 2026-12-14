@@ -28,32 +28,29 @@ export function LoginPage() {
   };
 
   return (
-    <div style={{
+    <div className="access-page" style={{
       minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
       background: 'radial-gradient(ellipse at 30% 50%, rgba(201,168,76,0.06) 0%, transparent 60%), var(--bg)',
       padding: '20px',
     }}>
-      {/* Decorative */}
-      <div style={{ position: 'fixed', top: '10%', left: '5%', fontSize: 120, opacity: 0.03, transform: 'rotate(-20deg)', pointerEvents: 'none' }}>🌿</div>
-      <div style={{ position: 'fixed', bottom: '10%', right: '5%', fontSize: 100, opacity: 0.03, transform: 'rotate(15deg)', pointerEvents: 'none' }}>🌱</div>
 
-      <div style={{ width: '100%', maxWidth: 420 }}>
+      <div className="access-panel" style={{ width: '100%', maxWidth: 420 }}>
         {/* Logo */}
         <div style={{ textAlign: 'center', marginBottom: 32 }}>
           <Link to="/" style={{ textDecoration: 'none' }}>
             <div style={{ fontSize: 48, marginBottom: 8 }}>🌿</div>
-            <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 28, fontWeight: 700, color: 'var(--text)' }}>Kushwaha Baag</div>
+            <div style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 28, fontWeight: 700, color: 'var(--text)' }}>Kushwaha Baag</div>
             <div style={{ fontSize: 11, color: 'var(--gold)', letterSpacing: 3, textTransform: 'uppercase', marginTop: 2 }}>Premium Nursury</div>
           </Link>
         </div>
 
         {/* Card */}
-        <div style={{
+        <div className="access-card" style={{
           background: 'var(--surface)', border: '1px solid var(--border)',
           borderRadius: 20, padding: '36px 32px',
           boxShadow: '0 24px 64px rgba(0,0,0,0.4)',
         }}>
-          <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 26, fontWeight: 600, marginBottom: 4 }}>Wapas Aao!</h2>
+          <h2 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 26, fontWeight: 600, marginBottom: 4 }}>Wapas Aao!</h2>
           <p style={{ color: 'var(--text-muted)', fontSize: 13, marginBottom: 28 }}>Apne account mein login karo</p>
 
           {error && <div className="alert alert-error">{error}</div>}
@@ -122,28 +119,26 @@ export function RegisterPage() {
   };
 
   return (
-    <div style={{
+    <div className="access-page" style={{
       minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
       background: 'radial-gradient(ellipse at 70% 50%, rgba(201,168,76,0.06) 0%, transparent 60%), var(--bg)',
       padding: '20px',
     }}>
-      <div style={{ position: 'fixed', top: '10%', right: '5%', fontSize: 120, opacity: 0.03, transform: 'rotate(20deg)', pointerEvents: 'none' }}>🌳</div>
-      <div style={{ position: 'fixed', bottom: '10%', left: '5%', fontSize: 100, opacity: 0.03, transform: 'rotate(-15deg)', pointerEvents: 'none' }}>🌸</div>
 
-      <div style={{ width: '100%', maxWidth: 460 }}>
+      <div className="access-panel" style={{ width: '100%', maxWidth: 460 }}>
         <div style={{ textAlign: 'center', marginBottom: 32 }}>
           <Link to="/" style={{ textDecoration: 'none' }}>
             <div style={{ fontSize: 48, marginBottom: 8 }}>🌿</div>
-            <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 28, fontWeight: 700, color: 'var(--text)' }}>Kushwaha Baag</div>
+            <div style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 28, fontWeight: 700, color: 'var(--text)' }}>Kushwaha Baag</div>
             <div style={{ fontSize: 11, color: 'var(--gold)', letterSpacing: 3, textTransform: 'uppercase', marginTop: 2 }}>Premium Nursury</div>
           </Link>
         </div>
 
-        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 20, padding: '36px 32px', boxShadow: '0 24px 64px rgba(0,0,0,0.4)' }}>
+        <div className="access-card" style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 20, padding: '36px 32px', boxShadow: '0 24px 64px rgba(0,0,0,0.4)' }}>
 
           {step === 1 && (
             <>
-              <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 26, fontWeight: 600, marginBottom: 4 }}>Naya Account Banao</h2>
+              <h2 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 26, fontWeight: 600, marginBottom: 4 }}>Naya Account Banao</h2>
               <p style={{ color: 'var(--text-muted)', fontSize: 13, marginBottom: 28 }}>Hamare saath apna garden shuru karo 🌱</p>
               {error && <div className="alert alert-error">{error}</div>}
               <form onSubmit={handleSubmit}>
@@ -166,7 +161,7 @@ export function RegisterPage() {
 
           {step === 2 && (
             <>
-              <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 26, fontWeight: 600, marginBottom: 4 }}>Email Verify Karo</h2>
+              <h2 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 26, fontWeight: 600, marginBottom: 4 }}>Email Verify Karo</h2>
               <p style={{ color: 'var(--text-muted)', fontSize: 13, marginBottom: 24 }}>
                 <strong style={{ color: 'var(--gold)' }}>{form.email}</strong> pe OTP bheja hai
               </p>
@@ -247,20 +242,20 @@ export function ForgotPasswordPage() {
   const STEPS = ['Phone', 'OTP', 'New Password'];
 
   return (
-    <div style={{
+    <div className="access-page" style={{
       minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
       background: 'radial-gradient(ellipse at 50% 0%, rgba(201,168,76,0.08) 0%, transparent 60%), var(--bg)',
       padding: 20,
     }}>
-      <div style={{ width: '100%', maxWidth: 420 }}>
+      <div className="access-panel" style={{ width: '100%', maxWidth: 420 }}>
         <div style={{ textAlign: 'center', marginBottom: 32 }}>
           <Link to="/" style={{ textDecoration: 'none' }}>
             <div style={{ fontSize: 48, marginBottom: 8 }}>🌿</div>
-            <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 28, fontWeight: 700, color: 'var(--text)' }}>Kushwaha Baag</div>
+            <div style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 28, fontWeight: 700, color: 'var(--text)' }}>Kushwaha Baag</div>
           </Link>
         </div>
 
-        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 20, padding: '36px 32px', boxShadow: '0 24px 64px rgba(0,0,0,0.4)' }}>
+        <div className="access-card" style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 20, padding: '36px 32px', boxShadow: '0 24px 64px rgba(0,0,0,0.4)' }}>
 
           {/* Step indicator */}
           <div style={{ display: 'flex', justifyContent: 'center', gap: 8, marginBottom: 28 }}>
@@ -284,7 +279,7 @@ export function ForgotPasswordPage() {
           {/* Step 1: Phone */}
           {step === 1 && (
             <>
-              <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 24, fontWeight: 600, marginBottom: 4 }}>Password Bhul Gaye?</h2>
+              <h2 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 24, fontWeight: 600, marginBottom: 4 }}>Password Bhul Gaye?</h2>
               <p style={{ color: 'var(--text-muted)', fontSize: 13, marginBottom: 24 }}>Phone number daalo — OTP email pe aayega</p>
               <form onSubmit={sendOtp}>
                 <div className="form-group">
@@ -301,7 +296,7 @@ export function ForgotPasswordPage() {
           {/* Step 2: OTP */}
           {step === 2 && (
             <>
-              <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 24, fontWeight: 600, marginBottom: 4 }}>OTP Daalo</h2>
+              <h2 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 24, fontWeight: 600, marginBottom: 4 }}>OTP Daalo</h2>
               <p style={{ color: 'var(--text-muted)', fontSize: 13, marginBottom: 24 }}>Email pe 6-digit OTP aaya hoga</p>
               <form onSubmit={verifyOtp}>
                 <div className="form-group">
@@ -322,7 +317,7 @@ export function ForgotPasswordPage() {
           {/* Step 3: New Password */}
           {step === 3 && (
             <>
-              <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 24, fontWeight: 600, marginBottom: 4 }}>Naya Password</h2>
+              <h2 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 24, fontWeight: 600, marginBottom: 4 }}>Naya Password</h2>
               <p style={{ color: 'var(--text-muted)', fontSize: 13, marginBottom: 24 }}>Ab apna naya password set karo</p>
               {msg && <div className="alert alert-success">{msg}</div>}
               <form onSubmit={resetPassword}>

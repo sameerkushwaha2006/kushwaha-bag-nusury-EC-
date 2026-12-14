@@ -36,7 +36,7 @@ export function StaffDashboard() {
     <div style={{ padding: '0 8px' }}>
       {/* Header */}
       <div style={{ marginBottom: 28 }}>
-        <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(26px, 5vw, 32px)', fontWeight: 700, marginBottom: 4 }}>
+        <h1 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 'clamp(26px, 5vw, 32px)', fontWeight: 700, marginBottom: 4 }}>
           Namaste, {staff?.name?.split(' ')[0]}! 👷
         </h1>
         <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>Aaj ka kaam shuru karo</p>
@@ -82,7 +82,7 @@ export function StaffDashboard() {
       {stats.recentOrders?.length > 0 && (
         <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', overflow: 'hidden' }}>
           <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-            <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(18px, 4vw, 22px)', color: 'var(--gold)', margin: 0 }}>📦 Recent Orders</h3>
+            <h3 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 'clamp(18px, 4vw, 22px)', color: 'var(--gold)', margin: 0 }}>📦 Recent Orders</h3>
             <Link to="/staff/orders" style={{ fontSize: 13, color: 'var(--gold)', textDecoration: 'none', fontWeight: 600, padding: '6px 12px', background: 'rgba(201,168,76,0.1)', borderRadius: 20 }}>Sab dekho →</Link>
           </div>
           <div className="table-wrap" style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
@@ -141,7 +141,7 @@ export function StaffOrders() {
   return (
     <div style={{ padding: '0 8px' }}>
       <div style={{ marginBottom: 24 }}>
-        <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(26px, 5vw, 32px)', fontWeight: 700, marginBottom: 4 }}>📦 Orders</h1>
+        <h1 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 'clamp(26px, 5vw, 32px)', fontWeight: 700, marginBottom: 4 }}>📦 Orders</h1>
         <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>{orders.length} orders</p>
       </div>
 
@@ -185,7 +185,12 @@ export function StaffOrders() {
                     <td style={{ padding: '14px 16px' }}>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                         {o.items?.map(i => (
-                          <div key={i._id} style={{ fontSize: 13, color: 'var(--text-muted)' }}>• {i.name} <strong style={{ color: 'var(--text)' }}>× {i.quantity}</strong></div>
+                          <div key={i._id} style={{ fontSize: 13, color: 'var(--text-muted)' }}>
+                            {i.name} <strong style={{ color: 'var(--text)' }}>× {i.quantity}</strong>
+                            {i.batchAllocations?.length > 0 && (
+                              <div>{i.batchAllocations.map(batch => `${batch.batch} × ${batch.quantity}`).join(' · ')}</div>
+                            )}
+                          </div>
                         ))}
                       </div>
                     </td>
@@ -247,11 +252,16 @@ export function StaffStock() {
     const val = stockVals[id];
     if (!val) return;
     setUpdating(id);
-    await staffAPI.patch(`/products/${id}/stock`, { stock: Number(val) });
-    setMsg(`✅ ${name} ka stock ${val} update ho gaya!`);
-    setStockVals(v => ({ ...v, [id]: '' }));
-    await load(); setUpdating('');
-    setTimeout(() => setMsg(''), 3000);
+    try {
+      await staffAPI.patch(`/products/${id}/stock`, { stock: Number(val) });
+      setMsg(`✅ ${name} ka stock ${val} update ho gaya!`);
+      setStockVals(values => ({ ...values, [id]: '' }));
+      await load();
+    } catch (error) {
+      setMsg(error.response?.data?.message || 'Stock update nahi hua.');
+    } finally {
+      setUpdating('');
+    }
   };
 
   const StockRow = ({ p }) => (
@@ -262,6 +272,7 @@ export function StaffStock() {
           <div>
             <strong style={{ fontSize: 14 }}>{p.name}</strong>
             {p.nameHindi && <div style={{ fontSize: 12, color: 'var(--text-dim)', marginTop: 2 }}>{p.nameHindi}</div>}
+            <Link to={`/staff/products/${p._id}/stock`} style={{ color: 'var(--gold)', textDecoration: 'underline' }}>Stock history</Link>
           </div>
         </div>
       </td>
@@ -276,6 +287,7 @@ export function StaffStock() {
           <button className="btn btn-primary" style={{ padding: '8px 16px', borderRadius: 6, border: 'none', background: 'linear-gradient(135deg,var(--gold),var(--gold-dark))', color: '#fff', cursor: 'pointer', fontWeight: 700 }} onClick={() => updateStock(p._id, p.name)} disabled={updating === p._id}>
             {updating === p._id ? '⏳' : '✓ Save'}
           </button>
+          <Link className="btn btn-outline" to={`/staff/products/${p._id}/purchase-orders`}>Purchase orders</Link>
         </div>
       </td>
     </tr>
@@ -284,7 +296,7 @@ export function StaffStock() {
   return (
     <div style={{ padding: '0 8px' }}>
       <div style={{ marginBottom: 24 }}>
-        <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(26px, 5vw, 32px)', fontWeight: 700, marginBottom: 4 }}>📉 Stock Management</h1>
+        <h1 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 'clamp(26px, 5vw, 32px)', fontWeight: 700, marginBottom: 4 }}>📉 Stock Management</h1>
         <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>Products ka stock update karo</p>
       </div>
 
@@ -295,7 +307,7 @@ export function StaffStock() {
         {[['❌', 'Out of Stock', outOfStock.length, 'var(--danger)'], ['⚠️', 'Low Stock', lowStock.length, 'var(--warning)']].map(([icon, label, val, color]) => (
           <div key={label} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderTop: `3px solid ${color}`, borderRadius: 'var(--radius-lg)', padding: '24px 20px', textAlign: 'center', boxShadow: '0 4px 12px rgba(0,0,0,0.02)' }}>
             <div style={{ fontSize: 32, marginBottom: 12 }}>{icon}</div>
-            <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 36, fontWeight: 700, color, lineHeight: 1 }}>{val}</div>
+            <div style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 36, fontWeight: 700, color, lineHeight: 1 }}>{val}</div>
             <div style={{ fontSize: 14, color: 'var(--text-muted)', marginTop: 8, fontWeight: 600 }}>{label}</div>
           </div>
         ))}
@@ -334,7 +346,7 @@ export function StaffStock() {
       {outOfStock.length === 0 && lowStock.length === 0 && (
         <div className="empty-state" style={{ textAlign: 'center', padding: '60px 20px', background: 'var(--surface)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border)' }}>
           <div className="icon" style={{ fontSize: 60, marginBottom: 16 }}>✅</div>
-          <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 24, color: 'var(--gold)', marginBottom: 8 }}>Sab stock theek hai!</h3>
+          <h3 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 24, color: 'var(--gold)', marginBottom: 8 }}>Sab stock theek hai!</h3>
           <p style={{ color: 'var(--text-muted)' }}>Koi bhi product out of stock ya low stock nahi hai</p>
         </div>
       )}
@@ -386,14 +398,14 @@ export function StaffCoupons() {
   return (
     <div style={{ padding: '0 8px' }}>
       <div style={{ marginBottom: 28 }}>
-        <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(26px, 5vw, 32px)', fontWeight: 700, marginBottom: 4 }}>🎁 Coupon Management</h1>
+        <h1 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 'clamp(26px, 5vw, 32px)', fontWeight: 700, marginBottom: 4 }}>🎁 Coupon Management</h1>
         <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>{coupons.length} coupons</p>
       </div>
 
       <div className="coupons-grid">
         {/* Form Container */}
         <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: 'clamp(16px, 4vw, 24px)' }}>
-          <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 22, marginBottom: 20, color: 'var(--gold)' }}>
+          <h3 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 22, marginBottom: 20, color: 'var(--gold)' }}>
             {editing ? '✏️ Coupon Edit Karo' : '➕ Naya Coupon'}
           </h3>
           {msg && <div className={`alert alert-${msgType}`} style={{ padding: 12, borderRadius: 8, marginBottom: 16, fontSize: 14, background: msgType==='success'?'rgba(76,175,80,0.1)':'rgba(244,67,54,0.1)', color: msgType==='success'?'var(--success)':'var(--danger)' }}>{msg}</div>}
@@ -455,7 +467,7 @@ export function StaffCoupons() {
         {/* Coupons Table Container */}
         <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', overflow: 'hidden' }}>
           <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border)' }}>
-            <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 20, color: 'var(--gold)', margin: 0 }}>All Coupons</h3>
+            <h3 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 20, color: 'var(--gold)', margin: 0 }}>All Coupons</h3>
           </div>
           <div className="table-wrap" style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
             <table style={{ width: '100%', minWidth: '700px', borderCollapse: 'collapse' }}>

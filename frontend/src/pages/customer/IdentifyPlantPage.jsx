@@ -34,20 +34,22 @@ export default function IdentifyPlantPage() {
   };
 
   return (
-    <main className="container page-wrap">
-      <h1>Identify a plant</h1>
-      {available ? (
-        <form onSubmit={submit} style={{ display: 'grid', gap: 12, maxWidth: 480 }}>
-          <p>Choose a clear photo of the plant. The image is sent to OpenAI to suggest possible matches.</p>
-          <label>Plant photo (JPEG or PNG)
-            <input className="custom-input" type="file" accept="image/jpeg,image/png" required
-              onChange={event => { setPhoto(event.target.files[0]); setResult(''); setMessage(''); }} />
-          </label>
-          <button className="btn btn-primary" disabled={!photo || loading}>{loading ? 'Identifying…' : 'Identify plant'}</button>
-        </form>
-      ) : <p>Plant identification is currently unavailable.</p>}
-      {message && <p role="status">{message}</p>}
-      {result && <section aria-live="polite"><h2>Possible matches</h2><p style={{ whiteSpace: 'pre-wrap' }}>{result}</p></section>}
+    <main className="container page-wrap feature-page">
+      <article className="feature-panel">
+        <h1>Identify a plant</h1>
+        {available ? (
+          <form onSubmit={submit} style={{ display: 'grid', gap: 12, maxWidth: 480 }}>
+            <p>Choose a clear photo of the plant. The image is sent to OpenAI to suggest possible matches.</p>
+            <label>Plant photo (JPEG or PNG)
+              <input className="custom-input" type="file" accept="image/jpeg,image/png" required
+                onChange={event => { setPhoto(event.target.files[0]); setResult(''); setMessage(''); }} />
+            </label>
+            <button className="btn btn-primary" disabled={!photo || loading}>{loading ? 'Identifying…' : 'Identify plant'}</button>
+          </form>
+        ) : <p>Plant identification is currently unavailable.</p>}
+        {message && <p role="status">{message}</p>}
+        {result && <section aria-live="polite"><h2>Possible matches</h2><p style={{ whiteSpace: 'pre-wrap' }}>{result}</p></section>}
+      </article>
     </main>
   );
 }

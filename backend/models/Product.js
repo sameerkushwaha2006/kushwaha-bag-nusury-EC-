@@ -15,12 +15,39 @@ const productSchema = new mongoose.Schema({
   stock: { type: Number, required: true, default: 0, min: 0 },
   stockMovements: {
     type: [{
-      delta: Number, reason: String, batch: String, supplier: String,
+      delta: Number, reason: String, batch: String, supplier: String, purchaseOrderId: String,
       staff: String, createdAt: { type: Date, default: Date.now }
     }],
     select: false,
     default: undefined
   },
+  purchaseOrders: {
+    type: [{
+      _id: String,
+      supplier: String,
+      quantity: Number,
+      unitCostPaise: Number,
+      status: { type: String, enum: ['open', 'received', 'cancelled'] },
+      createdAt: Date,
+      createdBy: String,
+      closedAt: Date,
+      closedBy: String,
+      batch: String
+    }],
+    select: false,
+    default: undefined
+  },
+  stockBatches: {
+    type: [{
+      batch: String,
+      supplier: String,
+      quantity: { type: Number, min: 0 },
+      receivedAt: { type: Date, default: Date.now }
+    }],
+    default: undefined,
+    select: false
+  },
+  stockRevision: { type: Number, select: false },
   stockThreshold: { type: Number, default: 10 },
   sold: { type: Number, default: 0 },
 
@@ -51,5 +78,11 @@ const productSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 productSchema.index({ name: 'text', nameHindi: 'text', tags: 'text', description: 'text' });
+
+const publicCatalog = { partialFilterExpression: { isActive: true } };
+productSchema.index({ createdAt: -1 }, publicCatalog);
+productSchema.index({ category: 1, createdAt: -1 }, publicCatalog);
+productSchema.index({ isFeatured: 1, createdAt: -1 }, publicCatalog);
+productSchema.index({ sold: -1 }, publicCatalog);
 
 module.exports = mongoose.model('Product', productSchema);

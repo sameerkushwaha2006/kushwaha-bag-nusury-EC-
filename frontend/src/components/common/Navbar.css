@@ -375,3 +375,31 @@
   .category-bar { display: none; }
   .nav-icon-btn.wishlist-btn { display: none; }
 }
+.navbar, .navbar.scrolled {
+  background: #172f23;
+  border-color: #415f4e;
+  box-shadow: none;
+}
+.navbar-top-inner { gap: clamp(8px, 2vw, 24px); }
+.navbar .logo-name { font-family: 'Cormorant Garamond Variable', Georgia, serif; font-size: clamp(20px, 4.5vw, 28px); }
+.navbar .logo-sub { color: #ddd4ac; }
+.navbar .search-btn, .navbar .mob-search-btn { background: #dce7d7; color: #172f23; }
+.navbar .nav-language {
+  width: auto;
+  max-width: 82px;
+  padding: 5px 7px;
+  border: 1px solid #527260;
+  border-radius: 7px;
+  color: #fffdf5;
+  background: #203b2c;
+  font-size: 12px;
+}
+.navbar .cat-link { color: #d5e0d2; }
+.navbar .cat-link:hover { color: #fffdf5; }
+.navbar .category-bar { border-color: #415f4e; }
+.navbar .search-input { min-width: 0; }
+@media (max-width: 420px) {
+  .navbar .logo-icon { display: none; }
+  .navbar .navbar-actions { gap: 6px; }
+  .navbar .nav-language { max-width: 70px; }
+}

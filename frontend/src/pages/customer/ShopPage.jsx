@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { customerAPI } from '../../services/api';
+import { getCatalog } from '../../services/catalog';
 import { useLanguage } from '../../context/LanguageContext';
 import ProductCard from '../../components/product/ProductCard';
 
@@ -10,6 +10,7 @@ const CAT_ICONS = { indoor:'🪴', outdoor:'🌳', medicinal:'🌿', seasonal:'�
 export default function ShopPage() {
   const { text } = useLanguage();
   const [searchParams] = useSearchParams();
+  const locationQuery = searchParams.toString();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [total, setTotal] = useState(0);
@@ -26,35 +27,38 @@ export default function ShopPage() {
   });
 
   useEffect(() => {
-    setFilters(prev => ({
-      ...prev,
-      category: searchParams.get('category') || '',
-      search: searchParams.get('search') || '',
-      featured: searchParams.get('featured') || '',
-    }));
+    const params = new URLSearchParams(locationQuery);
+    const fromLocation = {
+      category: params.get('category') || '',
+      sort: params.get('sort') || '',
+      search: params.get('search') || '',
+      featured: params.get('featured') || ''
+    };
+    setFilters(previous => Object.entries(fromLocation).every(([key, value]) => previous[key] === value)
+      ? previous : { ...previous, ...fromLocation });
     setPage(1);
-  }, [searchParams.toString()]);
+  }, [locationQuery]);
 
   useEffect(() => {
-    const fetch = async () => {
-      setLoading(true);
-      try {
-        const p = new URLSearchParams();
-        if (filters.category) p.set('category', filters.category);
-        if (filters.search) p.set('search', filters.search);
-        if (filters.sort) p.set('sort', filters.sort);
-        if (filters.minPrice) p.set('minPrice', filters.minPrice);
-        if (filters.maxPrice) p.set('maxPrice', filters.maxPrice);
-        if (filters.featured) p.set('featured', filters.featured);
-        p.set('page', page); p.set('limit', 12);
-        const { data } = await customerAPI.get(`/products?${p}`);
+    const controller = new AbortController();
+    const params = new URLSearchParams({ page, limit: 12 });
+    for (const [key, value] of Object.entries(filters)) {
+      if (value) params.set(key, value);
+    }
+    setLoading(true);
+    getCatalog(`/products?${params}`, controller.signal)
+      .then(data => {
         setProducts(data.products || []);
         setTotal(data.total || 0);
         setPages(data.pages || 1);
-      } catch (e) { console.error(e); }
-      finally { setLoading(false); }
-    };
-    fetch();
+      })
+      .catch(error => {
+        if (!controller.signal.aborted) console.error(error);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
   }, [filters, page]);
 
   const apply = (key, val) => { setFilters(prev => ({ ...prev, [key]: val })); setPage(1); };
@@ -71,7 +75,7 @@ export default function ShopPage() {
         {/* Header & Mobile Filter Toggle */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24, flexWrap: 'wrap', gap: 12 }}>
           <div>
-            <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(26px, 6vw, 36px)', fontWeight: 700, textTransform: 'capitalize', color: 'var(--gold)', margin: 0 }}>
+            <h1 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 'clamp(26px, 6vw, 36px)', fontWeight: 700, textTransform: 'capitalize', color: 'var(--gold)', margin: 0 }}>
               {title}
             </h1>
             <p style={{ color: 'var(--text-muted)', fontSize: 14, marginTop: 4, fontWeight: 500 }}>{text(`${total} पौधे मिले`, `${total} plants found`)}</p>
@@ -175,7 +179,7 @@ export default function ShopPage() {
             ) : products.length === 0 ? (
               <div className="empty-state" style={{ textAlign: 'center', padding: '60px 20px', background: 'var(--surface)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border)' }}>
                 <div className="icon" style={{ fontSize: 60, marginBottom: 16 }}>🌿</div>
-                <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 24, color: 'var(--gold)', marginBottom: 8 }}>Koi poudha nahi mila</h3>
+                <h3 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 24, color: 'var(--gold)', marginBottom: 8 }}>Koi poudha nahi mila</h3>
                 <p style={{ color: 'var(--text-muted)' }}>Filter change karo ya search dobara karo</p>
                 <button className="btn btn-outline" style={{ marginTop: 20, padding: '10px 20px', borderRadius: 8, border: '1px solid var(--gold)', color: 'var(--gold)', background: 'transparent', fontWeight: 600, cursor: 'pointer' }} onClick={clear}>Clear Filters</button>
               </div>

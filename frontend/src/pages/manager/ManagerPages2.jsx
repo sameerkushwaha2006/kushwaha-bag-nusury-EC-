@@ -44,7 +44,7 @@ export function ManagerCustomers() {
   return (
     <div className="manager-container">
       <div style={{ marginBottom: 24 }}>
-        <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 32, fontWeight: 700, marginBottom: 4 }}>👥 Customers</h1>
+        <h1 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 32, fontWeight: 700, marginBottom: 4 }}>👥 Customers</h1>
         <p style={{ color: 'var(--text-muted)', fontSize: 13 }}>{customers.length} customers</p>
       </div>
 
@@ -139,7 +139,7 @@ export function ManagerCustomers() {
 
             {/* Penalty */}
             <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: 20, marginBottom: 14 }}>
-              <h4 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 18, marginBottom: 12, color: 'var(--warning)', fontWeight: 700 }}>⚠️ Penalty Issue Karo</h4>
+              <h4 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 18, marginBottom: 12, color: 'var(--warning)', fontWeight: 700 }}>⚠️ Penalty Issue Karo</h4>
               <div className="penalty-form" style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
                 <input className="form-control" placeholder="₹ Amount" type="number" value={penaltyForm.amount} onChange={e => setPenaltyForm(f => ({ ...f, amount: e.target.value }))} style={{ fontSize: 13, width: '30%' }} />
                 <input className="form-control" placeholder="Reason" value={penaltyForm.reason} onChange={e => setPenaltyForm(f => ({ ...f, reason: e.target.value }))} style={{ fontSize: 13, flex: 1 }} />
@@ -155,7 +155,7 @@ export function ManagerCustomers() {
             {/* Recent Orders */}
             {selectedOrders.length > 0 && (
               <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: 20 }}>
-                <h4 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 18, marginBottom: 12, color: 'var(--gold)', fontWeight: 700 }}>📦 Recent Orders</h4>
+                <h4 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 18, marginBottom: 12, color: 'var(--gold)', fontWeight: 700 }}>📦 Recent Orders</h4>
                 {selectedOrders.slice(0, 5).map(o => (
                   <div key={o._id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: '1px solid var(--border)', fontSize: 13 }}>
                     <strong style={{ color: 'var(--gold)' }}>{o.orderNumber}</strong>
@@ -216,7 +216,7 @@ export function ManagerOrders() {
   return (
     <div>
       <div style={{ marginBottom: 24 }}>
-        <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 32, fontWeight: 700, marginBottom: 4 }}>📦 All Orders</h1>
+        <h1 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 32, fontWeight: 700, marginBottom: 4 }}>📦 All Orders</h1>
         {returnMessage && <p role="status">{returnMessage}</p>}
         <p style={{ color: 'var(--text-muted)', fontSize: 13 }}>{orders.length} orders</p>
       </div>
@@ -287,7 +287,7 @@ export function ManagerStock() {
   return (
     <div>
       <div style={{ marginBottom: 24 }}>
-        <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 32, fontWeight: 700, marginBottom: 4 }}>📉 Stock Analysis</h1>
+        <h1 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 32, fontWeight: 700, marginBottom: 4 }}>📉 Stock Analysis</h1>
         <p style={{ color: 'var(--text-muted)', fontSize: 13 }}>Products ka stock overview</p>
       </div>
 
@@ -296,7 +296,7 @@ export function ManagerStock() {
         {[['❌','Out of Stock', analysis.summary.outOfStockCount,'var(--danger)'],['⚠️','Low Stock', analysis.summary.lowStockCount,'var(--warning)'],['✅','Healthy', analysis.summary.healthyCount,'var(--success)']].map(([icon,label,val,color]) => (
           <div key={label} style={{ background: 'var(--surface)', border: `1px solid var(--border)`, borderTop: `4px solid ${color}`, borderRadius: 'var(--radius-lg)', padding: '24px', textAlign: 'center', boxShadow: '0 4px 12px rgba(0,0,0,0.03)' }}>
             <div style={{ fontSize: 32, marginBottom: 12 }}>{icon}</div>
-            <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 36, fontWeight: 700, color }}>{val}</div>
+            <div style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 36, fontWeight: 700, color }}>{val}</div>
             <div style={{ fontSize: 14, color: 'var(--text-muted)', marginTop: 4, fontWeight: 600 }}>{label}</div>
           </div>
         ))}
@@ -305,7 +305,7 @@ export function ManagerStock() {
       {/* Suggestions */}
       {analysis.suggestions?.length > 0 && (
         <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: 24, marginBottom: 24, boxShadow: '0 4px 12px rgba(0,0,0,0.02)' }}>
-          <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 22, marginBottom: 16, color: 'var(--gold)', fontWeight: 700 }}>💡 Suggestions</h3>
+          <h3 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 22, marginBottom: 16, color: 'var(--gold)', fontWeight: 700 }}>💡 Suggestions</h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {analysis.suggestions.map((s, i) => (
               <div key={i} style={{ display: 'flex', gap: 14, alignItems: 'center', padding: '12px 16px', background: 'var(--surface2)', borderRadius: 8, fontSize: 14 }}>
@@ -404,9 +404,9 @@ export function ManagerNotifications() {
     <div>
       <div className="notif-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, flexWrap: 'wrap', gap: 16 }}>
         <div>
-          <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 32, fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center' }}>
+          <h1 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 32, fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center' }}>
             🔔 Notifications
-            {unreadCount > 0 && <span style={{ background: 'var(--danger)', color: '#fff', borderRadius: 50, padding: '2px 10px', fontSize: 14, marginLeft: 12, fontFamily: "'DM Sans',sans-serif", fontWeight: 800 }}>{unreadCount}</span>}
+            {unreadCount > 0 && <span style={{ background: 'var(--danger)', color: '#fff', borderRadius: 50, padding: '2px 10px', fontSize: 14, marginLeft: 12, fontFamily: "'DM Sans Variable',sans-serif", fontWeight: 800 }}>{unreadCount}</span>}
           </h1>
           <p style={{ color: 'var(--text-muted)', fontSize: 13, marginTop: 4 }}>{notifs.length} total notifications</p>
         </div>
@@ -465,7 +465,7 @@ export function ManagerNotifications() {
         {filtered.length === 0 && (
           <div className="empty-state" style={{ textAlign: 'center', padding: '60px 20px', background: 'var(--surface)', borderRadius: 'var(--radius-lg)', border: '1px dashed var(--border)' }}>
             <div className="icon" style={{ fontSize: 48, marginBottom: 16, opacity: 0.5 }}>🔕</div>
-            <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 24, marginBottom: 8, color: 'var(--text)' }}>Koi notification nahi hai</h3>
+            <h3 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 24, marginBottom: 8, color: 'var(--text)' }}>Koi notification nahi hai</h3>
             <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>{filter === 'unread' ? 'Sab read kar liye! Ekdum clean inbux.' : 'Abhi tak koi nayi notification nahi aayi.'}</p>
           </div>
         )}

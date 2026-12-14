@@ -27,7 +27,7 @@ export function ProductCardWishlist({ product: p }) {
         <div style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
           <div style={{ fontWeight: 700, fontSize: 'clamp(14px, 3vw, 16px)', marginBottom: 4, color: 'var(--text)' }}>{p.name}</div>
           <div style={{ color: 'var(--gold)', fontSize: 12, textTransform: 'capitalize', marginBottom: 8, flexGrow: 1 }}>{p.category}</div>
-          <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(18px, 4vw, 22px)', fontWeight: 700, color: 'var(--gold-light)' }}>₹{price}</div>
+          <div style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 'clamp(18px, 4vw, 22px)', fontWeight: 700, color: 'var(--gold-light)' }}>₹{price}</div>
         </div>
       </div>
     </a>
@@ -48,7 +48,7 @@ export function OrderSuccessPage() {
     }}>
       <div style={{ textAlign: 'center', maxWidth: 480, background: 'var(--surface)', padding: '40px 20px', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border)', boxShadow: '0 10px 30px rgba(0,0,0,0.05)' }}>
         <div style={{ fontSize: 'clamp(60px, 15vw, 80px)', marginBottom: 20, animation: 'bounceIn .6s ease' }}>🎉</div>
-        <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(32px, 8vw, 40px)', fontWeight: 700, marginBottom: 12, color: '#81c784' }}>
+        <h1 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 'clamp(32px, 8vw, 40px)', fontWeight: 700, marginBottom: 12, color: '#81c784' }}>
           Order Ho Gaya!
         </h1>
         <p style={{ color: 'var(--text-muted)', fontSize: 'clamp(14px, 4vw, 16px)', marginBottom: 12, lineHeight: 1.6 }}>
@@ -118,14 +118,14 @@ export function OrdersPage() {
   return (
     <div className="container page-wrap" style={{ padding: '0 12px', maxWidth: 1200, margin: '0 auto' }}>
       <div className="page-header" style={{ marginBottom: 24 }}>
-        <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(28px, 6vw, 36px)', fontWeight: 700 }}>{text('📦 मेरे ऑर्डर', '📦 My orders')}</h1>
+        <h1 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 'clamp(28px, 6vw, 36px)', fontWeight: 700 }}>{text('📦 मेरे ऑर्डर', '📦 My orders')}</h1>
         <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>{orders.length} orders total</p>
       </div>
 
       {orders.length === 0 ? (
         <div className="empty-state" style={{ textAlign: 'center', padding: '60px 20px', background: 'var(--surface)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border)' }}>
           <div className="icon" style={{ fontSize: 60, marginBottom: 16 }}>📦</div>
-          <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 24, color: 'var(--gold)', marginBottom: 8 }}>{text('अभी कोई ऑर्डर नहीं है', 'No orders yet')}</h3>
+          <h3 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 24, color: 'var(--gold)', marginBottom: 8 }}>{text('अभी कोई ऑर्डर नहीं है', 'No orders yet')}</h3>
           <p style={{ color: 'var(--text-muted)' }}>{text('अपना पहला ऑर्डर करें', 'Place your first order')}</p>
           <Link to="/shop" className="btn btn-primary" style={{ marginTop: 20, display: 'inline-block', padding: '12px 24px', borderRadius: 8, fontWeight: 600 }}>🌿 Shop Karo</Link>
         </div>
@@ -145,7 +145,7 @@ export function OrdersPage() {
                 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
                   <div style={{ flex: '1 1 min-content' }}>
-                    <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(18px, 4vw, 20px)', fontWeight: 700, color: 'var(--gold)' }}>
+                    <div style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 'clamp(18px, 4vw, 20px)', fontWeight: 700, color: 'var(--gold)' }}>
                       {order.orderNumber}
                     </div>
                     <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>
@@ -159,7 +159,7 @@ export function OrdersPage() {
                     <span className={`status-badge status-${order.orderStatus}`} style={{ padding: '4px 10px', borderRadius: 20, fontSize: 12, fontWeight: 600, background: 'var(--surface2)' }}>
                       {STATUS_LABELS[order.orderStatus]}
                     </span>
-                    <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(18px, 4vw, 22px)', fontWeight: 700, color: 'var(--gold-light)' }}>
+                    <div style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 'clamp(18px, 4vw, 22px)', fontWeight: 700, color: 'var(--gold-light)' }}>
                       ₹{order.totalAmount}
                     </div>
                   </div>
@@ -172,7 +172,7 @@ export function OrdersPage() {
           {selected && (
             <div className="detail-panel" style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: 'clamp(16px, 4vw, 24px)', position: 'sticky', top: 90 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-                <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(20px, 5vw, 24px)', color: 'var(--gold)', margin: 0 }}>{selected.orderNumber}</h3>
+                <h3 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 'clamp(20px, 5vw, 24px)', color: 'var(--gold)', margin: 0 }}>{selected.orderNumber}</h3>
                 <button onClick={() => setSelected(null)} style={{ background: 'var(--surface2)', border: 'none', color: 'var(--text)', cursor: 'pointer', width: 32, height: 32, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'background .2s' }}>✕</button>
               </div>
 
@@ -242,7 +242,7 @@ export function OrdersPage() {
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid var(--border)', paddingTop: 12, alignItems: 'center' }}>
                   <span style={{ fontWeight: 700 }}>Total Amount</span>
-                  <span style={{ color: 'var(--gold-light)', fontFamily: "'Cormorant Garamond',serif", fontSize: 22, fontWeight: 700 }}>₹{selected.totalAmount}</span>
+                  <span style={{ color: 'var(--gold-light)', fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 22, fontWeight: 700 }}>₹{selected.totalAmount}</span>
                 </div>
               </div>
 
@@ -281,7 +281,7 @@ export function OrdersPage() {
 // ──────────────────────────────
 export function ProfilePage() {
   const { text } = useLanguage();
-  const { user, updateProfile } = useCustomerAuth();
+  const { user, refreshUser, logout } = useCustomerAuth();
   const [form, setForm] = useState({ name: user?.name || '', email: user?.email || '', phone: user?.phone || '' });
   const [pwForm, setPwForm] = useState({ current: '', newPw: '', confirm: '' });
   const [msg, setMsg] = useState('');
@@ -294,7 +294,8 @@ export function ProfilePage() {
   const saveProfile = async () => {
     setLoading(true); setMsg('');
     try {
-      await customerAPI.put('/customer/auth/profile', { name: form.name, email: form.email });
+      await customerAPI.put('/customer/auth/profile', { name: form.name });
+      await refreshUser();
       setMsg('✅ Profile update ho gaya!');
     } catch { setMsg('❌ Update nahi hua'); }
     setLoading(false);
@@ -304,16 +305,17 @@ export function ProfilePage() {
     if (pwForm.newPw !== pwForm.confirm) return setPwMsg('❌ Passwords match nahi kar rahe!');
     setPwMsg('');
     try {
-      await customerAPI.put('/customer/auth/change-password', { currentPassword: pwForm.current, newPassword: pwForm.newPw });
+      await customerAPI.put('/customer/auth/password', { currentPassword: pwForm.current, newPassword: pwForm.newPw });
       setPwMsg('✅ Password change ho gaya!');
       setPwForm({ current: '', newPw: '', confirm: '' });
+      await logout();
     } catch (e) { setPwMsg(`❌ ${e.response?.data?.message || 'Error'}`); }
   };
 
   return (
     <div className="container page-wrap" style={{ padding: '0 12px', maxWidth: 1000, margin: '0 auto' }}>
       <div className="page-header" style={{ marginBottom: 24 }}>
-        <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(28px, 6vw, 36px)', fontWeight: 700 }}>{text('👤 मेरी प्रोफ़ाइल', '👤 My profile')}</h1>
+        <h1 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 'clamp(28px, 6vw, 36px)', fontWeight: 700 }}>{text('👤 मेरी प्रोफ़ाइल', '👤 My profile')}</h1>
       </div>
 
       {/* Stats - Auto fitting Grid */}
@@ -332,7 +334,7 @@ export function ProfilePage() {
           onMouseLeave={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = 'none'; }}
           >
             <div style={{ fontSize: 32, marginBottom: 12 }}>{icon}</div>
-            <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(24px, 5vw, 28px)', fontWeight: 700, color: 'var(--gold-light)' }}>{val}</div>
+            <div style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 'clamp(24px, 5vw, 28px)', fontWeight: 700, color: 'var(--gold-light)' }}>{val}</div>
             <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 6, fontWeight: 500 }}>{label}</div>
           </div>
         ))}
@@ -341,7 +343,7 @@ export function ProfilePage() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))', gap: 24 }}>
         {/* Edit Profile */}
         <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: 'clamp(16px, 4vw, 24px)' }}>
-          <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 22, marginBottom: 20, color: 'var(--gold)' }}>{text('✏️ प्रोफ़ाइल संपादित करें', '✏️ Edit profile')}</h3>
+          <h3 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 22, marginBottom: 20, color: 'var(--gold)' }}>{text('✏️ प्रोफ़ाइल संपादित करें', '✏️ Edit profile')}</h3>
           {msg && <div style={{ padding: 12, borderRadius: 8, marginBottom: 16, fontSize: 14, background: msg.startsWith('✅') ? 'rgba(76,175,80,0.1)' : 'rgba(244,67,54,0.1)', color: msg.startsWith('✅') ? 'var(--success)' : 'var(--danger)' }}>{msg}</div>}
           
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -355,8 +357,9 @@ export function ProfilePage() {
             </div>
             <div className="form-group" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <label style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>Email</label>
-              <input className="form-control" type="email" value={form.email} onChange={set('email')} placeholder="aapka@email.com" style={{ padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg)', width: '100%', boxSizing: 'border-box', color: 'var(--text)' }} />
+              <input className="form-control" type="email" value={form.email} readOnly autoComplete="email" style={{ padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg)', width: '100%', boxSizing: 'border-box', color: 'var(--text)' }} />
             </div>
+            <p>{text('ईमेल बदलने के लिए सहायता से संपर्क करें।', 'Contact support to change your verified email address.')}</p>
             <button className="btn btn-primary" onClick={saveProfile} disabled={loading} style={{ padding: '14px', borderRadius: 8, border: 'none', background: 'linear-gradient(135deg,var(--gold),var(--gold-dark))', color: '#fff', fontWeight: 700, cursor: 'pointer', marginTop: 8 }}>
               {loading ? '⏳ Saving...' : '💾 Save Karo'}
             </button>
@@ -365,7 +368,7 @@ export function ProfilePage() {
 
         {/* Change Password */}
         <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: 'clamp(16px, 4vw, 24px)' }}>
-          <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 22, marginBottom: 20, color: 'var(--gold)' }}>🔐 Password Change Karo</h3>
+          <h3 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 22, marginBottom: 20, color: 'var(--gold)' }}>🔐 Password Change Karo</h3>
           {pwMsg && <div style={{ padding: 12, borderRadius: 8, marginBottom: 16, fontSize: 14, background: pwMsg.startsWith('✅') ? 'rgba(76,175,80,0.1)' : 'rgba(244,67,54,0.1)', color: pwMsg.startsWith('✅') ? 'var(--success)' : 'var(--danger)' }}>{pwMsg}</div>}
           
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -411,14 +414,14 @@ export function WishlistPage() {
   return (
     <div className="container page-wrap" style={{ padding: '0 12px', maxWidth: 1200, margin: '0 auto' }}>
       <div className="page-header" style={{ marginBottom: 24 }}>
-        <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(28px, 6vw, 36px)', fontWeight: 700 }}>❤️ Meri Wishlist</h1>
+        <h1 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 'clamp(28px, 6vw, 36px)', fontWeight: 700 }}>❤️ Meri Wishlist</h1>
         <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>{wishlist.length} items saved</p>
       </div>
       
       {wishlist.length === 0 ? (
         <div className="empty-state" style={{ textAlign: 'center', padding: '60px 20px', background: 'var(--surface)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border)' }}>
           <div className="icon" style={{ fontSize: 60, marginBottom: 16 }}>💚</div>
-          <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 24, color: 'var(--gold)', marginBottom: 8 }}>Wishlist Khali Hai</h3>
+          <h3 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 24, color: 'var(--gold)', marginBottom: 8 }}>Wishlist Khali Hai</h3>
           <p style={{ color: 'var(--text-muted)' }}>Products pe ❤️ click karo save karne ke liye</p>
           <Link to="/shop" className="btn btn-primary" style={{ marginTop: 20, display: 'inline-block', padding: '12px 24px', borderRadius: 8, fontWeight: 600 }}>🌿 Shop Karo</Link>
         </div>

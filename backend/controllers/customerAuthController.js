@@ -1,76 +1,81 @@
+const { issueSession } = require('../utils/authSession');
 const Customer = require('../models/Customer');
 const jwt = require('jsonwebtoken');
+const bcrypt = require('bcryptjs');
+const { issueOtp, matchesOtp } = require('../utils/otp');
+const { sendOtpEmail, sendWelcomeEmail } = require('../utils/emailService');
 
-const genToken = (id, role) =>
-  jwt.sign({ id, role }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRE || '7d' });
-
-// REGISTER
-// STEP 1: Validate + Send OTP (don't create account yet)
-exports.register = async (req, res) => {
-  try {
-    const { name, phone, email, password } = req.body;
-    if (!name || !phone || !password || !email)
-      return res.status(400).json({ success: false, message: 'Sab fields fill karo' });
-    if (!/^\d{10}$/.test(phone))
-      return res.status(400).json({ success: false, message: 'Phone number 10 digit ka hona chahiye' });
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
-      return res.status(400).json({ success: false, message: 'Valid email format daalo (e.g. name@gmail.com)' });
-    if (password.length < 6)
-      return res.status(400).json({ success: false, message: 'Password 6+ characters hona chahiye' });
-    const phoneExists = await Customer.findOne({ phone });
-    if (phoneExists) return res.status(400).json({ success: false, message: 'Yeh phone pehle se registered hai' });
-    const emailExists = await Customer.findOne({ email });
-    if (emailExists) return res.status(400).json({ success: false, message: 'Yeh email pehle se registered hai' });
-
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    const { sendOtpEmail } = require('../utils/emailService');
-    try {
-      await sendOtpEmail(email, otp, name);
-    } catch(emailErr) {
-      return res.status(500).json({ success: false, message: `Email nahi gaya: ${emailErr.message}` });
-    }
-
-    // Store temp data in a pending customer (unverified)
-    await Customer.findOneAndDelete({ email, isEmailVerified: false }); // clean old unverified
-    const customer = await Customer.create({ name, phone, email, password, isEmailVerified: false, regOtp: otp, regOtpExpiry: new Date(Date.now() + 10*60*1000) });
-
-    res.json({ success: true, message: `OTP bhej diya ${email} pe`, customerId: customer._id });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+const validPhone = phone => typeof phone === 'string' && /^\d{10}$/.test(phone);
+const validEmail = email => typeof email === 'string' && email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+const validPassword = password => typeof password === 'string' && password.length >= 6 && Buffer.byteLength(password) <= 72;
+const authError = (res, error) => {
+  console.error('Customer authentication failed:', error.name);
+  return res.status(500).json({ success: false, message: 'Request complete nahi hui. Dobara try karo.' });
 };
 
-// STEP 2: Verify OTP → activate account
+const genToken = customer =>
+  jwt.sign({ id: customer._id, role: 'customer', version: customer.sessionVersion }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRE || '7d' });
+
+exports.register = async (req, res) => {
+  try {
+    const { name, phone, password } = req.body;
+    const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    if (typeof name !== 'string' || !name.trim() || name.length > 120 || !validPhone(phone) ||
+        !validEmail(email) || !validPassword(password)) {
+      return res.status(400).json({ success: false, message: 'Valid name, phone, email aur password daalo' });
+    }
+    let customer = await Customer.findOne({ $or: [{ phone }, { email }] });
+    if (customer) {
+      if (customer.isEmailVerified || customer.email !== email || customer.phone !== phone ||
+          !(await customer.matchPassword(password))) {
+        return res.status(409).json({ success: false, message: 'In details se registration available nahi hai' });
+      }
+    } else {
+      customer = await Customer.create({ name: name.trim(), phone, email, password, isEmailVerified: false });
+    }
+
+    const otp = issueOtp(customer.id, 'registration');
+    const pending = await Customer.updateOne({ _id: customer.id, isEmailVerified: false }, {
+      $set: { regOtp: otp.hash, regOtpExpiry: otp.expiry }
+    });
+    if (!pending.matchedCount) return res.status(409).json({ success: false, message: 'Account already verified' });
+    await sendOtpEmail(email, otp.code, customer.name);
+    return res.json({ success: true, message: 'Verification code email par bheja gaya', customerId: customer.id });
+  } catch (error) {
+    if (error.code === 11000) return res.status(409).json({ success: false, message: 'In details se registration available nahi hai' });
+    return authError(res, error);
+  }
+};
+
 exports.verifyRegOtp = async (req, res) => {
   try {
     const { email, otp } = req.body;
-    const customer = await Customer.findOne({ email: email.toLowerCase(), isEmailVerified: false });
-    if (!customer) return res.status(404).json({ success: false, message: 'Account nahi mila ya pehle se verified hai' });
-    if (String(customer.regOtp).trim() !== String(otp).trim())
-      return res.status(400).json({ success: false, message: 'OTP galat hai' });
-    if (customer.regOtpExpiry < Date.now())
-      return res.status(400).json({ success: false, message: 'OTP expire ho gaya, dobara register karo' });
-
-    customer.isEmailVerified = true;
-    customer.regOtp = undefined;
-    customer.regOtpExpiry = undefined;
-    await customer.save();
-
-    // Send welcome email
-    const { sendWelcomeEmail } = require('../utils/emailService');
+    if (!validEmail(email)) return res.status(400).json({ success: false, message: 'Valid email daalo' });
+    const pending = await Customer.findOne({ email: email.toLowerCase(), isEmailVerified: false })
+      .select('+regOtp +regOtpExpiry');
+    if (!pending || !matchesOtp(pending.id, 'registration', otp, pending.regOtp, pending.regOtpExpiry)) {
+      return res.status(400).json({ success: false, message: 'OTP galat hai ya expire ho gaya' });
+    }
+    const customer = await Customer.findOneAndUpdate(
+      { _id: pending.id, isEmailVerified: false, regOtp: pending.regOtp, regOtpExpiry: { $gt: new Date() } },
+      { $set: { isEmailVerified: true }, $unset: { regOtp: 1, regOtpExpiry: 1 } },
+      { returnDocument: 'after' }
+    );
+    if (!customer) return res.status(400).json({ success: false, message: 'OTP galat hai ya expire ho gaya' });
     sendWelcomeEmail(customer.email, customer.name);
-
-    res.json({
+    return res.json({
       success: true,
-      token: genToken(customer._id, 'customer'),
+      ...issueSession(res, 'customer', genToken(customer)),
       customer: { _id: customer._id, name: customer.name, phone: customer.phone, email: customer.email, role: 'customer', loyaltyPoints: 0 }
     });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (error) { return authError(res, error); }
 };
 
 // LOGIN
 exports.login = async (req, res) => {
   try {
     const { phone, password } = req.body;
-    if (!phone || !password)
+    if (!validPhone(phone) || typeof password !== 'string' || Buffer.byteLength(password) > 72)
       return res.status(400).json({ success: false, message: 'Phone aur password dalo' });
     const customer = await Customer.findOne({ phone });
     if (!customer || !(await customer.matchPassword(password)))
@@ -83,10 +88,10 @@ exports.login = async (req, res) => {
     await customer.save({ validateBeforeSave: false });
     res.json({
       success: true,
-      token: genToken(customer._id, 'customer'),
+      ...issueSession(res, 'customer', genToken(customer)),
       customer: { _id: customer._id, name: customer.name, phone: customer.phone, email: customer.email, role: 'customer', loyaltyPoints: customer.loyaltyPoints, totalOrders: customer.totalOrders }
     });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { return authError(res, err); }
 };
 
 // GET ME
@@ -99,22 +104,34 @@ exports.getMe = async (req, res) => {
 exports.updateProfile = async (req, res) => {
   try {
     const { name, email } = req.body;
-    const customer = await Customer.findByIdAndUpdate(req.customer._id, { name, email }, { new: true }).select('-password');
+    if (email !== undefined && (typeof email !== 'string' || email.trim().toLowerCase() !== (req.customer.email || ''))) {
+      return res.status(400).json({ success: false, message: 'For an email change, contact support so the new address can be verified.' });
+    }
+    if (typeof name !== 'string' || !name.trim() || name.length > 120) {
+      return res.status(400).json({ success: false, message: 'Valid name daalo' });
+    }
+    const customer = await Customer.findByIdAndUpdate(req.customer._id, { name: name.trim() }, { returnDocument: 'after' }).select('-password');
     res.json({ success: true, customer });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { return authError(res, err); }
 };
 
 // CHANGE PASSWORD
 exports.changePassword = async (req, res) => {
   try {
     const { currentPassword, newPassword } = req.body;
+    if (typeof currentPassword !== 'string' || !validPassword(newPassword)) {
+      return res.status(400).json({ success: false, message: 'Valid current aur new password daalo' });
+    }
     const customer = await Customer.findById(req.customer._id);
     if (!(await customer.matchPassword(currentPassword)))
       return res.status(400).json({ success: false, message: 'Current password galat hai' });
-    customer.password = newPassword;
-    await customer.save();
+    const password = await bcrypt.hash(newPassword, 12);
+    const changed = await Customer.updateOne({ _id: customer.id, password: customer.password }, {
+      $set: { password }, $inc: { sessionVersion: 1 }, $unset: { resetOtp: 1, resetOtpExpiry: 1 }
+    });
+    if (!changed.modifiedCount) return res.status(409).json({ success: false, message: 'Password changed. Dobara login karo.' });
     res.json({ success: true, message: 'Password change ho gaya' });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { return authError(res, err); }
 };
 
 // ADD ADDRESS
@@ -125,7 +142,7 @@ exports.addAddress = async (req, res) => {
     customer.addresses.push(req.body);
     await customer.save();
     res.json({ success: true, addresses: customer.addresses });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { return authError(res, err); }
 };
 
 // TOGGLE WISHLIST
@@ -138,62 +155,50 @@ exports.toggleWishlist = async (req, res) => {
     else { customer.wishlist.push(req.params.productId); added = true; }
     await customer.save();
     res.json({ success: true, added, wishlistCount: customer.wishlist.length });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) { return authError(res, err); }
 };
 
-// FORGOT PASSWORD - Send OTP
 exports.forgotPassword = async (req, res) => {
   try {
     const { phone } = req.body;
-    const customer = await Customer.findOne({ phone });
-    if (!customer) return res.status(404).json({ success: false, message: 'Is phone se koi account nahi hai' });
-    if (!customer.email) return res.status(400).json({ success: false, message: 'Is account mein email nahi hai. Staff se contact karo.' });
-
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    customer.resetOtp = otp;
-    customer.resetOtpExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 min
-    await customer.save();
-
-    const { sendOtpEmail } = require('../utils/emailService');
-    await sendOtpEmail(customer.email, otp, customer.name);
-
-    // Mask email for display
-    const masked = customer.email.replace(/(.{2})(.*)(@.*)/, '$1***$3');
-    res.json({ success: true, message: `OTP bhej diya ${masked} pe` });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+    if (!validPhone(phone)) return res.status(400).json({ success: false, message: 'Valid phone number daalo' });
+    const customer = await Customer.findOne({ phone, isEmailVerified: true, isActive: true, isBlocked: false });
+    if (customer?.email) {
+      const otp = issueOtp(customer.id, 'customer-reset');
+      await Customer.updateOne({ _id: customer.id }, { $set: { resetOtp: otp.hash, resetOtpExpiry: otp.expiry } });
+      await sendOtpEmail(customer.email, otp.code, customer.name).catch(() => console.error('Customer reset email delivery failed'));
+    }
+    return res.json({ success: true, message: 'Agar account eligible hai, OTP registered email par bheja gaya hai.' });
+  } catch (error) { return authError(res, error); }
 };
 
-// VERIFY OTP
+async function findResetCustomer(phone, otp) {
+  if (!validPhone(phone)) return null;
+  const customer = await Customer.findOne({ phone, isEmailVerified: true, isActive: true, isBlocked: false })
+    .select('+resetOtp +resetOtpExpiry');
+  return customer && matchesOtp(customer.id, 'customer-reset', otp, customer.resetOtp, customer.resetOtpExpiry) ? customer : null;
+}
+
 exports.verifyOtp = async (req, res) => {
   try {
-    const { phone, otp } = req.body;
-    const customer = await Customer.findOne({ phone });
-    if (!customer) return res.status(404).json({ success: false, message: 'Account nahi mila' });
-    if (!customer.resetOtp || customer.resetOtp !== otp)
-      return res.status(400).json({ success: false, message: 'OTP galat hai' });
-    if (customer.resetOtpExpiry < Date.now())
-      return res.status(400).json({ success: false, message: 'OTP expire ho gaya, dobara try karo' });
-
-    res.json({ success: true, message: 'OTP sahi hai!' });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+    const customer = await findResetCustomer(req.body.phone, req.body.otp);
+    if (!customer) return res.status(400).json({ success: false, message: 'OTP galat hai ya expire ho gaya' });
+    return res.json({ success: true, message: 'OTP sahi hai!' });
+  } catch (error) { return authError(res, error); }
 };
 
-// RESET PASSWORD
 exports.resetPassword = async (req, res) => {
   try {
     const { phone, otp, newPassword } = req.body;
-    const customer = await Customer.findOne({ phone });
-    if (!customer) return res.status(404).json({ success: false, message: 'Account nahi mila' });
-    if (!customer.resetOtp || customer.resetOtp !== otp)
-      return res.status(400).json({ success: false, message: 'OTP galat hai' });
-    if (customer.resetOtpExpiry < Date.now())
-      return res.status(400).json({ success: false, message: 'OTP expire ho gaya' });
-
-    customer.password = newPassword;
-    customer.resetOtp = undefined;
-    customer.resetOtpExpiry = undefined;
-    await customer.save();
-
-    res.json({ success: true, message: 'Password reset ho gaya! Ab login karo.' });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+    if (!validPassword(newPassword)) return res.status(400).json({ success: false, message: 'Valid new password daalo' });
+    const customer = await findResetCustomer(phone, otp);
+    if (!customer) return res.status(400).json({ success: false, message: 'OTP galat hai ya expire ho gaya' });
+    const password = await bcrypt.hash(newPassword, 12);
+    const result = await Customer.updateOne(
+      { _id: customer.id, resetOtp: customer.resetOtp, resetOtpExpiry: { $gt: new Date() } },
+      { $set: { password }, $unset: { resetOtp: 1, resetOtpExpiry: 1 }, $inc: { sessionVersion: 1 } }
+    );
+    if (!result.modifiedCount) return res.status(400).json({ success: false, message: 'OTP galat hai ya expire ho gaya' });
+    return res.json({ success: true, message: 'Password reset ho gaya! Ab login karo.' });
+  } catch (error) { return authError(res, error); }
 };

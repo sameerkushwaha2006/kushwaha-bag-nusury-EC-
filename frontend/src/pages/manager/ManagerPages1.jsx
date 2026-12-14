@@ -26,7 +26,7 @@ export function ManagerDashboard() {
   const STATS = [
     { label: 'Aaj ke Orders', value: stats.todayOrders, icon: '📦', color: 'var(--info)' },
     { label: 'Aaj ki Kamai', value: '₹' + stats.todayRevenue, icon: '💰', color: 'var(--gold)' },
-    { label: 'Hafte ke Orders', value: stats.weekOrders, icon: '📊', color: '#ce93d8' },
+    { label: 'Hafte ke Orders', value: stats.weekOrders, icon: '📊', color: '#745084' },
     { label: 'Hafte ki Kamai', value: '₹' + stats.weekRevenue, icon: '💹', color: 'var(--gold-light)' },
     { label: 'Total Revenue', value: '₹' + stats.totalRevenue, icon: '🏦', color: 'var(--success)' },
     { label: 'Pending Orders', value: stats.pendingOrders, icon: '⏳', color: 'var(--warning)' },
@@ -35,21 +35,21 @@ export function ManagerDashboard() {
     { label: 'Out of Stock', value: stats.outOfStock, icon: '❌', color: 'var(--danger)' },
     { label: 'Total Customers', value: stats.totalCustomers, icon: '👥', color: 'var(--info)' },
     { label: 'Blocked', value: stats.blockedCustomers, icon: '⛔', color: 'var(--danger)' },
-    { label: 'Notifications', value: stats.unreadNotifs, icon: '🔔', color: '#ce93d8' },
+    { label: 'Notifications', value: stats.unreadNotifs, icon: '🔔', color: '#745084' },
   ];
 
   return (
     <div style={{ padding: '0 8px' }}>
       {/* Header */}
-      <div style={{ marginBottom: 28 }}>
-        <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(26px, 5vw, 32px)', fontWeight: 700, marginBottom: 4 }}>📊 Dashboard</h1>
-        <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>Kushwaha Baag ka overview</p>
+      <div className="portal-heading" style={{ marginBottom: 28 }}>
+        <h1 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 'clamp(26px, 5vw, 32px)', fontWeight: 700, marginBottom: 4 }}>Nursery overview</h1>
+        <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>Orders, sales and inventory at a glance</p>
       </div>
 
       {/* Stat Cards - Responsive Grid */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 140px), 1fr))', gap: 16, marginBottom: 28 }}>
         {STATS.map(s => (
-          <div key={s.label} style={{
+          <div key={s.label} className="portal-stat-card" style={{
             background: 'var(--surface)', border: '1px solid var(--border)',
             borderRadius: 'var(--radius-lg)', padding: '20px 16px',
             borderTop: `3px solid ${s.color}`, transition: 'all .3s ease',
@@ -58,8 +58,8 @@ export function ManagerDashboard() {
             onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-4px)'; e.currentTarget.style.boxShadow = '0 10px 20px rgba(0,0,0,0.1)'; }}
             onMouseLeave={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = 'none'; }}
           >
-            <div style={{ fontSize: 28, marginBottom: 12 }}>{s.icon}</div>
-            <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(22px, 4vw, 26px)', fontWeight: 700, color: s.color, lineHeight: 1 }}>{s.value}</div>
+            <div className="portal-stat-icon" aria-hidden="true" style={{ marginBottom: 12 }}>{s.icon}</div>
+            <div style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 'clamp(22px, 4vw, 26px)', fontWeight: 700, color: s.color, lineHeight: 1 }}>{s.value}</div>
             <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 8, fontWeight: 500 }}>{s.label}</div>
           </div>
         ))}
@@ -68,7 +68,7 @@ export function ManagerDashboard() {
       {/* Revenue Chart */}
       <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: 'clamp(16px, 3vw, 24px)', marginBottom: 24 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, flexWrap: 'wrap', gap: 16 }}>
-          <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(18px, 4vw, 20px)', color: 'var(--gold)', margin: 0 }}>📈 Revenue Chart</h3>
+          <h3 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 'clamp(18px, 4vw, 20px)', color: 'var(--gold)', margin: 0 }}>📈 Revenue Chart</h3>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {[7, 14, 30].map(d => (
               <button key={d} onClick={() => setDays(d)} style={{
@@ -101,7 +101,7 @@ export function ManagerDashboard() {
       {top.length > 0 && (
         <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', overflow: 'hidden' }}>
           <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border)' }}>
-            <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(18px, 4vw, 20px)', color: 'var(--gold)', margin: 0 }}>🏆 Top Selling Plants</h3>
+            <h3 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 'clamp(18px, 4vw, 20px)', color: 'var(--gold)', margin: 0 }}>🏆 Top Selling Plants</h3>
           </div>
           <div className="table-wrap" style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
             <table style={{ width: '100%', minWidth: '550px', borderCollapse: 'collapse' }}>
@@ -168,7 +168,7 @@ export function ManagerAnalytics() {
   return (
     <div style={{ padding: '0 8px' }}>
       <div style={{ marginBottom: 28 }}>
-        <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(26px, 5vw, 32px)', fontWeight: 700, marginBottom: 4 }}>📈 Analytics</h1>
+        <h1 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 'clamp(26px, 5vw, 32px)', fontWeight: 700, marginBottom: 4 }}>📈 Analytics</h1>
         <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>Sales aur orders ka analysis</p>
       </div>
 
@@ -177,7 +177,7 @@ export function ManagerAnalytics() {
         
         {/* Category Revenue */}
         <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: 'clamp(16px, 4vw, 24px)' }}>
-          <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 22, marginBottom: 24, color: 'var(--gold)' }}>Category Revenue</h3>
+          <h3 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 22, marginBottom: 24, color: 'var(--gold)' }}>Category Revenue</h3>
           {catData.map((c, i) => (
             <div key={c._id} style={{ marginBottom: 20 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, marginBottom: 8 }}>
@@ -196,7 +196,7 @@ export function ManagerAnalytics() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
           {/* Order Status */}
           <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: 'clamp(16px, 4vw, 24px)' }}>
-            <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 22, marginBottom: 20, color: 'var(--gold)' }}>Order Status</h3>
+            <h3 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 22, marginBottom: 20, color: 'var(--gold)' }}>Order Status</h3>
             {Object.entries(orders.statuses).map(([s, c]) => (
               <div key={s} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 0', borderBottom: '1px solid var(--surface2)' }}>
                 <span style={{ fontSize: 13, fontWeight: 600, textTransform: 'uppercase', padding: '4px 10px', borderRadius: 20, background: 'var(--surface2)', color: 'var(--text)' }}>{s.replace('_', ' ')}</span>
@@ -208,7 +208,7 @@ export function ManagerAnalytics() {
 
           {/* Payment */}
           <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: 'clamp(16px, 4vw, 24px)' }}>
-            <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 22, marginBottom: 20, color: 'var(--gold)' }}>Payment Methods</h3>
+            <h3 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 22, marginBottom: 20, color: 'var(--gold)' }}>Payment Methods</h3>
             {Object.entries(orders.payments).map(([p, c]) => (
               <div key={p} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 0', borderBottom: '1px solid var(--surface2)' }}>
                 <span style={{ textTransform: 'uppercase', fontWeight: 600, fontSize: 14 }}>💵 {p}</span>
@@ -265,7 +265,7 @@ export function ManagerStaff() {
   return (
     <div style={{ padding: '0 8px' }}>
       <div style={{ marginBottom: 28 }}>
-        <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(26px, 5vw, 32px)', fontWeight: 700, marginBottom: 4 }}>👷 Staff Management</h1>
+        <h1 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 'clamp(26px, 5vw, 32px)', fontWeight: 700, marginBottom: 4 }}>👷 Staff Management</h1>
         <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>{staffList.length} staff members</p>
       </div>
 
@@ -273,7 +273,7 @@ export function ManagerStaff() {
         
         {/* Form Container */}
         <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: 'clamp(16px, 4vw, 24px)' }}>
-          <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 22, marginBottom: 20, color: 'var(--gold)' }}>
+          <h3 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 22, marginBottom: 20, color: 'var(--gold)' }}>
             {editing ? '✏️ Staff Edit Karo' : '➕ Naya Staff Add Karo'}
           </h3>
           {msg && <div className={`alert alert-${msgType}`} style={{ padding: 12, borderRadius: 8, marginBottom: 16, fontSize: 14, background: msgType==='success'?'rgba(76,175,80,0.1)':'rgba(244,67,54,0.1)', color: msgType==='success'?'var(--success)':'var(--danger)' }}>{msg}</div>}
@@ -321,7 +321,7 @@ export function ManagerStaff() {
         {/* Staff Table Container */}
         <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', overflow: 'hidden' }}>
           <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border)' }}>
-            <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 20, color: 'var(--gold)', margin: 0 }}>Staff List</h3>
+            <h3 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 20, color: 'var(--gold)', margin: 0 }}>Staff List</h3>
           </div>
           <div className="table-wrap" style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
             <table style={{ width: '100%', minWidth: '650px', borderCollapse: 'collapse' }}>

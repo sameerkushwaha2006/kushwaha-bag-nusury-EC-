@@ -6,8 +6,8 @@ const customerSchema = new mongoose.Schema({
   phone: { type: String, required: true, unique: true, trim: true },
   email: { type: String, sparse: true, lowercase: true, trim: true },
   isEmailVerified: { type: Boolean, default: false },
-  regOtp: { type: String },
-  regOtpExpiry: { type: Date },
+  regOtp: { type: String, select: false },
+  regOtpExpiry: { type: Date, select: false },
   password: { type: String, required: true, minlength: 6 },
   role: { type: String, default: 'customer' },
   avatar: { type: String, default: '' },
@@ -36,20 +36,20 @@ const customerSchema = new mongoose.Schema({
     paidAt: Date
   }],
 
-  resetOtp: { type: String },
-  resetOtpExpiry: { type: Date },
+  resetOtp: { type: String, select: false },
+  resetOtpExpiry: { type: Date, select: false },
 
   totalOrders: { type: Number, default: 0 },
   totalSpent: { type: Number, default: 0 },
   loyaltyPoints: { type: Number, default: 0 },
+  sessionVersion: { type: Number, default: 0 },
   lastLogin: { type: Date },
   isActive: { type: Boolean, default: true }
 }, { timestamps: true });
 
-customerSchema.pre('save', async function (next) {
-  if (!this.isModified('password')) return next();
+customerSchema.pre('save', async function () {
+  if (!this.isModified('password')) return;
   this.password = await bcrypt.hash(this.password, 12);
-  next();
 });
 
 customerSchema.methods.matchPassword = async function (entered) {

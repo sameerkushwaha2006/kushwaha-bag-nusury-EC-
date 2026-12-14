@@ -40,20 +40,19 @@ npm install
 npm run dev
 ```
 
-### Pehla Manager Account Banana
-```bash
-POST http://localhost:5000/api/manager/setup
-Body: { "name": "...", "email": "...", "password": "..." }
-# Sirf ek baar kaam karega
-```
+### First manager account
 
----
+Manager setup returns 404 by default. For a fresh instance, set
+`MANAGER_SETUP_SECRET` to a random value of at least 32 characters. Over a
+private connection or HTTPS, send a POST request to `/api/manager/setup` with
+the value in the `X-Manager-Setup-Secret` header and the manager's name, email,
+and password in the JSON body. Remove the bootstrap secret after setup.
 
 ## Environment Variables (.env)
 ```
 PORT=5000
 MONGODB_URI=mongodb+srv://...
-JWT_SECRET=koi_bhi_secret
+JWT_SECRET=<strong-random-secret>
 CLOUDINARY_CLOUD_NAME=...
 CLOUDINARY_API_KEY=...
 CLOUDINARY_API_SECRET=...
@@ -133,8 +132,11 @@ available when the assistant is disabled or unavailable.
 - **Stock history:** Staff with stock permission can record supplier receipts,
   losses, and corrections against a batch reference from the product list.
   Each entry and the product quantity update are written together. The history
-  screen shows the latest 100 entries. Checkout still tracks inventory at the
-  product level, without allocating sales to individual batches.
+  screen shows active batch balances and the latest 100 adjustments. Each sale
+  uses untracked stock first, then the oldest received batches. Staff can see
+  the assigned batches on each order, and cancellation restores those batches.
+  Stock already on hand before batch tracking stays untracked. Use Stock history
+  and the actual batch reference to record losses in tracked stock.
 - **Delivery:** Set `DELIVERY_PINCODES` to a comma-separated list of serviceable
   PIN codes, `DELIVERY_PINCODE_FEES` to optional overrides such as
   `233001:60,221001:75`, and `DELIVERY_SLOTS` to comma-separated delivery
@@ -169,3 +171,48 @@ the QR image or print the label. Scanning it opens the public plant care page
 without requiring a customer account. Set the frontend build variable
 `VITE_PUBLIC_STOREFRONT_URL` to the permanent storefront origin before printing
 labels for distribution. With Docker, pass it as a build argument.
+
+### Supplier purchase orders
+
+Staff with stock permission can open **Purchase orders** from a product or a
+stock alert. Record a supplier, quantity, and unit cost. On delivery, select
+**Receive full order** and enter the supplier's batch reference. The receipt
+updates the available quantity and links a stock history entry to the order in
+the same operation. An open order can also be cancelled without changing stock.
+Purchase orders are internal records for one product each.
+
+
+## Security configuration
+
+For a same-origin frontend and API, enable `AUTH_COOKIE_SESSIONS=true`.
+The staging container enables it. With `NODE_ENV=production`, browser session
+cookies require HTTPS. Switching an existing environment to cookie mode
+requires users to sign in again. Existing split-origin deployments can retain
+bearer sessions while moving the API behind the storefront origin. Set the
+backend's `CORS_ORIGINS` to the comma-separated frontend origins and the
+frontend build variable `VITE_API_URL` to the backend API base, including
+the `/api` path.
+
+Set `TRUST_PROXY_HOPS` only when the service is reachable through exactly
+that number of trusted reverse proxy hops and direct access is blocked.
+Login, setup and OTP routes use MongoDB-backed limits. Old plaintext OTPs
+stop working after the update. Request a fresh code.
+
+The storefront privacy page describes current collection and third-party
+processing. Before public launch, verify HTTPS, MongoDB transport and storage
+encryption, restricted backup access, and confirm the nursery's retention
+policy for publication.
+
+### Order reliability and email delivery
+
+Use replica-set or sharded MongoDB for production. On supported topology,
+checkout commits inventory, coupon use, delivery booking, the order and its
+confirmation email task together. Local standalone MongoDB uses guarded stock
+updates and compensates for failed reservations. The checkout API accepts
+an optional `Idempotency-Key` UUID to replay an unchanged request safely.
+
+With `BREVO_API_KEY` configured, the backend checks queued order emails every
+15 seconds. Jobs survive server restarts and back off after temporary failures.
+Confirmation and delivery jobs have up to five processing attempts. A retry
+can occasionally repeat an email if the provider accepted it just before the
+worker lost its connection.

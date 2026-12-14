@@ -11,10 +11,9 @@ const managerSchema = new mongoose.Schema({
   lastLogin: { type: Date }
 }, { timestamps: true });
 
-managerSchema.pre('save', async function (next) {
-  if (!this.isModified('password')) return next();
+managerSchema.pre('save', async function () {
+  if (!this.isModified('password')) return;
   this.password = await bcrypt.hash(this.password, 12);
-  next();
 });
 
 managerSchema.methods.matchPassword = async function (entered) {

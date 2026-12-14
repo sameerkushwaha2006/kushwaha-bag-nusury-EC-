@@ -29,24 +29,23 @@ async function bookingOptions(pincode, date) {
   return { dates, slots: slots.map(slot => ({ slot, available: (used.get(slot) || 0) < capacity })) };
 }
 
-async function createBookedOrder(details) {
+async function createBookedOrder(details, session = null) {
   const capacity = bookingCapacity();
   const { deliveryDate, deliverySlot } = details;
   if (!capacity || !deliveryDates().includes(deliveryDate) || !deliverySlot) return null;
 
   await Order.init();
-  const taken = await Order.find({ deliveryDate, deliverySlot, deliverySeat: { $exists: true } }).distinct('deliverySeat');
+  const taken = await Order.find({ deliveryDate, deliverySlot, deliverySeat: { $exists: true } }).distinct('deliverySeat').session(session);
   const occupied = new Set(taken);
   // Seat assignment and order creation use the same unique index.
   const order = new Order(details);
-  order.orderNumber = `KBN-${order.id.toUpperCase()}`;
   for (let seat = 0; seat < capacity; seat += 1) {
     if (occupied.has(seat)) continue;
     try {
-      const booking = new Order({ ...details, _id: order._id, orderNumber: order.orderNumber, deliverySeat: seat });
-      return await booking.save();
+      const booking = new Order({ ...details, _id: order._id, deliverySeat: seat });
+      return await booking.save({ session });
     } catch (error) {
-      if (error.code !== 11000 || !error.keyPattern?.deliverySeat) throw error;
+      if (session || error.code !== 11000 || !error.keyPattern?.deliverySeat) throw error;
     }
   }
   return null;

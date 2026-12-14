@@ -1,3 +1,4 @@
+import PlantImage from '../../components/product/PlantImage';
 import RestockAlertButton from '../../components/product/RestockAlertButton';
 import PlantCareGuide from '../../components/product/PlantCareGuide';
 import { useState, useEffect } from 'react';
@@ -86,7 +87,7 @@ export default function ProductDetailPage() {
             boxShadow: '0 4px 20px rgba(0,0,0,0.04)', position: 'relative'
           }}>
             {product.images?.[selectedImg] ? (
-              <img src={product.images[selectedImg]} alt={product.name}
+              <PlantImage src={product.images[selectedImg]} alt={product.name} widths={[360, 540, 720, 960]} sizes="(max-width: 900px) 90vw, 565px" priority
                 style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'opacity .3s' }} />
             ) : (
               <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 80, opacity: 0.3 }}>🌿</div>
@@ -103,7 +104,7 @@ export default function ProductDetailPage() {
                   opacity: selectedImg === i ? 1 : 0.7,
                   boxShadow: selectedImg === i ? '0 2px 8px rgba(201,168,76,0.3)' : 'none'
                 }}>
-                  <img src={img} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  <PlantImage src={img} alt="" widths={[80, 160]} sizes="80px" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 </div>
               ))}
             </div>
@@ -119,7 +120,7 @@ export default function ProductDetailPage() {
             <span style={{ background: 'rgba(201,168,76,0.1)', border: '1px solid rgba(201,168,76,0.3)', color: 'var(--gold-dark)', padding: '6px 14px', borderRadius: 50, fontSize: 12, fontWeight: 700, textTransform: 'capitalize' }}>{product.category}</span>
           </div>
 
-          <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 38, fontWeight: 700, marginBottom: 8, lineHeight: 1.2, color: 'var(--text)' }}>{product.name}</h1>
+          <h1 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 38, fontWeight: 700, marginBottom: 8, lineHeight: 1.2, color: 'var(--text)' }}>{product.name}</h1>
           {product.nameHindi && <p style={{ fontSize: 18, color: 'var(--text-muted)', marginBottom: 16, fontWeight: 500 }}>{product.nameHindi}</p>}
 
           {/* Stars */}
@@ -132,7 +133,7 @@ export default function ProductDetailPage() {
 
           {/* Price */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 24, flexWrap: 'wrap' }}>
-            <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 44, fontWeight: 800, color: 'var(--gold-light)', lineHeight: 1 }}>₹{price}</span>
+            <span style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 44, fontWeight: 800, color: 'var(--gold-light)', lineHeight: 1 }}>₹{price}</span>
             {discount > 0 && (
               <div style={{ display: 'flex', flexDirection: 'column' }}>
                 <span style={{ fontSize: 16, textDecoration: 'line-through', color: 'var(--text-dim)', fontWeight: 600 }}>₹{product.price}</span>
@@ -203,7 +204,7 @@ export default function ProductDetailPage() {
             borderBottom: `3px solid ${activeTab === tab ? 'var(--gold)' : 'transparent'}`,
             color: activeTab === tab ? 'var(--gold)' : 'var(--text-muted)',
             fontWeight: 700, fontSize: 15, cursor: 'pointer', transition: 'all .2s',
-            fontFamily: "'DM Sans',sans-serif", whiteSpace: 'nowrap'
+            fontFamily: "'DM Sans Variable',sans-serif", whiteSpace: 'nowrap'
           }}>
             {tab === 'description' ? '📝 Description' : tab === 'careTips' ? '🪴 Care Tips' : `⭐ Reviews (${reviews.length})`}
           </button>
@@ -254,7 +255,7 @@ export default function ProductDetailPage() {
             {/* Add Review */}
             {user && (
               <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: 24, marginBottom: 32, boxShadow: '0 4px 16px rgba(0,0,0,0.03)' }}>
-                <h4 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 22, marginBottom: 16, color: 'var(--gold)', fontWeight: 700 }}>Apna Review Likho</h4>
+                <h4 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 22, marginBottom: 16, color: 'var(--gold)', fontWeight: 700 }}>Apna Review Likho</h4>
                 {reviewMsg && <div className={`alert ${reviewMsg.startsWith('✅') ? 'alert-success' : 'alert-error'}`} style={{ marginBottom: 16, borderRadius: 8 }}>{reviewMsg}</div>}
                 <div style={{ display: 'flex', gap: 10, marginBottom: 16 }}>
                   {[1,2,3,4,5].map(s => (
@@ -276,7 +277,7 @@ export default function ProductDetailPage() {
             {reviews.length === 0 ? (
               <div className="empty-state" style={{ textAlign: 'center', padding: '40px 20px', background: 'var(--surface)', borderRadius: 'var(--radius-lg)', border: '1px dashed var(--border)' }}>
                 <div className="icon" style={{ fontSize: 48, marginBottom: 16, opacity: 0.5 }}>💬</div>
-                <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 24, marginBottom: 8 }}>Koi review nahi hai</h3>
+                <h3 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 24, marginBottom: 8 }}>Koi review nahi hai</h3>
                 <p style={{ color: 'var(--text-muted)' }}>Pehla review likho aur dusro ki madad karo!</p>
               </div>
             ) : (

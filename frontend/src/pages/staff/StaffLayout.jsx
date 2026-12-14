@@ -22,7 +22,7 @@ export function StaffLoginPage() {
   };
 
   return (
-    <div style={{
+    <div className="access-page" style={{
       minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
       background: 'radial-gradient(ellipse at 70% 30%, rgba(201,168,76,0.07) 0%, transparent 60%), var(--bg)',
       padding: 16, position: 'relative', overflow: 'hidden'
@@ -38,15 +38,15 @@ export function StaffLoginPage() {
       <div style={{ position: 'absolute', top: '5%', right: '5%', fontSize: 'clamp(70px, 12vw, 110px)', opacity: 0.03, transform: 'rotate(15deg)', pointerEvents: 'none' }}>🪴</div>
       <div style={{ position: 'absolute', bottom: '5%', left: '2%', fontSize: 'clamp(60px, 10vw, 90px)', opacity: 0.03, pointerEvents: 'none' }}>📦</div>
 
-      <div style={{ width: '100%', maxWidth: 420, zIndex: 10 }}>
+      <div className="access-panel" style={{ width: '100%', maxWidth: 420, zIndex: 10 }}>
         <div style={{ textAlign: 'center', marginBottom: 32 }}>
           <div style={{ fontSize: 48, marginBottom: 8 }}>👷</div>
-          <div className="auth-title" style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 28, fontWeight: 700, color: 'var(--text)' }}>Staff Portal</div>
+          <div className="auth-title" style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 28, fontWeight: 700, color: 'var(--text)' }}>Staff Portal</div>
           <div style={{ fontSize: 11, color: 'var(--gold)', letterSpacing: 3, textTransform: 'uppercase', marginTop: 4 }}>Kushwaha Baag Nursery</div>
         </div>
 
-        <div className="auth-card">
-          <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 24, fontWeight: 600, marginBottom: 4 }}>Wapas Aao!</h2>
+        <div className="auth-card access-card">
+          <h2 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 24, fontWeight: 600, marginBottom: 4 }}>Wapas Aao!</h2>
           <p style={{ color: 'var(--text-muted)', fontSize: 13, marginBottom: 24 }}>Staff dashboard mein login karo</p>
           
           {error && <div className="alert alert-error" style={{ marginBottom: 16 }}>{error}</div>}
@@ -98,11 +98,11 @@ export function StaffLayout() {
   const navigate = useNavigate();
   // Hum is state ko desktop mein collapse aur mobile mein drawer toggle ke liye use karenge
   const [collapsed, setCollapsed] = useState(false);
-  const doLogout = () => { logout(); navigate('/staff/login'); };
+  const doLogout = async () => { if (await logout()) navigate('/staff/login'); };
   const navs = NAV_ITEMS(staff?.permissions);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', background: 'var(--bg)' }}>
+    <div className="portal-shell" style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', background: 'var(--bg)' }}>
       <style>{`
         .staff-sidebar {
           background: linear-gradient(180deg, #0d1f0f 0%, #0a1a0c 100%);
@@ -158,7 +158,7 @@ export function StaffLayout() {
           <button onClick={() => setCollapsed(!collapsed)} style={{ background: 'transparent', border: 'none', color: 'var(--gold)', fontSize: 24, padding: '4px', cursor: 'pointer' }}>
             ☰
           </button>
-          <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 18, fontWeight: 700, color: 'var(--text)' }}>🌿 Kushwaha Baag</div>
+          <div style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 18, fontWeight: 700, color: 'var(--text)' }}>🌿 Kushwaha Baag</div>
         </div>
         <div style={{ width: 32, height: 32, borderRadius: '50%', background: 'linear-gradient(135deg,#4caf50,#2d6a35)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, color: '#fff', fontSize: 13 }}>
           {staff?.name?.charAt(0).toUpperCase()}
@@ -175,7 +175,7 @@ export function StaffLayout() {
           <button className="hide-on-desktop" onClick={() => setCollapsed(false)} style={{ position: 'absolute', top: 16, right: 16, background: 'transparent', border: 'none', color: 'var(--text-muted)', fontSize: 20, cursor: 'pointer' }}>✕</button>
           
           <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <div className={collapsed ? 'hide-on-mobile' : ''} style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 17, fontWeight: 700, color: 'var(--text)', marginBottom: 2 }}>🌿 Kushwaha Baag</div>
+            <div className={collapsed ? 'hide-on-mobile' : ''} style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 17, fontWeight: 700, color: 'var(--text)', marginBottom: 2 }}>🌿 Kushwaha Baag</div>
             <div className={collapsed ? 'hide-on-mobile' : ''} style={{ fontSize: 10, color: 'var(--gold)', letterSpacing: 2, textTransform: 'uppercase' }}>Staff Portal</div>
             
             <div style={{ marginTop: 10, display: 'flex', alignItems: 'center', gap: 10, justifyContent: collapsed ? 'center' : 'flex-start' }}>
@@ -287,7 +287,7 @@ export function StaffForgotPasswordPage() {
   const STEPS = ['Email', 'OTP', 'New Password'];
 
   return (
-    <div style={{
+    <div className="access-page" style={{
       minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
       background: 'radial-gradient(ellipse at 50% 0%, rgba(201,168,76,0.07) 0%, transparent 60%), var(--bg)',
       padding: 16, position: 'relative', overflow: 'hidden'
@@ -300,14 +300,14 @@ export function StaffForgotPasswordPage() {
         }
       `}</style>
 
-      <div style={{ width: '100%', maxWidth: 420, zIndex: 10 }}>
+      <div className="access-panel" style={{ width: '100%', maxWidth: 420, zIndex: 10 }}>
         <div style={{ textAlign: 'center', marginBottom: 32 }}>
           <div style={{ fontSize: 48, marginBottom: 8 }}>👷</div>
-          <div className="auth-title" style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 28, fontWeight: 700, color: 'var(--text)' }}>Staff Portal</div>
+          <div className="auth-title" style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 28, fontWeight: 700, color: 'var(--text)' }}>Staff Portal</div>
           <div style={{ fontSize: 11, color: 'var(--gold)', letterSpacing: 3, textTransform: 'uppercase', marginTop: 4 }}>Kushwaha Baag Nursery</div>
         </div>
 
-        <div className="auth-card">
+        <div className="auth-card access-card">
 
           {/* Step indicator */}
           <div style={{ display: 'flex', justifyContent: 'center', gap: 6, marginBottom: 28, flexWrap: 'wrap' }}>
@@ -329,7 +329,7 @@ export function StaffForgotPasswordPage() {
 
           {step === 1 && (
             <>
-              <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 24, fontWeight: 600, marginBottom: 4 }}>Password Bhul Gaye?</h2>
+              <h2 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 24, fontWeight: 600, marginBottom: 4 }}>Password Bhul Gaye?</h2>
               <p style={{ color: 'var(--text-muted)', fontSize: 13, marginBottom: 24 }}>Email daalo — OTP wahi pe aayega</p>
               {msg && <div className="alert alert-success">{msg}</div>}
               <form onSubmit={sendOtp}>
@@ -345,7 +345,7 @@ export function StaffForgotPasswordPage() {
 
           {step === 2 && (
             <>
-              <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 24, fontWeight: 600, marginBottom: 4 }}>OTP Daalo</h2>
+              <h2 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 24, fontWeight: 600, marginBottom: 4 }}>OTP Daalo</h2>
               <p style={{ color: 'var(--text-muted)', fontSize: 13, marginBottom: 24, wordBreak: 'break-all' }}><strong style={{color:'var(--gold)'}}>{email}</strong> pe OTP bheja hai</p>
               <form onSubmit={verifyOtp}>
                 <div className="form-group"><label>6-Digit OTP *</label>
@@ -362,7 +362,7 @@ export function StaffForgotPasswordPage() {
 
           {step === 3 && (
             <>
-              <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 24, fontWeight: 600, marginBottom: 4 }}>Naya Password</h2>
+              <h2 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 24, fontWeight: 600, marginBottom: 4 }}>Naya Password</h2>
               <p style={{ color: 'var(--text-muted)', fontSize: 13, marginBottom: 24 }}>Naya strong password set karo</p>
               {msg && <div className="alert alert-success">{msg}</div>}
               <form onSubmit={resetPassword}>

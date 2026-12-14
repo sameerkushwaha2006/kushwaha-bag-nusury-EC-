@@ -2,38 +2,25 @@ import axios from 'axios';
 
 const BASE = import.meta.env.VITE_API_URL || '/api';
 
-// --- CUSTOMER API ---
-export const customerAPI = axios.create({ baseURL: BASE });
-customerAPI.interceptors.request.use(cfg => {
-  const token = localStorage.getItem('customerToken');
-  if (token) cfg.headers.Authorization = `Bearer ${token}`;
-  return cfg;
-});
-customerAPI.interceptors.response.use(r => r, err => {
-  if (err.response?.status === 401) { localStorage.removeItem('customerToken'); window.location.href = '/login'; }
-  return Promise.reject(err);
-});
+function createRoleAPI(role, loginPath) {
+  const api = axios.create({ baseURL: BASE, withCredentials: true });
+  const tokenKey = `${role}Token`;
+  api.interceptors.request.use(config => {
+    const token = localStorage.getItem(tokenKey);
+    if (token) config.headers.Authorization = `Bearer ${token}`;
+    if (!['get', 'head', 'options'].includes(config.method)) config.headers['X-Nursery-Session'] = '1';
+    return config;
+  });
+  api.interceptors.response.use(response => response, error => {
+    if (error.response?.status === 401 && !error.config?.skipAuthRedirect) {
+      localStorage.removeItem(tokenKey);
+      if (window.location.pathname !== loginPath) window.location.href = loginPath;
+    }
+    return Promise.reject(error);
+  });
+  return api;
+}
 
-// --- STAFF API ---
-export const staffAPI = axios.create({ baseURL: BASE });
-staffAPI.interceptors.request.use(cfg => {
-  const token = localStorage.getItem('staffToken');
-  if (token) cfg.headers.Authorization = `Bearer ${token}`;
-  return cfg;
-});
-staffAPI.interceptors.response.use(r => r, err => {
-  if (err.response?.status === 401) { localStorage.removeItem('staffToken'); window.location.href = '/staff/login'; }
-  return Promise.reject(err);
-});
-
-// --- MANAGER API ---
-export const managerAPI = axios.create({ baseURL: BASE });
-managerAPI.interceptors.request.use(cfg => {
-  const token = localStorage.getItem('managerToken');
-  if (token) cfg.headers.Authorization = `Bearer ${token}`;
-  return cfg;
-});
-managerAPI.interceptors.response.use(r => r, err => {
-  if (err.response?.status === 401) { localStorage.removeItem('managerToken'); window.location.href = '/manager/login'; }
-  return Promise.reject(err);
-});
+export const customerAPI = createRoleAPI('customer', '/login');
+export const staffAPI = createRoleAPI('staff', '/staff/login');
+export const managerAPI = createRoleAPI('manager', '/manager/login');

@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const c = require('../controllers/productController');
+const purchaseOrders = require('../controllers/purchaseOrderController');
 const { customerProtect, staffProtect, checkPermission } = require('../middleware/auth');
 const { getCareGuide, identifyPhoto } = require('../controllers/plantCareController');
 const { upload } = require('../config/cloudinary');
@@ -21,6 +22,7 @@ router.post('/identification', customerProtect, (req, res, next) => {
 // Public
 router.get('/', c.getProducts);
 router.get('/categories', c.getCategories);
+router.get('/home', c.getHomeCatalog);
 router.get('/staff/all', staffProtect, c.staffGetProducts);
 router.post('/:id/restock-alert', customerProtect, c.addRestockAlert);
 router.post('/:id/care-guide', customerProtect, getCareGuide);
@@ -33,6 +35,9 @@ router.put('/:id', staffProtect, checkPermission('manageProducts'), upload.array
 router.delete('/:id', staffProtect, checkPermission('manageProducts'), c.deleteProduct);
 router.get('/:id/stock/movements', staffProtect, checkPermission('manageStock'), c.getStockMovements);
 router.post('/:id/stock/movements', staffProtect, checkPermission('manageStock'), c.addStockMovement);
+router.get('/:id/purchase-orders', staffProtect, checkPermission('manageStock'), purchaseOrders.list);
+router.post('/:id/purchase-orders', staffProtect, checkPermission('manageStock'), purchaseOrders.create);
+router.patch('/:id/purchase-orders/:orderId', staffProtect, checkPermission('manageStock'), purchaseOrders.close);
 router.patch('/:id/stock', staffProtect, checkPermission('manageStock'), c.updateStock);
 
 module.exports = router;

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useStaffAuth } from '../../context/AuthContexts';
 import { staffAPI } from '../../services/api';
 
 const CATS = ['indoor','outdoor','medicinal','seasonal','flowering','fruit','vegetable','succulents','bonsai','herb'];
@@ -9,6 +10,7 @@ const EMPTY = { name:'',nameHindi:'',category:'indoor',description:'',price:'',d
 // PRODUCTS LIST
 // ─────────────────────────────────────
 export function StaffProducts() {
+  const { staff } = useStaffAuth();
   const [products, setProducts] = useState([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
@@ -34,7 +36,7 @@ export function StaffProducts() {
       {/* Header */}
       <div className="page-header-flex">
         <div>
-          <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 32, fontWeight: 700, marginBottom: 4 }}>🪴 Products</h1>
+          <h1 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 32, fontWeight: 700, marginBottom: 4 }}>🪴 Products</h1>
           <p style={{ color: 'var(--text-muted)', fontSize: 13 }}>{products.length} plants</p>
         </div>
         <Link to="/staff/add-product" className="btn btn-primary" style={{ padding: '10px 20px', borderRadius: 8, fontWeight: 600 }}>
@@ -91,6 +93,9 @@ export function StaffProducts() {
                       <div style={{ display: 'flex', gap: 8 }}>
                         <button className="btn" style={{ background: 'var(--surface2)', border: '1px solid var(--border)', color: 'var(--text)', padding: '6px 14px', borderRadius: 6, fontSize: 13, fontWeight: 600 }} onClick={() => navigate(`/staff/edit-product/${p._id}`)}>Edit</button>
                         <Link className="btn" to={`/staff/products/${p._id}/stock`}>Stock history</Link>
+                        {staff?.permissions?.manageStock && (
+                          <Link className="btn" to={`/staff/products/${p._id}/purchase-orders`}>Purchase orders</Link>
+                        )}
                         {p.isActive && <Link className="btn" to={`/staff/products/${p._id}/care-tag`}>QR care tag</Link>}
                         <button className="btn" style={{ background: 'rgba(229,57,53,0.1)', border: '1px solid rgba(229,57,53,0.2)', color: 'var(--danger)', padding: '6px 14px', borderRadius: 6, fontSize: 13, fontWeight: 600 }} onClick={() => del(p._id)}>Del</button>
                       </div>
@@ -130,7 +135,7 @@ export function StaffProducts() {
 const SectionCard = ({ children, title }) => (
   <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', overflow: 'hidden', marginBottom: 20, boxShadow: '0 4px 12px rgba(0,0,0,0.02)' }}>
     <div style={{ padding: '16px 24px', borderBottom: '1px dashed var(--border)', background: 'rgba(201,168,76,0.02)' }}>
-      <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 20, color: 'var(--gold)', fontWeight: 700 }}>{title}</h3>
+      <h3 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 20, color: 'var(--gold)', fontWeight: 700 }}>{title}</h3>
     </div>
     <div style={{ padding: '20px 24px' }}>{children}</div>
   </div>
@@ -185,7 +190,7 @@ export function AddEditProductPage() {
   return (
     <div>
       <div style={{ marginBottom: 28 }}>
-        <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 36, fontWeight: 700, marginBottom: 8 }}>
+        <h1 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 36, fontWeight: 700, marginBottom: 8 }}>
           {isEdit ? '✏️ Product Edit Karo' : '➕ Naya Poudha Add Karo'}
         </h1>
         <p style={{ color: 'var(--text-muted)', fontSize: 14, fontWeight: 500 }}>
@@ -395,11 +400,24 @@ export function StockMovementsPage() {
   return (
     <section>
       <Link to="/staff/products">← Products</Link>
+      <Link className="btn btn-outline" to={`/staff/products/${id}/purchase-orders`}>Purchase orders</Link>
       <h1>{product ? `${product.name} stock history` : 'Stock history'}</h1>
       <p role="status">{message}</p>
       {product && (
         <>
-          <p>Available quantity: {product.stock}</p>
+          <p>Available quantity: {product.stock} · Untracked: {product.untrackedStock}</p>
+          <h2>Available batches</h2>
+          {product.stockBatches?.length ? (
+            <ul style={{ paddingInlineStart: 20, marginBottom: 16 }}>
+              {product.stockBatches.map(batch => (
+                <li key={batch._id}>
+                  <strong>{batch.batch}</strong> · {batch.quantity} available
+                  {batch.supplier && ` · ${batch.supplier}`}
+                  {` · Received ${new Date(batch.receivedAt).toLocaleDateString()}`}
+                </li>
+              ))}
+            </ul>
+          ) : <p>No tracked batches in stock.</p>}
           <form onSubmit={submit} style={{ display: 'grid', gap: 12, maxWidth: 480 }}>
             <label>Batch reference<input className="custom-input" name="batch" required maxLength={80} /></label>
             <label>Supplier<input className="custom-input" name="supplier" maxLength={120} /></label>

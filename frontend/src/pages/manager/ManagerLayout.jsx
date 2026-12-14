@@ -21,7 +21,7 @@ export function ManagerLoginPage() {
   };
 
   return (
-    <div style={{
+    <div className="access-page" style={{
       minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
       background: 'radial-gradient(ellipse at 30% 50%, rgba(201,168,76,0.08) 0%, transparent 60%), var(--bg)',
       padding: 16, position: 'relative', overflow: 'hidden'
@@ -40,15 +40,15 @@ export function ManagerLoginPage() {
       <div style={{ position: 'absolute', top: '5%', left: '0%', fontSize: 'clamp(80px, 15vw, 120px)', opacity: 0.03, transform: 'rotate(-20deg)', pointerEvents: 'none' }}>🌿</div>
       <div style={{ position: 'absolute', bottom: '5%', right: '0%', fontSize: 'clamp(60px, 12vw, 100px)', opacity: 0.03, pointerEvents: 'none' }}>📊</div>
 
-      <div className="login-container">
+      <div className="login-container access-panel">
         <div style={{ textAlign: 'center', marginBottom: 32 }}>
           <div className="login-emoji" style={{ fontSize: 48, marginBottom: 8 }}>👨‍💼</div>
-          <div className="login-title" style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 28, fontWeight: 700, color: 'var(--text)' }}>Manager Portal</div>
+          <div className="login-title" style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 28, fontWeight: 700, color: 'var(--text)' }}>Manager Portal</div>
           <div style={{ fontSize: 11, color: 'var(--gold)', letterSpacing: 3, textTransform: 'uppercase', marginTop: 4 }}>Kushwaha Baag Nursery</div>
         </div>
 
-        <div className="login-card">
-          <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 24, fontWeight: 600, marginBottom: 4 }}>Wapas Aao!</h2>
+        <div className="login-card access-card">
+          <h2 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 24, fontWeight: 600, marginBottom: 4 }}>Wapas Aao!</h2>
           <p style={{ color: 'var(--text-muted)', fontSize: 13, marginBottom: 24 }}>Manager dashboard mein login karo</p>
           
           {error && <div className="alert alert-error" style={{ marginBottom: 16 }}>{error}</div>}
@@ -99,10 +99,10 @@ export function ManagerLayout() {
   const navigate = useNavigate();
   // Hum is state ko desktop mein collapse karne aur mobile mein menu open/close karne dono ke liye use karenge
   const [collapsed, setCollapsed] = useState(false); 
-  const doLogout = () => { logout(); navigate('/manager/login'); };
+  const doLogout = async () => { if (await logout()) navigate('/manager/login'); };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', background: 'var(--bg)' }}>
+    <div className="portal-shell" style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', background: 'var(--bg)' }}>
       {/* CSS For Responsiveness - Pure CSS Logic without breaking React state */}
       <style>{`
         .sidebar {
@@ -162,7 +162,7 @@ export function ManagerLayout() {
           <button onClick={() => setCollapsed(!collapsed)} style={{ background: 'transparent', border: 'none', color: 'var(--gold)', fontSize: 24, padding: '4px', cursor: 'pointer' }}>
             ☰
           </button>
-          <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 18, fontWeight: 700, color: 'var(--text)' }}>🌿 Kushwaha Baag</div>
+          <div style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 18, fontWeight: 700, color: 'var(--text)' }}>🌿 Kushwaha Baag</div>
         </div>
         <div style={{ width: 32, height: 32, borderRadius: '50%', background: 'linear-gradient(135deg,var(--gold),var(--gold-dark))', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, color: 'var(--bg)', fontSize: 13 }}>
           {manager?.name?.charAt(0).toUpperCase()}
@@ -181,7 +181,7 @@ export function ManagerLayout() {
           <button className="desktop-hide" onClick={() => setCollapsed(false)} style={{ position: 'absolute', top: 16, right: 16, background: 'transparent', border: 'none', color: 'var(--text-muted)', fontSize: 20, cursor: 'pointer' }}>✕</button>
 
           <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <div className={collapsed ? 'mobile-hide' : ''} style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 17, fontWeight: 700, color: 'var(--text)', marginBottom: 2 }}>🌿 Kushwaha Baag</div>
+            <div className={collapsed ? 'mobile-hide' : ''} style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 17, fontWeight: 700, color: 'var(--text)', marginBottom: 2 }}>🌿 Kushwaha Baag</div>
             <div className={collapsed ? 'mobile-hide' : ''} style={{ fontSize: 10, color: 'var(--gold)', letterSpacing: 2, textTransform: 'uppercase' }}>Manager Portal</div>
             
             <div style={{ marginTop: 10, display: 'flex', alignItems: 'center', gap: 10, justifyContent: collapsed ? 'center' : 'flex-start' }}>

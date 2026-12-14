@@ -60,7 +60,7 @@ export default function Navbar() {
             <span className="logo-icon">🌿</span>
             <div>
               <div className="logo-name">Kushwaha Baag</div>
-              <div className="logo-sub">Premium Nursury</div>
+              <div className="logo-sub">Plant nursery</div>
             </div>
           </Link>
 
@@ -81,7 +81,7 @@ export default function Navbar() {
 
           {/* Right Actions */}
           <div className="navbar-actions">
-            <select aria-label="Language / भाषा" value={language} onChange={event => setLanguage(event.target.value)}>
+            <select className="nav-language" aria-label="Language / भाषा" value={language} onChange={event => setLanguage(event.target.value)}>
               <option value="hi">हिन्दी</option>
               <option value="en">English</option>
             </select>

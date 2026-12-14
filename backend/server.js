@@ -1,3 +1,4 @@
+const { processOrderEmails } = require('./utils/orderEmails');
 const { sendRestockAlerts } = require('./utils/restockAlerts');
 const express = require('express');
 const path = require('node:path');
@@ -13,16 +14,32 @@ dotenv.config();
 connectDB();
 
 const app = express();
-app.use(cors({
-  origin: [
-    'http://localhost:5173',
-    'https://kushwaha-bag-nusury-ec.vercel.app',
-    'https://kushwaha-bag-nusury-ec.onrender.com'
-  ],
-  credentials: true
-}));
+app.disable('x-powered-by');
+const proxyHops = Number(process.env.TRUST_PROXY_HOPS);
+if (Number.isInteger(proxyHops) && proxyHops > 0) app.set('trust proxy', proxyHops);
+app.use((req, res, next) => {
+  res.set('X-Content-Type-Options', 'nosniff');
+  res.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.set('X-Frame-Options', 'DENY');
+  if (req.secure && process.env.NODE_ENV === 'production') {
+    res.set('Strict-Transport-Security', 'max-age=31536000');
+  }
+  if (req.path.startsWith('/api/')) res.set('Cache-Control', 'no-store');
+  next();
+});
+const defaultOrigins = [
+  'http://localhost:5173',
+  'https://kushwaha-bag-nusury-ec.vercel.app',
+  'https://kushwaha-bag-nusury-ec.onrender.com'
+];
+const configuredOrigins = (process.env.CORS_ORIGINS || '').split(',').map(value => value.trim()).filter(Boolean);
+app.use(cors({ origin: configuredOrigins.length ? configuredOrigins : defaultOrigins, credentials: true }));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
+app.use((req, res, next) => {
+  req.body ??= {};
+  next();
+});
 
 // Routes
 app.use('/api/customer/auth', require('./routes/customerAuth'));
@@ -41,9 +58,13 @@ app.get('/healthz', (req, res) => {
 if (process.env.SERVE_STOREFRONT === 'true') {
   const storefront = path.join(__dirname, 'public');
   app.use('/api', (req, res) => res.status(404).json({ success: false, message: 'API route not found' }));
+  app.use('/assets', express.static(path.join(storefront, 'assets'), {
+    index: false, maxAge: '1y', immutable: true
+  }));
   app.use(express.static(storefront, { index: false }));
-  app.get('*', (req, res, next) => {
+  app.get('/{*path}', (req, res, next) => {
     if (!req.accepts('html') || path.extname(req.path)) return next();
+    res.set('Cache-Control', 'no-cache');
     res.sendFile(path.join(storefront, 'index.html'));
   });
 } else {
@@ -52,8 +73,9 @@ if (process.env.SERVE_STOREFRONT === 'true') {
 
 // Global error handler
 app.use((err, req, res, next) => {
-  console.error(err.stack);
-  res.status(err.status || 500).json({ success: false, message: err.message || 'Server Error' });
+  const status = Number.isInteger(err.status) && err.status >= 400 && err.status < 500 ? err.status : 500;
+  if (status === 500) console.error('API request failed:', err.name);
+  res.status(status).json({ success: false, message: status === 500 ? 'Server Error' : 'Invalid request' });
 });
 
 // Cron: check stock every 30 minutes
@@ -62,6 +84,17 @@ cron.schedule('*/30 * * * *', () => {
   checkStockAlerts();
   sendRestockAlerts().catch(error => console.error('Restock alert check failed:', error.message));
 });
+
+if (process.env.BREVO_API_KEY) {
+  cron.schedule('*/15 * * * * *', async () => {
+    if (mongoose.connection.readyState !== 1) return;
+    try {
+      await processOrderEmails();
+    } catch (error) {
+      console.error('Order email worker failed:', error.name);
+    }
+  }, { noOverlap: true });
+}
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {

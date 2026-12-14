@@ -1,0 +1,245 @@
+:root {
+  --forest: #203b2c;
+  --forest-deep: #172f23;
+  --linen: #f6f4ed;
+  --cream: #fffdf5;
+}
+
+body { font-family: 'DM Sans Variable', system-ui, sans-serif; }
+h1, h2, h3 { letter-spacing: -.025em; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid #698e73;
+  outline-offset: 3px;
+}
+
+.storefront { min-height: 100vh; display: flex; flex-direction: column; }
+.storefront-content { flex: 1; min-width: 0; }
+.storefront .container { width: min(100%, 1280px); padding-inline: clamp(18px, 4vw, 48px); }
+.storefront .page-wrap { padding-block: clamp(30px, 5vw, 70px); }
+.btn { border-radius: 8px; letter-spacing: .01em; min-height: 38px; }
+.btn-primary, .btn-primary:hover { background: var(--forest); color: var(--cream); }
+.btn-primary:hover { background: #345742; box-shadow: var(--shadow); }
+.btn-outline { color: var(--forest); border-color: var(--border-bright); }
+.btn-outline:hover, .btn-ghost:hover { background: var(--surface2); box-shadow: none; }
+.btn-ghost { background: var(--surface); border-color: var(--border); }
+.custom-input, .form-control {
+  font: inherit;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  min-height: 44px;
+  padding: 10px 13px;
+  color: var(--text);
+  background: var(--surface);
+}
+textarea.custom-input, textarea.form-control { min-height: 90px; resize: vertical; }
+select { color: var(--text); background: var(--surface); }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--forest); }
+.page-header h1, .staff-main > div h1, .main-content > div h1 { line-height: 1.05; }
+
+.nursery-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  max-width: 1440px;
+  min-height: min(610px, 75vh);
+  margin-inline: auto;
+  background: #e9e9dd;
+}
+.nursery-hero-copy {
+  padding: clamp(36px, 6.4vw, 100px);
+  align-self: center;
+}
+.eyebrow { color: var(--text-muted); font-weight: 650; font-size: .72rem; text-transform: uppercase; letter-spacing: .18em; }
+.nursery-hero h1 {
+  font-size: clamp(3.3rem, 6.6vw, 7.2rem);
+  line-height: .85;
+  font-weight: 600;
+  letter-spacing: -.058em;
+  margin: 24px 0;
+}
+.nursery-hero h1 em { font-weight: 500; }
+.hero-description { max-width: 34ch; color: var(--text-muted); font-size: clamp(.98rem, 1.5vw, 1.12rem); }
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 26px; }
+.hero-actions .btn { padding: 12px 18px; }
+.hero-text-link { color: var(--forest); font-weight: 650; font-size: .88rem; text-decoration: underline; text-underline-offset: 5px; }
+.hero-text-link:hover { color: #527459; }
+.nursery-hero-image {
+  background: #9b8467 url('../assets/nursery-monstera.webp') center 48% / cover no-repeat;
+  min-height: 320px;
+}
+.nursery-service-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px clamp(18px, 5vw, 64px);
+  background: #e6ebe1;
+  border-block: 1px solid var(--border);
+  padding: 15px 18px;
+  color: var(--forest);
+  font-size: .82rem;
+  font-weight: 650;
+}
+.nursery-service-strip a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.nursery-collections { display: grid; gap: clamp(34px, 6vw, 84px); padding-block: clamp(35px, 6vw, 82px); }
+.collection-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+.collection-heading h2 { font-size: clamp(2rem, 4.2vw, 3.65rem); font-weight: 600; }
+.nursery-categories { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.nursery-categories a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 67px;
+  padding: 14px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--forest);
+  font-size: .9rem;
+  font-weight: 650;
+}
+.nursery-categories a:hover { background: var(--surface2); border-color: var(--border-bright); }
+.nursery-categories a span { font-size: 1rem; color: #557361; }
+
+.product-card {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  transition: box-shadow .2s, transform .2s;
+}
+.product-card:hover, .product-card:focus-within { box-shadow: var(--shadow); transform: translateY(-2px); }
+.pc-image-wrap { position: relative; aspect-ratio: 1.05; overflow: hidden; background: #e6e9dc; }
+.pc-image { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pc-placeholder { display: grid; place-items: center; height: 100%; color: #355f45; font-size: 2.7rem; background: radial-gradient(ellipse at 30% 20%, #f5f4e9, #dce8d8); }
+.pc-badges { position: absolute; inset: 10px auto auto 10px; display: grid; justify-items: start; gap: 4px; }
+.pc-badges > span { padding: 3px 8px; border-radius: 6px; font-size: .68rem; font-weight: 720; background: var(--cream); color: var(--text); }
+.pc-info { padding: clamp(10px, 2vw, 17px); }
+.pc-category { color: var(--text-muted); text-transform: capitalize; font-size: .72rem; }
+.pc-name { display: block; color: var(--text); font-weight: 750; font-size: .95rem; line-height: 1.25; margin-block: 5px; overflow-wrap: anywhere; }
+.pc-name::after { content: ''; position: absolute; inset: 0; }
+.pc-hindi, .pc-reviews { color: var(--text-muted); font-size: .74rem; }
+.pc-stars { display: flex; gap: 5px; align-items: baseline; }
+.pc-bottom { display: flex; justify-content: space-between; align-items: center; gap: 5px; margin-top: 9px; }
+.pc-price { display: flex; gap: 5px; flex-wrap: wrap; align-items: baseline; }
+.pc-current { font-weight: 800; color: var(--forest); }
+.pc-original { color: var(--text-muted); text-decoration: line-through; font-size: .76rem; }
+.pc-add-btn, .pc-wish-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  z-index: 1;
+  border: 1px solid var(--border-bright);
+  border-radius: 50%;
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  background: var(--forest);
+  color: var(--cream);
+  font-size: 1.2rem;
+}
+.pc-add-btn:disabled { background: var(--surface2); color: var(--text-muted); cursor: not-allowed; }
+.pc-wish-btn { position: absolute; right: 9px; top: 9px; background: var(--cream); color: var(--forest); }
+.pc-wish-btn[aria-pressed="true"] { color: #a03949; }
+
+.site-footer { background: var(--forest-deep); color: #f6f0e0; padding-block: 45px 18px; }
+.site-footer-grid { display: grid; grid-template-columns: 1.5fr repeat(3, 1fr); gap: 24px; }
+.site-footer h2 { font-size: 2.2rem; font-weight: 600; margin-bottom: 10px; }
+.site-footer p, .site-footer a { color: #c3d1c2; }
+.site-footer h3 { margin-bottom: 9px; font: 700 .82rem 'DM Sans Variable', sans-serif; }
+.site-footer ul { list-style: none; }
+.site-footer li + li { margin-top: 5px; }
+.site-footer a:hover { color: white; text-decoration: underline; }
+.site-footer-tail { border-top: 1px solid #446250; margin-top: 30px; padding-top: 15px; font-size: .78rem; }
+
+.access-page {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, .8fr);
+  gap: clamp(26px, 6vw, 94px);
+  max-width: 1350px;
+  margin-inline: auto;
+  min-height: min(720px, 85vh) !important;
+  align-items: center;
+  padding: clamp(20px, 4vw, 60px) !important;
+  background: var(--bg) !important;
+}
+.access-page::before {
+  content: '';
+  border-radius: var(--radius-xl);
+  min-height: 495px;
+  height: 100%;
+  max-height: 720px;
+  background: #d3b597 url('../assets/nursery-monstera.webp') center / cover no-repeat;
+}
+.access-panel { width: 100%; max-width: 470px; margin-inline: auto; }
+.access-page .access-card { box-shadow: var(--shadow) !important; }
+.portal-shell .staff-sidebar, .portal-shell .sidebar,
+.portal-shell .staff-mob-header, .portal-shell .mobile-header {
+  --bg:#173024;
+  --bg2:#1d3729;
+  --surface:#203d2d;
+  --text:#f7f3e8;
+  --text-muted:#c2d4c4;
+  --text-dim:#afc6b4;
+  --gold:#ddd3a4;
+  --gold-dark:#bba874;
+  --danger:#ffb5a8;
+  --border:#405f4c;
+  color: var(--text);
+  background: var(--forest-deep);
+}
+.portal-shell .staff-main, .portal-shell .main-content { background: #f2f3eb; }
+.portal-shell .staff-main th, .portal-shell .main-content th { text-align: start; }
+.portal-shell .staff-main td, .portal-shell .main-content td { overflow-wrap: anywhere; }
+.portal-shell .staff-main tr:hover, .portal-shell .main-content tr:hover { background-color: rgba(125,152,130,.075); }
+
+@media (max-width: 800px) {
+  .nursery-hero { grid-template-columns: 1fr 1fr; }
+  .nursery-hero-copy { padding: 30px 24px; }
+  .nursery-categories, .site-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .access-page { grid-template-columns: 1fr; max-width: 540px; gap: 20px; padding-block: 30px !important; }
+  .access-page::before { min-height: 145px; max-height: 180px; background-position: 50% 46%; }
+}
+@media (max-width: 540px) {
+  .nursery-hero { grid-template-columns: 1fr; }
+  .nursery-hero-copy { padding: 34px 22px 30px; }
+  .nursery-hero h1 { font-size: clamp(2.9rem, 12vw, 4.6rem); margin: 18px 0; }
+  .nursery-hero-image { min-height: clamp(230px, 72vw, 350px); }
+  .nursery-service-strip { justify-content: flex-start; }
+  .nursery-categories a { min-height: 54px; padding: 10px 11px; }
+  .site-footer-grid > :first-child { grid-column: 1 / -1; }
+  .form-row { grid-template-columns: 1fr; gap: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+.feature-page { display: grid; place-items: start center; }
+.feature-panel {
+  width: min(100%, 710px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow);
+  padding: clamp(24px, 5vw, 56px);
+}
+.feature-panel h1 { margin-bottom: 16px; font-size: clamp(2.1rem, 5vw, 3.6rem); }
+.feature-panel .eyebrow { margin-bottom: 9px; }
+.feature-panel a { color: var(--forest); text-decoration: underline; text-underline-offset: 4px; }
+.feature-panel dd { color: var(--text-muted); }
+.feature-panel dl { display: grid; gap: 8px; padding-bottom: 16px; }
+.feature-panel dl > div { background: var(--surface2); padding: 10px 15px; border-radius: 10px; margin: 0 !important; }
+
+.storefront .nursery-collections { padding-block: clamp(40px, 6vw, 84px); }
+:lang(hi) .nursery-hero h1 { font-family: 'Noto Sans Devanagari Variable', sans-serif; line-height: 1.1; font-size: clamp(2.6rem, 5.8vw, 5.6rem); }
+:lang(hi) { font-family: 'DM Sans Variable', 'Noto Sans Devanagari Variable', sans-serif; }
+.navbar .cat-list { gap: 3px; }
+.navbar .cat-link { padding-inline: clamp(8px, 1vw, 13px); }
+.navbar .nav-language { max-width: none; }
+.portal-heading { padding-block: 5px 16px; border-bottom: 1px solid var(--border); }
+.portal-heading h1 { letter-spacing: -.045em; }
+.portal-shell .portal-stat-card { border-top: 1px solid var(--border) !important; align-items: flex-start !important; text-align: left !important; box-shadow: var(--shadow); }
+.portal-stat-card .portal-stat-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 9px; background: var(--surface2); font-size: 18px !important; }

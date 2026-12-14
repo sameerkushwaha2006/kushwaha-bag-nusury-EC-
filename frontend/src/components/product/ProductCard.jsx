@@ -1,3 +1,4 @@
+import PlantImage from './PlantImage';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
@@ -41,161 +42,46 @@ export default function ProductCard({ product: p }) {
   };
 
   return (
-    <Link to={`/product/${p._id}`} style={{ textDecoration: 'none' }}>
-      <div className="product-card">
-        {/* Image */}
-        <div className="pc-image-wrap">
-          {p.images?.[0] ? (
-            <img src={p.images[0]} alt={p.name} className="pc-image" />
-          ) : (
-            <div className="pc-placeholder">🌿</div>
-          )}
-
-          {/* Overlay */}
-          <div className="pc-overlay">
-            {user && (
-              <button className={`pc-wish-btn ${wishlisted ? 'active' : ''}`} onClick={handleWishlist}>
-                {wishlisted ? '❤️' : '🤍'}
-              </button>
-            )}
-          </div>
-
-          {/* Badges */}
-          <div className="pc-badges">
-            {discount > 0 && <span className="pc-disc-badge">-{discount}%</span>}
-            {p.badge && <span className={`badge badge-${p.badge}`}>{p.badge}</span>}
-            {p.stock === 0 && <span className="pc-out-badge">Out of Stock</span>}
-            {p.stock > 0 && p.stock <= p.stockThreshold && (
-              <span className="pc-low-badge">Low Stock</span>
-            )}
-          </div>
+    <article className="product-card">
+      <div className="pc-image-wrap">
+        {p.images?.[0]
+          ? <PlantImage src={p.images[0]} alt={p.name} className="pc-image" widths={[240, 360, 540, 720]} sizes="(max-width: 360px) 100vw, (max-width: 768px) 45vw, 285px" />
+          : <div className="pc-placeholder" aria-hidden="true">✿</div>}
+        <div className="pc-badges">
+          {discount > 0 && <span>−{discount}%</span>}
+          {p.badge && <span>{p.badge}</span>}
+          {p.stock === 0 && <span>Out of stock</span>}
+          {p.stock > 0 && p.stock <= p.stockThreshold && <span>Low stock</span>}
         </div>
-
-        {/* Info */}
-        <div className="pc-info">
-          {/* Stars */}
-          {p.numReviews > 0 && (
-            <div className="pc-stars">
-              <span className="stars">{'★'.repeat(Math.round(p.ratings))}{'☆'.repeat(5 - Math.round(p.ratings))}</span>
-              <span className="pc-reviews">({p.numReviews})</span>
-            </div>
-          )}
-
-          <div className="pc-name">{p.name}</div>
-          {p.nameHindi && <div className="pc-hindi">{p.nameHindi}</div>}
-          <div className="pc-category">{p.category}</div>
-
-          <div className="pc-bottom">
-            <div className="pc-price">
-              <span className="pc-current">₹{price}</span>
-              {discount > 0 && <span className="pc-original">₹{p.price}</span>}
-            </div>
-
-            <button
-              className={`pc-add-btn ${inCart ? 'in-cart' : ''} ${p.stock === 0 ? 'out' : ''}`}
-              onClick={handleAdd}
-              disabled={p.stock === 0 || adding}
-            >
-              {p.stock === 0 ? '✗' : inCart ? '✓' : adding ? '...' : '+'}
-            </button>
-          </div>
-        </div>
-
-        <style>{`
-          .product-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            overflow: hidden;
-            transition: all 0.3s;
-            cursor: pointer;
-          }
-          .product-card:hover {
-            border-color: var(--border-bright);
-            transform: translateY(-4px);
-            box-shadow: 0 12px 40px rgba(0,0,0,0.4), var(--glow);
-          }
-          .pc-image-wrap {
-            position: relative;
-            aspect-ratio: 1;
-            overflow: hidden;
-            background: var(--bg3);
-          }
-          .pc-image {
-            width: 100%; height: 100%;
-            object-fit: cover;
-            transition: transform 0.4s;
-          }
-          .product-card:hover .pc-image { transform: scale(1.06); }
-          .pc-placeholder {
-            width: 100%; height: 100%;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 48px; opacity: 0.3;
-          }
-          .pc-overlay {
-            position: absolute; inset: 0;
-            background: linear-gradient(to top, rgba(0,0,0,0.5) 0%, transparent 50%);
-            opacity: 0; transition: opacity 0.3s;
-            display: flex; align-items: flex-start; justify-content: flex-end;
-            padding: 10px;
-          }
-          .product-card:hover .pc-overlay { opacity: 1; }
-          .pc-wish-btn {
-            background: rgba(10,26,12,0.8);
-            border: 1px solid rgba(201,168,76,0.3);
-            border-radius: 50%;
-            width: 34px; height: 34px;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 14px; cursor: pointer; transition: all 0.2s;
-          }
-          .pc-wish-btn:hover { background: rgba(201,168,76,0.2); transform: scale(1.1); }
-          .pc-badges {
-            position: absolute; top: 10px; left: 10px;
-            display: flex; flex-direction: column; gap: 4px;
-          }
-          .pc-disc-badge {
-            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-            color: var(--bg); padding: 3px 8px;
-            border-radius: 50px; font-size: 10px; font-weight: 800;
-          }
-          .pc-out-badge {
-            background: rgba(229,57,53,0.85); color: #fff;
-            padding: 3px 8px; border-radius: 50px; font-size: 10px; font-weight: 700;
-          }
-          .pc-low-badge {
-            background: rgba(255,152,0,0.85); color: #fff;
-            padding: 3px 8px; border-radius: 50px; font-size: 10px; font-weight: 700;
-          }
-          .pc-info { padding: 14px 16px; }
-          .pc-stars { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; }
-          .pc-reviews { font-size: 11px; color: var(--text-dim); }
-          .pc-name {
-            font-weight: 600; font-size: 14px; color: var(--text);
-            margin-bottom: 2px; white-space: nowrap;
-            overflow: hidden; text-overflow: ellipsis;
-          }
-          .pc-hindi { font-size: 12px; color: var(--text-muted); margin-bottom: 2px; }
-          .pc-category {
-            font-size: 11px; color: var(--gold); text-transform: capitalize;
-            letter-spacing: 0.5px; font-weight: 600; margin-bottom: 10px;
-          }
-          .pc-bottom { display: flex; align-items: center; justify-content: space-between; }
-          .pc-price { display: flex; align-items: baseline; gap: 6px; }
-          .pc-current { font-weight: 800; font-size: 16px; color: var(--gold-light); font-family: 'Cormorant Garamond', serif; }
-          .pc-original { font-size: 12px; text-decoration: line-through; color: var(--text-dim); }
-          .pc-add-btn {
-            width: 32px; height: 32px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-            color: var(--bg); border: none;
-            font-size: 18px; font-weight: 700; cursor: pointer;
-            transition: all 0.2s; display: flex; align-items: center; justify-content: center;
-          }
-          .pc-add-btn:hover { transform: scale(1.1); box-shadow: 0 4px 12px rgba(201,168,76,0.4); }
-          .pc-add-btn.in-cart { background: linear-gradient(135deg, #4caf50, #388e3c); }
-          .pc-add-btn.out { background: rgba(255,255,255,0.1); color: var(--text-dim); cursor: not-allowed; }
-        `}</style>
+        {user && (
+          <button type="button" className="pc-wish-btn" onClick={handleWishlist}
+            aria-label={`Wishlist: ${p.name}`} aria-pressed={wishlisted}>
+            {wishlisted ? '♥' : '♡'}
+          </button>
+        )}
       </div>
-    </Link>
+
+      <div className="pc-info">
+        <div className="pc-category">{p.category}</div>
+        <Link to={`/product/${p._id}`} className="pc-name">{p.name}</Link>
+        {p.nameHindi && <div className="pc-hindi">{p.nameHindi}</div>}
+        {p.numReviews > 0 && (
+          <div className="pc-stars">
+            <span className="stars">{'★'.repeat(Math.round(p.ratings))}{'☆'.repeat(5 - Math.round(p.ratings))}</span>
+            <span className="pc-reviews">({p.numReviews})</span>
+          </div>
+        )}
+        <div className="pc-bottom">
+          <div className="pc-price">
+            <span className="pc-current">₹{price}</span>
+            {discount > 0 && <span className="pc-original">₹{p.price}</span>}
+          </div>
+          <button type="button" className="pc-add-btn" onClick={handleAdd}
+            aria-label={`Add ${p.name} to cart`} disabled={p.stock === 0 || adding}>
+            {p.stock === 0 ? '−' : inCart ? '✓' : adding ? '…' : '+'}
+          </button>
+        </div>
+      </div>
+    </article>
   );
 }

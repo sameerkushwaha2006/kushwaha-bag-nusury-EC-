@@ -33,20 +33,22 @@ export default function PlantCarePage() {
   const tips = Object.entries(labels).filter(([key]) => plant.careTips?.[key]);
 
   return (
-    <main className="container page-wrap">
-      <p>{text('पौधे की देखभाल', 'Plant care')}</p>
-      <h1>{text(plant.nameHindi || plant.name, plant.name)}</h1>
-      {tips.length > 0 ? (
-        <dl>
-          {tips.map(([key, names]) => (
-            <div key={key} style={{ marginBlock: 16 }}>
-              <dt><strong>{text(...names)}</strong></dt>
-              <dd>{plant.careTips[key]}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : <p>{text('इस पौधे के लिए देखभाल की जानकारी अभी उपलब्ध नहीं है।', 'Care tips are not available for this plant yet.')}</p>}
-      <Link to={`/product/${id}`}>{text('पौधे की जानकारी देखें', 'View plant details')}</Link>
+    <main className="container page-wrap feature-page">
+      <article className="feature-panel">
+        <p className="eyebrow">{text('पौधे की देखभाल', 'Plant care')}</p>
+        <h1>{text(plant.nameHindi || plant.name, plant.name)}</h1>
+        {tips.length > 0 ? (
+          <dl>
+            {tips.map(([key, names]) => (
+              <div key={key} style={{ marginBlock: 16 }}>
+                <dt><strong>{text(...names)}</strong></dt>
+                <dd>{plant.careTips[key]}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : <p>{text('इस पौधे के लिए देखभाल की जानकारी अभी उपलब्ध नहीं है।', 'Care tips are not available for this plant yet.')}</p>}
+        <Link to={`/product/${id}`}>{text('पौधे की जानकारी देखें', 'View plant details')}</Link>
+      </article>
     </main>
   );
 }

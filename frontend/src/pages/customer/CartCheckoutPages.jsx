@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { useCart } from '../../context/CartContext';
@@ -25,7 +25,7 @@ export function CartPage() {
     <div className="container page-wrap">
       <div className="empty-state" style={{ textAlign: 'center', padding: '60px 20px', background: 'var(--surface)', borderRadius: 'var(--radius-lg)', border: '1px dashed var(--border)' }}>
         <div className="icon" style={{ fontSize: 64, marginBottom: 16, opacity: 0.8 }}>🛒</div>
-        <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 28, marginBottom: 8 }}>Cart Khali Hai!</h3>
+        <h3 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 28, marginBottom: 8 }}>{text('आपकी टोकरी खाली है', 'Your cart is empty')}</h3>
         <p style={{ color: 'var(--text-muted)' }}>Kuch poudhe cart mein daalo aur apne ghar ko hara-bhara banao 🌿</p>
         <Link to="/shop" className="btn btn-primary" style={{ marginTop: 24, padding: '12px 24px', fontSize: 16, display: 'inline-block' }}>🌿 Shop Karo</Link>
       </div>
@@ -35,7 +35,7 @@ export function CartPage() {
   return (
     <div className="container page-wrap">
       <div className="page-header" style={{ marginBottom: 24 }}>
-        <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 36, fontWeight: 700, marginBottom: 4 }}>🛒 Mera Cart</h1>
+        <h1 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 36, fontWeight: 700, marginBottom: 4 }}>{text('आपकी खरीदारी', 'Your cart')}</h1>
         <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>{cart.length} items aapke cart mein hain</p>
       </div>
 
@@ -56,7 +56,7 @@ export function CartPage() {
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--text)' }}>{item.name}</div>
                 <div style={{ fontSize: 13, color: 'var(--gold)', textTransform: 'capitalize', marginBottom: 10, fontWeight: 600 }}>{item.category}</div>
-                <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 20, fontWeight: 700, color: 'var(--gold-light)' }}>
+                <div style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 20, fontWeight: 700, color: 'var(--gold-light)' }}>
                   ₹{getItemPrice(item) * item.cartQty}
                 </div>
               </div>
@@ -91,7 +91,7 @@ export function CartPage() {
 
         {/* Summary */}
         <div className="sticky-summary" style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: 24, boxShadow: '0 4px 16px rgba(0,0,0,0.03)' }}>
-          <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 22, marginBottom: 20, borderBottom: '1px dashed var(--border)', paddingBottom: 12 }}>{text('ऑर्डर का सारांश', 'Order summary')}</h3>
+          <h3 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 22, marginBottom: 20, borderBottom: '1px dashed var(--border)', paddingBottom: 12 }}>{text('ऑर्डर का सारांश', 'Order summary')}</h3>
 
           <div style={{ paddingBottom: 16, marginBottom: 16 }}>
             {cart.map(item => (
@@ -127,7 +127,7 @@ export function CartPage() {
             borderTop: '2px dashed var(--border)', paddingTop: 16, marginBottom: 24,
           }}>
             <span style={{ fontWeight: 800, fontSize: 18 }}>{text('कुल', 'Total')}</span>
-            <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 28, fontWeight: 800, color: 'var(--gold-light)' }}>₹{total}</span>
+            <span style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 28, fontWeight: 800, color: 'var(--gold-light)' }}>₹{total}</span>
           </div>
 
           {user ? (
@@ -147,14 +147,14 @@ export function CartPage() {
       </div>
 
       <style>{`
-        .cart-layout { display: grid; grid-template-columns: 1fr 380px; gap: 30px; align-items: flex-start; }
+        .cart-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(270px, 380px); gap: 30px; align-items: flex-start; }
         .cart-item { display: flex; gap: 20px; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.02); transition: transform 0.2s, box-shadow 0.2s; }
         .cart-item:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
         .cart-item-img { width: 90px; height: 90px; border-radius: 10px; overflow: hidden; background: var(--bg3); flex-shrink: 0; border: 1px solid var(--border); }
         .sticky-summary { position: sticky; top: 90px; }
         
         @media(max-width: 900px) {
-          .cart-layout { grid-template-columns: 1fr; gap: 24px; }
+          .cart-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; }
           .sticky-summary { position: static; margin-top: 10px; }
         }
         @media(max-width: 500px) {
@@ -176,6 +176,7 @@ export function CheckoutPage() {
   const { user } = useCustomerAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const checkoutAttempt = useRef(null);
   const [error, setError] = useState('');
   const [coupon, setCoupon] = useState('');
   const [couponData, setCouponData] = useState(null);
@@ -236,7 +237,15 @@ export function CheckoutPage() {
     setLoading(true); setError('');
     try {
       const items = cart.map(i => ({ product: i._id, quantity: i.cartQty, price: Number(i.discountPrice) > 0 ? Number(i.discountPrice) : Number(i.price), name: i.name }));
-      const { data } = await customerAPI.post('/orders', { items, phone: addr.phone, deliveryAddress: addr, deliverySlot, deliveryDate, couponCode: couponData?.code });
+      const payload = { items, phone: addr.phone, deliveryAddress: addr, deliverySlot, deliveryDate, couponCode: couponData?.code };
+      const request = JSON.stringify(payload);
+      if (checkoutAttempt.current?.request !== request) {
+        checkoutAttempt.current = { request, key: globalThis.crypto?.randomUUID?.() };
+      }
+      const key = checkoutAttempt.current.key;
+      const { data } = await customerAPI.post('/orders', payload, {
+        headers: key ? { 'Idempotency-Key': key } : undefined
+      });
       clearCart();
       navigate(`/order-success/${data.order._id}`);
     } catch (e) { setError(e.response?.data?.message || 'Order place nahi hua'); }
@@ -246,7 +255,7 @@ export function CheckoutPage() {
   return (
     <div className="container page-wrap">
       <div className="page-header" style={{ marginBottom: 24 }}>
-        <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 36, fontWeight: 700, marginBottom: 4 }}>{text('🛍️ चेकआउट', '🛍️ Checkout')}</h1>
+        <h1 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 36, fontWeight: 700, marginBottom: 4 }}>{text('🛍️ चेकआउट', '🛍️ Checkout')}</h1>
         <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>{text('अपनी डिलीवरी की जानकारी भरें', 'Enter your delivery details')}</p>
       </div>
 
@@ -286,7 +295,7 @@ export function CheckoutPage() {
             </label>
           )}
           <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: 24, marginBottom: 20, boxShadow: '0 4px 12px rgba(0,0,0,0.02)' }}>
-            <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 22, marginBottom: 20, color: 'var(--gold)', fontWeight: 700 }}>{text('📍 डिलीवरी का पता', '📍 Delivery address')}</h3>
+            <h3 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 22, marginBottom: 20, color: 'var(--gold)', fontWeight: 700 }}>{text('📍 डिलीवरी का पता', '📍 Delivery address')}</h3>
             {error && <div style={{ background: 'rgba(229,57,53,0.1)', color: 'var(--danger)', padding: '12px 16px', borderRadius: 8, marginBottom: 20, fontSize: 14, fontWeight: 600 }}>{error}</div>}
             
             <div className="form-row">
@@ -330,7 +339,7 @@ export function CheckoutPage() {
 
           {/* Payment */}
           <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: 24, marginBottom: 20, boxShadow: '0 4px 12px rgba(0,0,0,0.02)' }}>
-            <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 22, marginBottom: 16, color: 'var(--gold)', fontWeight: 700 }}>💳 Payment Method</h3>
+            <h3 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 22, marginBottom: 16, color: 'var(--gold)', fontWeight: 700 }}>💳 Payment Method</h3>
             <div style={{
               display: 'flex', alignItems: 'center', gap: 16,
               background: 'rgba(201,168,76,0.05)', border: '1.5px solid rgba(201,168,76,0.4)',
@@ -347,7 +356,7 @@ export function CheckoutPage() {
 
           {/* Coupon */}
           <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: 24, boxShadow: '0 4px 12px rgba(0,0,0,0.02)' }}>
-            <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 22, marginBottom: 16, color: 'var(--gold)', fontWeight: 700 }}>🎁 Apply Coupon</h3>
+            <h3 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 22, marginBottom: 16, color: 'var(--gold)', fontWeight: 700 }}>🎁 Apply Coupon</h3>
             {couponError && <div style={{ color: 'var(--danger)', fontSize: 13, marginBottom: 12, fontWeight: 600 }}>❌ {couponError}</div>}
             {couponData && <div style={{ background: 'rgba(76,175,80,0.1)', color: 'var(--success)', padding: '10px 14px', borderRadius: 8, fontSize: 14, fontWeight: 600, marginBottom: 16 }}>✅ "{couponData.code}" apply ho gaya — ₹{discount} ki chhoot! 🎉</div>}
             
@@ -364,7 +373,7 @@ export function CheckoutPage() {
 
         {/* Right Side (Summary) */}
         <div className="sticky-summary" style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: 24, boxShadow: '0 4px 16px rgba(0,0,0,0.03)' }}>
-          <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 24, marginBottom: 20, borderBottom: '1px dashed var(--border)', paddingBottom: 12 }}>{text('ऑर्डर का सारांश', 'Order summary')}</h3>
+          <h3 style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 24, marginBottom: 20, borderBottom: '1px dashed var(--border)', paddingBottom: 12 }}>{text('ऑर्डर का सारांश', 'Order summary')}</h3>
           
           <div style={{ borderBottom: '1px dashed var(--border)', paddingBottom: 16, marginBottom: 16 }}>
             {cart.map(item => (
@@ -396,7 +405,7 @@ export function CheckoutPage() {
           
           <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '2px solid var(--border)', paddingTop: 16, marginBottom: 24, alignItems: 'center' }}>
             <span style={{ fontWeight: 800, fontSize: 18 }}>Aapko Dena Hai</span>
-            <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 32, fontWeight: 800, color: 'var(--gold-light)' }}>₹{total}</span>
+            <span style={{ fontFamily: "'Cormorant Garamond Variable',serif", fontSize: 32, fontWeight: 800, color: 'var(--gold-light)' }}>₹{total}</span>
           </div>
           
           <button onClick={placeOrder} className="btn btn-primary" style={{ width: '100%', padding: '16px', fontSize: 16, fontWeight: 700, borderRadius: 8, background: 'linear-gradient(135deg, var(--gold), var(--gold-dark))', border: 'none', color: '#fff', boxShadow: '0 4px 12px rgba(201,168,76,0.3)', cursor: 'pointer', transition: 'all 0.2s' }} disabled={loading}>
@@ -410,7 +419,7 @@ export function CheckoutPage() {
       </div>
 
       <style>{`
-        .checkout-layout { display: grid; grid-template-columns: 1fr 380px; gap: 30px; align-items: flex-start; }
+        .checkout-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(270px, 380px); gap: 30px; align-items: flex-start; }
         .sticky-summary { position: sticky; top: 90px; }
         
         .form-row { display: flex; gap: 16px; margin-bottom: 16px; }
@@ -420,7 +429,7 @@ export function CheckoutPage() {
         .custom-input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,168,76,0.1); }
         
         @media(max-width: 900px) {
-          .checkout-layout { grid-template-columns: 1fr; gap: 24px; }
+          .checkout-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; }
           .sticky-summary { position: static; margin-top: 10px; }
         }
         @media(max-width: 600px) {

@@ -1,50 +1,37 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap');
-
 *{margin:0;padding:0;box-sizing:border-box}
 
 :root{
-  /* Dark Nature Palette */
-  --bg:#0a1a0c;
-  --bg2:#0f1f10;
-  --bg3:#162718;
-  --bg4:#1c3020;
-  --surface:#112214;
-  --surface2:#1a2e1c;
-  --surface3:#243d26;
-
-  /* Gold Accents */
-  --gold:#c9a84c;
-  --gold-light:#e8c96d;
-  --gold-pale:#f5e6b8;
-  --gold-dark:#a07830;
-
-  /* Text */
-  --text:#f0ede6;
-  --text-muted:#8a9e8c;
-  --text-dim:#5a7060;
-
-  /* Status */
-  --success:#4caf50;
-  --danger:#e53935;
-  --warning:#ff9800;
-  --info:#4fc3f7;
-
-  /* Borders */
-  --border:rgba(201,168,76,0.15);
-  --border-bright:rgba(201,168,76,0.4);
-
-  /* Shadows */
-  --shadow:0 4px 24px rgba(0,0,0,0.4);
-  --shadow-lg:0 12px 48px rgba(0,0,0,0.6);
-  --glow:0 0 20px rgba(201,168,76,0.15);
-
-  --radius:10px;
-  --radius-lg:16px;
+  color-scheme: light;
+  --bg:#f6f4ed;
+  --bg2:#edece2;
+  --bg3:#e5eae0;
+  --bg4:#d8e2d6;
+  --surface:#fffefa;
+  --surface2:#edf1e8;
+  --surface3:#e1e8dd;
+  --gold:#315744;
+  --gold-light:#365541;
+  --gold-pale:#dce8da;
+  --gold-dark:#233f31;
+  --text:#1e3328;
+  --text-muted:#4b6255;
+  --text-dim:#626e62;
+  --success:#287347;
+  --danger:#b53f34;
+  --warning:#805219;
+  --info:#286078;
+  --border:#d9ded4;
+  --border-bright:#a0b2a2;
+  --shadow:0 10px 35px rgba(32,53,40,.07);
+  --shadow-lg:0 20px 55px rgba(32,53,40,.12);
+  --glow:0 0 0 3px rgba(49,87,68,.12);
+  --radius:9px;
+  --radius-lg:15px;
   --radius-xl:24px;
 }
 
 body{
-  font-family:'DM Sans',sans-serif;
+  font-family:'DM Sans Variable',sans-serif;
   background:var(--bg);
   color:var(--text);
   font-size:14px;
@@ -52,14 +39,14 @@ body{
   min-height:100vh;
 }
 
-h1,h2,h3,.display{font-family:'Cormorant Garamond',serif;}
+h1,h2,h3,.display{line-height:1.12;font-family:'Cormorant Garamond Variable',serif;}
 a{text-decoration:none;color:inherit}
-button{cursor:pointer;font-family:'DM Sans',sans-serif}
-input,select,textarea{font-family:'DM Sans',sans-serif}
+button{cursor:pointer;font-family:'DM Sans Variable',sans-serif}
+input,select,textarea{font-family:'DM Sans Variable',sans-serif}
 img{max-width:100%}
 
 .container{max-width:1240px;margin:0 auto;padding:0 24px}
-.page-wrap{padding:36px 0}
+.page-wrap{padding-block:clamp(28px,5vw,64px)}
 
 /* ── SCROLLBAR ── */
 ::-webkit-scrollbar{width:6px}
@@ -132,10 +119,10 @@ img{max-width:100%}
 
 /* ── ALERTS ── */
 .alert{padding:13px 18px;border-radius:var(--radius);margin-bottom:16px;font-size:13px;font-weight:500;border-left:3px solid}
-.alert-success{background:rgba(76,175,80,0.1);color:#81c784;border-color:#4caf50}
-.alert-error{background:rgba(229,57,53,0.1);color:#ef9a9a;border-color:#e53935}
-.alert-warning{background:rgba(255,152,0,0.1);color:#ffcc02;border-color:#ff9800}
-.alert-info{background:rgba(79,195,247,0.1);color:#4fc3f7;border-color:#4fc3f7}
+.alert-success{background:rgba(76,175,80,0.1);color:var(--success);border-color:#4caf50}
+.alert-error{background:rgba(229,57,53,0.1);color:var(--danger);border-color:#e53935}
+.alert-warning{background:rgba(255,152,0,0.1);color:var(--warning);border-color:#ff9800}
+.alert-info{background:rgba(79,195,247,0.1);color:var(--info);border-color:var(--info)}
 
 /* ── SPINNER ── */
 .spinner-wrap{display:flex;justify-content:center;padding:80px}
@@ -180,17 +167,17 @@ tr:hover td{background:rgba(201,168,76,0.03)}
   font-weight:700;display:inline-block;text-transform:capitalize;
   letter-spacing:0.5px;
 }
-.status-placed{background:rgba(79,195,247,0.15);color:#4fc3f7}
+.status-placed{background:rgba(79,195,247,0.15);color:var(--info)}
 .status-confirmed{background:rgba(149,117,205,0.15);color:#ce93d8}
 .status-packing{background:rgba(255,183,77,0.15);color:#ffb74d}
 .status-shipped{background:rgba(79,195,247,0.15);color:#81d4fa}
 .status-out_for_delivery{background:rgba(255,213,79,0.15);color:#ffd54f}
-.status-delivered{background:rgba(76,175,80,0.15);color:#81c784}
-.status-cancelled{background:rgba(229,57,53,0.15);color:#ef9a9a}
+.status-delivered{background:rgba(76,175,80,0.15);color:var(--success)}
+.status-cancelled{background:rgba(229,57,53,0.15);color:var(--danger)}
 
 /* ── SECTION HEADERS ── */
 .section-title{
-  font-family:'Cormorant Garamond',serif;
+  font-family:'Cormorant Garamond Variable',serif;
   font-size:28px;font-weight:600;color:var(--text);
   margin-bottom:4px;
 }
@@ -212,7 +199,7 @@ tr:hover td{background:rgba(201,168,76,0.03)}
 /* ── EMPTY STATE ── */
 .empty-state{text-align:center;padding:80px 20px}
 .empty-state .icon{font-size:64px;margin-bottom:16px;opacity:0.6}
-.empty-state h3{font-family:'Cormorant Garamond',serif;font-size:24px;margin-bottom:8px;color:var(--text-muted)}
+.empty-state h3{font-family:'Cormorant Garamond Variable',serif;font-size:24px;margin-bottom:8px;color:var(--text-muted)}
 .empty-state p{color:var(--text-dim);font-size:13px}
 
 /* ── STARS ── */
@@ -220,9 +207,9 @@ tr:hover td{background:rgba(201,168,76,0.03)}
 
 /* ── BADGES ── */
 .badge{display:inline-block;padding:3px 10px;border-radius:50px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px}
-.badge-new{background:rgba(79,195,247,0.2);color:#4fc3f7}
+.badge-new{background:rgba(79,195,247,0.2);color:var(--info)}
 .badge-bestseller{background:rgba(201,168,76,0.2);color:var(--gold)}
-.badge-offer{background:rgba(229,57,53,0.2);color:#ef9a9a}
+.badge-offer{background:rgba(229,57,53,0.2);color:var(--danger)}
 .badge-limited{background:rgba(255,152,0,0.2);color:#ffb74d}
 .badge-trending{background:rgba(149,117,205,0.2);color:#ce93d8}
 
@@ -243,7 +230,7 @@ tr:hover td{background:rgba(201,168,76,0.03)}
   margin-bottom:32px;
 }
 .page-header h1{
-  font-family:'Cormorant Garamond',serif;
+  font-family:'Cormorant Garamond Variable',serif;
   font-size:36px;font-weight:600;
 }
 .page-header p{color:var(--text-muted);font-size:14px;margin-top:6px}
@@ -296,132 +283,4 @@ tr:hover td{background:rgba(201,168,76,0.03)}
 @media(max-width:360px){
   .products-grid{grid-template-columns:1fr}
   .container{padding:0 12px}
-}
-
-/* ═══════════════════════════════════════════
-   GLOBAL DARK THEME OVERRIDES
-   (Purane pages ke white backgrounds fix)
-═══════════════════════════════════════════ */
-
-/* Force all inputs/selects/textareas dark */
-input, select, textarea,
-input[type="text"],
-input[type="email"],
-input[type="password"],
-input[type="number"],
-input[type="tel"],
-input[type="search"] {
-  background: var(--surface) !important;
-  color: var(--text) !important;
-  border-color: var(--border) !important;
-}
-input:focus, select:focus, textarea:focus {
-  border-color: var(--gold) !important;
-  box-shadow: 0 0 0 3px rgba(201,168,76,0.1) !important;
-  outline: none !important;
-}
-input::placeholder, textarea::placeholder {
-  color: var(--text-dim) !important;
-}
-select option {
-  background: var(--bg3) !important;
-  color: var(--text) !important;
-}
-
-/* Force all divs/sections with explicit white/light bg to dark */
-div[style*="background: white"],
-div[style*="background:white"],
-div[style*="background: #fff"],
-div[style*="background:#fff"],
-div[style*="background: rgb(255"],
-div[style*="background-color: white"],
-div[style*="background-color: #fff"] {
-  background: var(--surface) !important;
-  color: var(--text) !important;
-}
-
-/* Care tips cards fix */
-.care-card, .care-tip-card,
-div[style*="background: #f0f"],
-div[style*="background:#e8f"],
-div[style*="background: #e8f"],
-div[style*="background:#f0f"],
-div[style*="background: #d4e"],
-div[style*="background: #c8e"],
-div[style*="background:#c8e"] {
-  background: var(--surface2) !important;
-  color: var(--text) !important;
-  border: 1px solid var(--border) !important;
-}
-
-/* Fix light green / mint backgrounds */
-*[style*="background: #e8f5e9"],
-*[style*="background:#e8f5e9"],
-*[style*="background: #f1f8e9"],
-*[style*="background:#f1f8e9"],
-*[style*="background: #e0f2f1"],
-*[style*="background:#e0f2f1"],
-*[style*="background: #f9fdf9"],
-*[style*="background:#f9fdf9"],
-*[style*="background: #fff8e1"],
-*[style*="background:#fff8e1"],
-*[style*="background: #fff3e0"],
-*[style*="background:#fff3e0"] {
-  background: var(--surface2) !important;
-  color: var(--text) !important;
-}
-
-/* Fix white card backgrounds in old pages */
-*[style*="background: #fff"],
-*[style*="background:#fff"],
-*[style*="background: white"],
-*[style*="background:white"] {
-  background: var(--surface) !important;
-  color: var(--text) !important;
-}
-
-/* Fix text colors that would be invisible on dark */
-*[style*="color: #1a"],
-*[style*="color:#1a"],
-*[style*="color: #2d"],
-*[style*="color:#2d"],
-*[style*="color: #333"],
-*[style*="color:#333"],
-*[style*="color: #444"],
-*[style*="color:#444"],
-*[style*="color: #555"],
-*[style*="color:#555"],
-*[style*="color: #666"],
-*[style*="color:#666"],
-*[style*="color: black"],
-*[style*="color:black"] {
-  color: var(--text) !important;
-}
-
-/* Checkboxes */
-input[type="checkbox"] {
-  accent-color: var(--gold) !important;
-  width: 16px; height: 16px;
-}
-
-/* Labels */
-label {
-  color: var(--text-muted) !important;
-}
-
-/* Borders on old elements */
-*[style*="border: 1px solid #"],
-*[style*="border:1px solid #"],
-*[style*="border-bottom: 1px solid #d"],
-*[style*="border-top: 1px solid #d"] {
-  border-color: var(--border) !important;
-}
-
-/* Scrollable containers */
-*[style*="overflow-y: auto"],
-*[style*="overflow-y:auto"],
-*[style*="overflow: auto"],
-*[style*="overflow:auto"] {
-  scrollbar-width: thin;
-  scrollbar-color: var(--gold-dark) var(--bg2);
 }

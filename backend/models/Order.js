@@ -1,7 +1,18 @@
 const mongoose = require('mongoose');
 
+const emailJob = new mongoose.Schema({
+  nextAttemptAt: Date,
+  attempts: { type: Number, default: 0 },
+  claimId: String,
+  sentAt: Date,
+  failedAt: Date,
+  skippedAt: Date
+}, { _id: false });
+
 const orderSchema = new mongoose.Schema({
   orderNumber: { type: String, unique: true },
+  checkoutKey: { type: String, select: false },
+  checkoutFingerprint: { type: String, select: false },
   customer: { type: mongoose.Schema.Types.ObjectId, ref: 'Customer', required: true },
 
   items: [{
@@ -10,7 +21,16 @@ const orderSchema = new mongoose.Schema({
     image: String,
     price: Number,
     quantity: Number,
-    category: String
+    category: String,
+    batchAllocations: {
+      type: [new mongoose.Schema({
+        batchId: mongoose.Schema.Types.ObjectId,
+        batch: String,
+        quantity: Number
+      }, { _id: false })],
+      default: undefined,
+      select: false
+    }
   }],
 
   phone: { type: String, required: true },
@@ -34,6 +54,9 @@ const orderSchema = new mongoose.Schema({
   discount: { type: Number, default: 0 },
   couponCode: { type: String, default: '' },
   totalAmount: { type: Number, required: true },
+
+  confirmationEmail: { type: emailJob, select: false },
+  deliveryEmail: { type: emailJob, select: false },
 
   paymentMethod: { type: String, default: 'cod' },
   paymentStatus: { type: String, enum: ['pending', 'paid', 'failed'], default: 'pending' },
@@ -62,12 +85,29 @@ orderSchema.index({ deliveryDate: 1, deliverySlot: 1, deliverySeat: 1 }, {
   partialFilterExpression: { deliverySeat: { $exists: true } }
 });
 
-orderSchema.pre('save', async function (next) {
-  if (!this.orderNumber) {
-    const count = await mongoose.model('Order').countDocuments();
-    this.orderNumber = 'KBN' + String(count + 1).padStart(5, '0');
+orderSchema.index({ customer: 1, checkoutKey: 1 }, {
+  unique: true,
+  partialFilterExpression: { checkoutKey: { $type: 'string' } }
+});
+
+for (const field of ['confirmationEmail', 'deliveryEmail']) {
+  const due = `${field}.nextAttemptAt`;
+  orderSchema.index({ [due]: 1 }, { partialFilterExpression: { [due]: { $type: 'date' } } });
+}
+
+orderSchema.pre('save', function () {
+  if (!this.orderNumber) this.orderNumber = `KBN-${this.id.toUpperCase()}`;
+});
+
+orderSchema.set('toJSON', {
+  transform(doc, value) {
+    delete value.checkoutKey;
+    delete value.checkoutFingerprint;
+    delete value.confirmationEmail;
+    delete value.deliveryEmail;
+    for (const item of value.items || []) delete item.batchAllocations;
+    return value;
   }
-  next();
 });
 
 module.exports = mongoose.model('Order', orderSchema);

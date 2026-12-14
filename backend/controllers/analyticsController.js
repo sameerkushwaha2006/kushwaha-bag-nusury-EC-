@@ -129,7 +129,7 @@ exports.blockCustomer = async (req, res) => {
     if (!reason) return res.status(400).json({ success: false, message: 'Block reason batao' });
     const customer = await Customer.findByIdAndUpdate(req.params.id,
       { isBlocked: true, blockReason: reason, blockedAt: Date.now() },
-      { new: true }).select('-password');
+      { returnDocument: 'after' }).select('-password');
     res.json({ success: true, message: `${customer.name} block ho gaya`, customer });
   } catch (err) { res.status(500).json({ success: false, message: err.message }); }
 };
@@ -139,7 +139,7 @@ exports.unblockCustomer = async (req, res) => {
   try {
     const customer = await Customer.findByIdAndUpdate(req.params.id,
       { isBlocked: false, blockReason: '', blockedAt: null },
-      { new: true }).select('-password');
+      { returnDocument: 'after' }).select('-password');
     res.json({ success: true, message: `${customer.name} unblock ho gaya`, customer });
   } catch (err) { res.status(500).json({ success: false, message: err.message }); }
 };

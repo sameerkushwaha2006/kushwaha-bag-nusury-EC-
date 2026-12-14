@@ -18,7 +18,7 @@ async function sendRestockAlerts() {
 
   for (const alert of alerts) {
     const claimedUntil = new Date(Date.now() + 30 * 60 * 1000);
-    const claim = await RestockAlert.findOneAndUpdate({ _id: alert._id, ...available }, { claimedUntil }, { new: true });
+    const claim = await RestockAlert.findOneAndUpdate({ _id: alert._id, ...available }, { claimedUntil }, { returnDocument: 'after' });
     if (!claim) continue;
     try {
       const customer = await Customer.findOne({ _id: alert.customer, isEmailVerified: true, isBlocked: false, isActive: true }).select('email');
